@@ -59,6 +59,47 @@ function translateText(text, language) {
   return result
 }
 
+function collectReadableText(language) {
+  const page = document.querySelector('.customer-page, .register-page, .vendor-dashboard')
+  if (!page) return ''
+
+  let elements
+  if (page.classList.contains('customer-page')) {
+    elements = page.querySelectorAll(
+      '.hero-search h1, .hero-search p, .category-card strong, .vendor-card h3, .vendor-card .vendor-location, .selected-location span, .track-section h2, .track-section p, .track-card h3, .track-card p, .reviews-section h2'
+    )
+  } else if (page.classList.contains('register-page')) {
+    elements = page.querySelectorAll(
+      '.register-copy h1, .register-copy p, .benefits span, .form-heading h2, .photo-upload strong, .form-grid label'
+    )
+  } else {
+    elements = page.querySelectorAll(
+      '.dashboard-header h1, .profile-banner h2, .profile-banner p, .dashboard-card h3, .dashboard-card label, .dashboard-card p'
+    )
+  }
+
+  const seen = new Set()
+  const parts = []
+
+  for (const element of elements) {
+    let text = element.innerText || element.textContent || ''
+    text = text
+      .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u26FF}\u2700-\u27BF]/gu, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\b\d+(\.\d+)?\s?(km|AM|PM)\b/gi, '')
+      .trim()
+    if (!text) continue
+
+    const key = text.toLocaleLowerCase().replace(/\s+/g, ' ')
+    if (seen.has(key)) continue
+    seen.add(key)
+    parts.push(text)
+  }
+
+  const readable = parts.join('. ')
+  return readable || 'Find the vendor you need.'
+}
+
 const sampleVendors = [
   { id: 1, name: 'Sharma Fresh Sabzi', owner: 'Rakesh Sharma', category: 'vegetables', icon: '🥦', rating: 4.8, reviews: 124, distance: '0.4 km', lat: 28.4595, lng: 77.0266, available: true, price: '₹20–₹100', time: '6:00 AM – 10:00 PM', moving: false, address: 'Sector 14, near HUDA Market', phone: '' },
   { id: 2, name: 'Meena Phalwala', owner: 'Meena Devi', category: 'fruits', icon: '🍎', rating: 4.9, reviews: 89, distance: '0.7 km', lat: 28.4621, lng: 77.0302, available: true, price: '₹30–₹150', time: '7:00 AM – 8:00 PM', moving: true, address: 'Old Railway Road', phone: '' },
@@ -182,9 +223,7 @@ function GlobalListen({ language, languageName }) {
   const listen = () => {
     if (!('speechSynthesis' in window)) return
     window.speechSynthesis.cancel()
-    const page = document.querySelector('.app')
-    const text = page?.innerText?.replace(/\n{3,}/g, '\n')?.slice(0, 7000)
-      || 'Welcome to APNA VENDOR. Find nearby vendors or register your local business.'
+    const text = collectReadableText(language)
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = languageCodes[language] || 'en-IN'
     if (voiceName) {
@@ -320,7 +359,7 @@ function CustomerView({ t, setMode, onRegister, language }) {
         <div className="category-row">
           {categories.map(cat => (
             <button key={cat.id} className={`category-card ${category === cat.id ? 'active' : ''}`} onClick={() => setCategory(category === cat.id ? 'all' : cat.id)} style={{ '--cat-bg': cat.color }}>
-              <span>{cat.icon}</span>              <strong>{categoryTranslations[language]?.[cat.id] || cat.name}</strong><small>{cat.hindi}</small>
+              <span aria-hidden="true">{cat.icon}</span><strong>{categoryTranslations[language]?.[cat.id] || cat.name}</strong>
             </button>
           ))}
         </div>
