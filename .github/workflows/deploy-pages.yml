@@ -2,7 +2,7 @@ name: Deploy Apna Vendor to GitHub Pages
 
 on:
   push:
-    branches: ["ashuchahal410-lgtm-app-builder"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
