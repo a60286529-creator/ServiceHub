@@ -24,6 +24,19 @@ const categories = [
   { id: 'services', name: 'Other Services', hindi: 'अन्य सेवा', icon: '🧰', color: '#eadff8' },
 ]
 
+const categoryTranslations = {
+  en: { vegetables:'Vegetables', fruits:'Fruits', cobbler:'Cobbler', 'zip-lock':'Zip / Chain Repair', utensils:'Utensil Repair', tailor:'Tailor', cycle:'Cycle Repair', electrical:'Electrical Technician', 'street-food':'Street Food', tea:'Tea Stall', general:'General', milk:'Milk', services:'Other Services' },
+  hi: { vegetables:'सब्ज़ी', fruits:'फल', cobbler:'मोची', 'zip-lock':'ज़िप / चेन मरम्मत', utensils:'बर्तन मरम्मत', tailor:'दर्जी', cycle:'साइकिल मरम्मत', electrical:'इलेक्ट्रीशियन', 'street-food':'स्ट्रीट फूड', tea:'चाय की दुकान', general:'जनरल सामान', milk:'दूध', services:'अन्य सेवाएँ' },
+  pa: { vegetables:'ਸਬਜ਼ੀਆਂ', fruits:'ਫਲ', cobbler:'ਮੋਚੀ', 'zip-lock':'ਜ਼ਿਪ / ਚੇਨ ਮੁਰੰਮਤ', utensils:'ਬਰਤਨ ਮੁਰੰਮਤ', tailor:'ਦਰਜੀ', cycle:'ਸਾਈਕਲ ਮੁਰੰਮਤ', electrical:'ਇਲੈਕਟਰੀਸ਼ਿਅਨ', 'street-food':'ਸਟਰੀਟ ਫੂਡ', tea:'ਚਾਹ ਸਟਾਲ', general:'ਆਮ ਸਮਾਨ', milk:'ਦੂਧ', services:'ਹੋਰ ਸੇਵਾਵਾਂ' },
+  bn: { vegetables:'সবজি', fruits:'ফল', cobbler:'মুচি', 'zip-lock':'Zip / Chain মেরামত', utensils:'পাত্র মেরামত', tailor:'দর্জি', cycle:'সাইকেল মেরামত', electrical:'ইলেকট্রিশিয়ান', 'street-food':'স্ট্রিট ফুড', tea:'চায়ের দোকান', general:'সাধারণ পণ্য', milk:'দুধ', services:'অন্যান্য সেবা' },
+  mr: { vegetables:'भाज्या', fruits:'फळे', cobbler:'मोची', 'zip-lock':'झिप / चेन दुरुस्ती', utensils:'भांडी दुरुस्ती', tailor:'शिंपी', cycle:'सायकल दुरुस्ती', electrical:'इलेक्ट्रीशियन', 'street-food':'स्ट्रीट फूड', tea:'चहाची गाडी', general:'सामान्य वस्तू', milk:'दूध', services:'इतर सेवा' },
+  gu: { vegetables:'શાકભાજી', fruits:'ફળો', cobbler:'મોચી', 'zip-lock':'ઝિપ / ચેઇન मरम्मત', utensils:'વાસણ मरम्मत', tailor:'દરજી', cycle:'સાયકલ मरम्मत', electrical:'ઇલેક્ટ્રિશિયન', 'street-food':'સ્ટ્રીટ ફૂડ', tea:'ચાની દુકાન', general:'સામાન્ય વસ્તુઓ', milk:'દૂધ', services:'અન્ય સેવાઓ' },
+  ta: { vegetables:'காய்கறிகள்', fruits:'பழங்கள்', cobbler:'தையற்காரர்', 'zip-lock':'ஜிப் / சங்கிலி பழுது', utensils:'பாத்திர பழுது', tailor:'தையல்காரர்', cycle:'சைக்கிள் பழுது', electrical:'மின்சார தொழில்நுட்பர்', 'street-food':'தெரு உணவு', tea:'தேநீர் கடை', general:'பொதுப் பொருட்கள்', milk:'பால்', services:'பிற சேவைகள்' },
+  te: { vegetables:'కూరగాయలు', fruits:'పండ్లు', cobbler:'చప్పల మేస్త్రీ', 'zip-lock':'జిప్ / చైన్ మరమ్మత్తు', utensils:'పాత్రల మరమ్మత్తు', tailor:'దర్జీ', cycle:'సైకిల్ మరమ్మత్తు', electrical:'ఎలెక్ట్రిషియన్', 'street-food':'స్ట్రీట్ ఫుడ్', tea:'టీ స్టాల్', general:'సాధారణ వస్తువులు', milk:'పాలు', services:'ఇతర సేవలు' },
+  kn: { vegetables:'ತರಕಾರಿಗಳು', fruits:'ಹಣ್ಣುಗಳು', cobbler:'ಚಮ್ಮಾರ', 'zip-lock':'ಝಿಪ್ / ಸರಣಿ मरम्मತ', utensils:'ಪಾತ್ರೆ मरम्मತ', tailor:'ದರ್ಜಿ', cycle:'ಸೈಕಲ್ मरम्मत', electrical:'ಎಲೆಕ್ಟ್ರೀಷಿಯನ್', 'street-food':'ಸ್ಟ್ರೀಟ್ ಫುಡ್', tea:'ಚಹಾ ಅಂಗಡಿ', general:'ಸಾಮಾನ್ಯ ಸರಕು', milk:'ಹಾಲು', services:'ಇತರೆ ಸೇವೆಗಳು' },
+  ml: { vegetables:'പലചരക്ക്', fruits:'പഴങ്ങൾ', cobbler:'ചർമ്മമരാമത്ത്', 'zip-lock':'സിപ്പ് / ചെയിൻ मरാമത്ത്', utensils:'പാത്ര मरാമത്ത്', tailor:'ദർജി', cycle:'സൈക്കിൾ मरാമത്ത്', electrical:'ഇലക്ട്രീഷ്യൻ', 'street-food':'സ്ട്രീറ്റ് ഫുഡ്', tea:'ചായക്കട', general:'പൊതുസാധനങ്ങൾ', milk:'പാൽ', services:'മറ്റ് സേവനങ്ങൾ' },
+}
+
 const sampleVendors = [
   { id: 1, name: 'Sharma Fresh Sabzi', owner: 'Rakesh Sharma', category: 'vegetables', icon: '🥦', rating: 4.8, reviews: 124, distance: '0.4 km', lat: 28.4595, lng: 77.0266, available: true, price: '₹20–₹100', time: '6:00 AM – 10:00 PM', moving: false, address: 'Sector 14, near HUDA Market', phone: '' },
   { id: 2, name: 'Meena Phalwala', owner: 'Meena Devi', category: 'fruits', icon: '🍎', rating: 4.9, reviews: 89, distance: '0.7 km', lat: 28.4621, lng: 77.0302, available: true, price: '₹30–₹150', time: '7:00 AM – 8:00 PM', moving: true, address: 'Old Railway Road', phone: '' },
@@ -64,6 +77,20 @@ const translations = {
   ml: { find: 'എന്റെ സമീപത്തെ വിൽപ്പനക്കാരെ കണ്ടെത്തുക', register: 'നിങ്ങളുടെ ബിസിനസ് രജിസ്റ്റർ ചെയ്യുക', available: 'നിങ്ങൾക്ക് സമീപം ലഭ്യമാണ്', categories: 'വിഭാഗങ്ങൾ കാണുക', track: 'THELA TRACK', listen: 'കേൾക്കുക', search: 'വിൽപ്പനക്കാരെയോ പ്രദേശമോ തിരയുക', customer: 'വിൽപ്പനക്കാരനെ കണ്ടെത്തുക', vendor: 'വിൽപ്പനക്കാരനായി ചേരുക' },
 }
 
+const uiTranslations = {
+  en: {},
+  hi: {
+    'Gurugram, Haryana':'गुरुग्राम, हरियाणा','Find the vendor you need,':'अपने ज़रूरी विक्रेता को खोजें,','right nearby':'पास में ही','Fresh food, local services and trusted neighbourhood sellers—one map away.':'ताज़ा खाना, स्थानीय सेवाएँ और भरोसेमंद पड़ोस के विक्रेता—बस एक नक्शे की दूरी पर।','Near me':'पास में','Locating...':'खोज रहे हैं...','Available now':'अभी उपलब्ध','All vendors':'सभी विक्रेता','Sell on Apna Vendor':'अपना विक्रेता पर बेचें','Discover':'खोजें','View all':'सब देखें','vendors nearby':'पास में विक्रेता','Nearest first':'सबसे पास','Highest rated':'सबसे ज़्यादा रेटिंग','Moving':'चलता हुआ','Moving now':'अभी चल रहा है','Location':'स्थान','Contact':'संपर्क','Track location':'स्थान ट्रैक करें','View GPS demo':'GPS डेमो देखें','Call Vendor':'विक्रेता को कॉल करें','Contact not added':'संपर्क नहीं दिया गया','GPS demo':'GPS डेमो','Demo profile — phone number not provided':'डेमो प्रोफ़ाइल — फोन नंबर नहीं दिया गया','Demo profile — contact number not provided':'डेमो प्रोफ़ाइल — संपर्क नंबर नहीं दिया गया','View on map':'नक्शे पर देखें','Live demo':'लाइव डेमो','Find Your Moving Vendor':'अपना चलता हुआ विक्रेता खोजें','See the latest reported location of moving vendors. Manual updates are clearly marked and never use fake live GPS.':'चलते हुए विक्रेताओं का नवीनतम स्थान देखें। मैन्युअल अपडेट साफ़ दिखाए जाते हैं और नकली लाइव GPS नहीं होता।','Community':'समुदाय','Trusted by your neighbourhood':'आपके मोहल्ले का भरोसा','Share your experience...':'अपना अनुभव साझा करें...','Founded by':'स्थापकों','Gurugram, Haryana · Initial Launch City':'गुरुग्राम, हरियाणा · प्रारंभिक लॉन्च शहर','Vendor onboarding':'विक्रेता पंजीकरण','Join the neighbourhood network and help customers discover you easily.':'पड़ोस नेटवर्क से जुड़ें और ग्राहकों को आसानी से अपनी पहचान दिलाएँ।','Free digital profile':'मुफ़्त डिजिटल प्रोफ़ाइल','Direct customer calls':'सीधे ग्राहक कॉल','Moving vendor tracking':'चलते विक्रेता की ट्रैकिंग','Step 1 of 1':'चरण 1 का 1','Create your vendor profile':'अपना विक्रेता प्रोफ़ाइल बनाएँ','Full name*':'पूरा नाम*','Business name*':'व्यवसाय का नाम*','Mobile number*':'मोबाइल नंबर*','Business category':'व्यवसाय श्रेणी','Business description':'व्यवसाय विवरण','Current location*':'वर्तमान स्थान*','Operating hours':'खुलने का समय','Approximate price range':'अनुमानित कीमत सीमा','Vendor type':'विक्रेता प्रकार','Fixed':'स्थायी','Create Digital Profile':'डिजिटल प्रोफ़ाइल बनाएँ','Profile':'प्रोफ़ाइल','Insights':'जानकारी','Back to Finder':'खोज पर वापस जाएँ','Vendor dashboard':'विक्रेता डैशबोर्ड','Availability':'उपलब्धता','Today’s status':'आज की स्थिति','Unavailable':'उपलब्ध नहीं','Updated just now':'अभी अपडेट किया गया','Pricing':'कीमत','Approximate range':'अनुमानित सीमा','Vendor-provided estimate':'विक्रेता की अनुमानित कीमत','Customers':'ग्राहक','Your rating':'आपकी रेटिंग','Based on 124 reviews':'124 समीक्षाओं के आधार पर','Edit profile':'प्रोफ़ाइल बदलें','Profile active':'प्रोफ़ाइल सक्रिय','Share your location':'अपना स्थान साझा करें','Location sharing requires your permission.':'स्थान साझा करने के लिए आपकी अनुमति ज़रूरी है।','Update location':'स्थान अपडेट करें','This month':'इस महीने','Customer interest':'ग्राहकों की रुचि','Listen':'सुनें','Stop':'रोकें','Pause':'रुकें','Resume':'जारी रखें','Automatic voice':'अपने आप आवाज़','Open listen controls':'Listen नियंत्रण खोलें'
+  },
+  pa: {'Find the vendor you need,':'ਤੁਹਾਨੂੰ ਲੋੜੀਂਦਾ ਵਿਕਰੇਤਾ ਲੱਭੋ,','right nearby':'ਨੇੜੇ ਹੀ','Near me':'ਨੇੜੇ','Available now':'ਹੁਣ ਉਪਲਬਧ','All vendors':'ਸਾਰੇ ਵਿਕਰੇਤਾ','Discover':'ਖੋਜੋ','View all':'ਸਭ ਵੇਖੋ','Location':'ਟਿਕਾਣਾ','Contact':'ਸੰਪਰਕ','Call Vendor':'ਵਿਕਰੇਤਾ ਨੂੰ ਕਾਲ ਕਰੋ','Moving':'ਮੂਵਿੰਗ','Moving now':'ਹੁਣ ਚਲ ਰਿਹਾ ਹੈ','Listen':'ਸੁਣੋ','Pause':'ਰੋਕੋ','Resume':'ਜਾਰੀ ਰੱਖੋ','Stop':'ਬੰਦ ਕਰੋ','Profile':'ਪ੍ਰੋਫਾਈਲ','Insights':'ਸੂਝ','Back to Finder':'ਖੋਜ ਵੱਲ ਵਾਪਸ','Profile active':'ਪ੍ਰੋਫਾਈਲ ਸਰਗਰਮ','Vendor dashboard':'ਵਿਕਰੇਤਾ ਡੈਸ਼ਬੋਰਡ','Share your location':'ਆਪਣਾ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰੋ','Update location':'ਟਿਕਾਣਾ ਅਪਡੇਟ ਕਰੋ','Community':'ਕਮਿਉਨਿਟੀ','Founded by':'ਸਥਾਪਕ','Gurugram, Haryana':'ਗੁਰਗਾਅੰਵ, ਹਰਿਆਣਾ'},
+  bn: {'Find the vendor you need,':'যে বিক্রেতা চান, খুঁজুন','right nearby':'পাশেই','Near me':'আমার কাছে','Available now':'এখন উপলব্ধ','All vendors':'সব বিক্রেতা','Discover':'খুঁজুন','View all':'সব দেখুন','Location':'লোকেশন','Contact':'যোগাযোগ','Call Vendor':'বিক্রেতাকে কল করুন','Moving':'চলমান','Moving now':'এখন চলমান','Listen':'শুনুন','Pause':'বিরতি','Resume':'চালু করুন','Stop':'থামুন','Profile':'প্রোফাইল','Insights':'অন্তর্দৃষ্টি','Back to Finder':'ফিরে যান','Profile active':'প্রোফাইল সক্রিয়','Vendor dashboard':'বিক্রেতা ড্যাশবোর্ড','Share your location':'আপনার লোকেশন শেয়ার করুন','Update location':'লোকেশন আপডেট করুন','Community':'সম্প্রদায়','Founded by':'প্রতিষ্ঠাতা','Gurugram, Haryana':'গুরুগ্রাম, হরিয়ানা'},
+  mr: {'Find the vendor you need,':'तुम्हाला हव्या असलेल्या विक्रेत्याला शोधा','right nearby':'जवळच','Near me':'माझ्या जवळ','Available now':'आता उपलब्ध','All vendors':'सर्व विक्रेते','Discover':'शोधा','View all':'सर्व पहा','Location':'स्थान','Contact':'संपर्क','Call Vendor':'विक्रेताला कॉल करा','Moving':'हलणारा','Moving now':'सध्या हलत आहे','Listen':'ऐका','Pause':'थांबवा','Resume':'पुन्हा सुरू करा','Stop':'थांबा','Profile':'प्रोफाइल','Insights':'माहिती','Back to Finder':'शोधाकडे परत','Profile active':'प्रोफाइल सक्रिय','Vendor dashboard':'विक्रेता डॅशबोर्ड','Share your location':'तुमचे स्थान शेअर करा','Update location':'स्थान अद्यतनित करा','Community':'समुदाय','Founded by':'स्थापक','Gurugram, Haryana':'गुरुग्राम, हरियाणा'},
+  gu: {'Find the vendor you need,':'તમને જોઈએ એવા વિક્રેતાને શોધો','right nearby':'નજીકમાં','Near me':'મારી નજીક','Available now':'હમણાં ઉપલબ્ધ','All vendors':'બધા વિક્રेता','Discover':'શોધો','View all':'બધું જુઓ','Location':'સ્થાન','Contact':'સંપર્ક','Call Vendor':'વિક્રેતાને કૉલ કરો','Moving':'ખસેડાયેલ','Moving now':'હમણાં ખસી રહ્યું છે','Listen':'સાંભળો','Pause':'થોભો','Resume':'ફરી શરૂ કરો','Stop':'બંધ કરો','Profile':'પ્રોફાઇલ','Insights':'માહિતી','Back to Finder':'શોધ પર પાછા','Profile active':'પ્રોફાઇલ સક્રિય','Vendor dashboard':'વિક્રेता ડૅશબોર્ડ','Share your location':'તમારું સ્થાન શેર કરો','Update location':'સ્થાન અપડેટ કરો','Community':'સમુદાય','Founded by':'સ્થાપકો','Gurugram, Haryana':'ગુરુગ્રામ, હરિયાણા'},
+  ta: {'Find the vendor you need,':'தேவையான விற்பனையாளரை கண்டறியுங்கள்','right nearby':'அருகிலேயே','Near me':'என் அருகில்','Available now':'இப்போது கிடைக்கிறது','All vendors':'அனைத்து விற்பனையாளர்கள்','Discover':'கண்டறி','View all':'அனைத்தையும் காட்டு','Location':'இடம்','Contact':'தொடர்பு','Call Vendor':'விற்பனையாளரை அழைக்கவும்','Moving':'நகரும்','Moving now':'இப்போது நகர்கிறது','Listen':'கேளுங்கள்','Pause':'நிறுத்து','Resume':'தொடரவும்','Stop':'நிறுத்து','Profile':'சுயவிவரம்','Insights':'புள்ளிவிவரம்','Back to Finder':'தேடலுக்குத் திரும்பு','Profile active':'சுயவிவரம் செயலில் உள்ளது','Vendor dashboard':'விற்பனையாளர் முகப்பு','Share your location':'உங்கள் இடத்தைப் பகிரவும்','Update location':'இடத்தை புதுப்பிக்கவும்','Community':'சமூகம்','Founded by':'நிறுவியவர்கள்','Gurugram, Haryana':'குருகிராம், ஹரியானா'},
+  te: {'Find the vendor you need,':'మీకు కావలసిన విక్రేతను కనుగొనండి','right nearby':'దగ్గరలోనే','Near me':'నా దగ్గర','Available now':'ఇప్పుడు అందుబాటులో ఉంది','All vendors':'అన్ని విక్రేతలు','Discover':'కనుగొనండి','View all':'అన్నీ చూడండి','Location':'స్థానం','Contact':'సంప్రదించండి','Call Vendor':'విక్రేతకు కాల్ చేయండి','Moving':'కదులుతోంది','Moving now':'ఇప్పుడు కదులుతోంది','Listen':'వినండి','Pause':'ఆపు','Resume':'తిరిగి కొనసాగించు','Stop':'ఆపండి','Profile':'ప్రొఫైల్','Insights':'వివరాలు','Back to Finder':'శోధనకు తిరిగి వెళ్లండి','Profile active':'ప్రొఫైల్ актив్','Vendor dashboard':'విక్రేత డాష్బోర్డ్','Share your location':'మీ స్థానాన్ని పంచుకోండి','Update location':'స్థానాన్ని నవీకరించండి','Community':'సమాజం','Founded by':'స్థాపకులు','Gurugram, Haryana':'గురుగ్రామ్, హర్యానా'},
+  kn: {'Find the vendor you need,':'ನಿಮಗೆ ಬೇಕಾದ विक್ರೇತೆಯನ್ನು ಹುಡುಕಿ','right nearby':'ಹತ್ತಿರದಲ್ಲೇ','Near me':'ನನ್ನ ಹತ್ತಿರ','Available now':'ಈಗ ಲಭ್ಯ','All vendors':'ಎಲ್ಲಾ विक್ರೇತರು','Discover':'ಹುಡುಕಿ','View all':'ಎಲ್ಲವನ್ನೂ ನೋಡಿ','Location':'ಸ್ಥಳ','Contact':'ಸಂಪರ್ಕ','Call Vendor':'வिक्रೇತரை ಕರೆ ಮಾಡಿ','Moving':'ಚಲಿಸುತ್ತಿದೆ','Moving now':'ಈಗ ಚಲಿಸುತ್ತಿದೆ','Listen':'ಕೇಳಿ','Pause':'ನಿಲ್ಲಿಸಿ','Resume':'ಮುಂದುವರಿಸಿ','Stop':'ನಿಲ್ಲಿಸಿ','Profile':'ಪ್ರೊಫೈಲ್','Insights':'ಮಾಹಿತಿ','Back to Finder':'ಹುಡುಕಿಗೆ ಹಿಂತಿರುಗಿ','Profile active':'ಪ್ರೊಫೈಲ್ सक्रिय','Vendor dashboard':'విక్రೇತಾ ಡ್ಯಾಶ್ಬೋರ್ಡ್','Share your location':'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ','Update location':'ಸ್ಥಳವನ್ನು ನವೀಕರಿಸಿ','Community':'ಸಮುದಾಯ','Founded by':'ಸ್ಥಾಪಕರು','Gurugram, Haryana':'ಗುರುಗ್ರಾಮ್, ಹರಿಯಾಣ'},
+  ml: {'Find the vendor you need,':'നിങ്ങൾക്ക് വേണ്ട വിൽപ്പനക്കാരനെ കണ്ടെത്തുക','right nearby':'സമീപത്തുതന്നെ','Near me':'എന്റെ സമീപം','Available now':'ഇപ്പോൾ ലഭ്യം','All vendors':'എല്ലാ വിൽപ്പനക്കാരും','Discover':'കണ്ടെത്തുക','View all':'എല്ലാം കാണുക','Location':'സ്ഥലം','Contact':'ബന്ധപ്പെടുക','Call Vendor':'വിൽപ്പനക്കാരനെ വിളിക്കുക','Moving':'ചലിക്കുന്നു','Moving now':'ഇപ്പോൾ ചലിക്കുന്നു','Listen':'കേൾക്കുക','Pause':'നിർത്തുക','Resume':'തുടരുക','Stop':'നിരത്തുക','Profile':'പ്രൊഫൈൽ','Insights':'വിവരങ്ങൾ','Back to Finder':'തിരയലിലേക്ക് മടങ്ങുക','Profile active':'പ്രൊഫൈൽ സജീവം','Vendor dashboard':'വിൽപ്പനക്കാരൻ ഡാഷ്ബോർഡ്','Share your location':'നിങ്ങളുടെ സ്ഥലം പങ്കിടുക','Update location':'സ്ഥലം പുതുക്കുക','Community':'സമൂഹം','Founded by':'സ്ഥാപകർ','Gurugram, Haryana':'ഗുരുഗ്രാം, ഹരിയാണ'}
+}
 const pinIcon = (emoji, moving = false) => L.divIcon({
   className: 'custom-map-pin',
   html: `<div class="map-pin ${moving ? 'moving' : ''}"><span>${emoji}</span></div>`,
@@ -133,8 +160,8 @@ function GlobalListen({ language, languageName }) {
   const listen = () => {
     if (!('speechSynthesis' in window)) return
     window.speechSynthesis.cancel()
-    const page = document.querySelector('.customer-page, .register-page, .vendor-dashboard')
-    const text = page?.innerText?.replace(/\n{3,}/g, '\n')?.slice(0, 5000)
+    const page = document.querySelector('.app')
+    const text = page?.innerText?.replace(/\n{3,}/g, '\n')?.slice(0, 7000)
       || 'Welcome to APNA VENDOR. Find nearby vendors or register your local business.'
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = languageCodes[language] || 'en-IN'
@@ -179,18 +206,18 @@ function GlobalListen({ language, languageName }) {
   )
 }
 
-function VendorCard({ vendor, onSelect, selected, onTrack, onContact }) {
+function VendorCard({ vendor, onSelect, selected, onTrack, onContact, language }) {
   return (
     <article className={`vendor-card ${selected ? 'selected' : ''}`} onClick={() => onSelect(vendor)}>
       <div className="vendor-avatar">{vendor.icon}<span className={vendor.available ? 'online' : 'offline'} /></div>
       <div className="vendor-info">
-        <div className="vendor-title"><h3>{vendor.name}</h3>{vendor.moving && <span className="moving-pill">Moving</span>}</div>
-        <p>{categories.find(c => c.id === vendor.category)?.name} · {vendor.distance}</p>
+        <div className="vendor-title"><h3>{vendor.name}</h3>{vendor.moving && <span className="moving-pill">{uiTranslations[language]?.Moving || 'Moving'}</span>}</div>
+        <p>{categoryTranslations[language]?.[vendor.category] || categories.find(c => c.id === vendor.category)?.name} · {vendor.distance}</p>
         <p className="vendor-location"><MapPin size={12} /> {vendor.address}</p>
         <div className="vendor-meta"><span><Star size={13} fill="#f7ad32" color="#f7ad32" /> {vendor.rating}</span><span>({vendor.reviews} reviews)</span><strong>{vendor.price}</strong></div>
         <div className="vendor-card-actions">
-          <button type="button" onClick={(e) => { e.stopPropagation(); onContact(vendor) }}><Phone size={12} /> Contact</button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); onTrack(vendor) }}><LocateFixed size={12} /> {vendor.moving ? 'Track location' : 'View GPS demo'}</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onContact(vendor) }}><Phone size={12} /> {uiTranslations[language]?.Contact || 'Contact'}</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onTrack(vendor) }}><LocateFixed size={12} /> {vendor.moving ? (uiTranslations[language]?.['Track location'] || 'Track location') : (uiTranslations[language]?.['View GPS demo'] || 'View GPS demo')}</button>
         </div>
       </div>
       <button className="card-arrow" aria-label={`View ${vendor.name}`}><ArrowRight size={18} /></button>
@@ -215,7 +242,7 @@ function VendorMap({ vendors, selected, setSelected, customerLocation }) {
   )
 }
 
-function CustomerView({ t, setMode, onRegister }) {
+function CustomerView({ t, setMode, onRegister, language }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const [availableOnly, setAvailableOnly] = useState(false)
@@ -256,22 +283,22 @@ function CustomerView({ t, setMode, onRegister }) {
     <main className="customer-page">
       <section className="hero-search">
         <div>
-          <span className="eyebrow"><LocateFixed size={14} /> Gurugram, Haryana</span>
-          <h1>Find the vendor you need, <em>right nearby</em></h1>
-          <p>Fresh food, local services and trusted neighbourhood sellers—one map away.</p>
+          <span className="eyebrow"><LocateFixed size={14} /> {uiTranslations[language]?.['Gurugram, Haryana'] || 'Gurugram, Haryana'}</span>
+          <h1>{uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need,'} <em>{uiTranslations[language]?.['right nearby'] || 'right nearby'}</em></h1>
+          <p>{uiTranslations[language]?.['Fresh food, local services and trusted neighbourhood sellers—one map away.'] || 'Fresh food, local services and trusted neighbourhood sellers—one map away.'}</p>
         </div>
         <div className="search-panel">
           <div className="search-box"><Search size={20} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t.search} /><button onClick={locate} className={locating ? 'loading' : ''}><LocateFixed size={18} />{locating ? 'Locating...' : 'Near me'}</button></div>
-          <div className="quick-filters"><button className={availableOnly ? 'active' : ''} onClick={() => setAvailableOnly(!availableOnly)}><span className="live-dot" /> Available now</button><button onClick={() => setCategory('all')}>All vendors</button><button onClick={() => setMode('vendor')}>Sell on Apna Vendor</button></div>
+          <div className="quick-filters"><button className={availableOnly ? 'active' : ''} onClick={() => setAvailableOnly(!availableOnly)}><span className="live-dot" /> {uiTranslations[language]?.['Available now'] || 'Available now'}</button><button onClick={() => setCategory('all')}>{uiTranslations[language]?.['All vendors'] || 'All vendors'}</button><button onClick={() => setMode('vendor')}>{uiTranslations[language]?.['Sell on Apna Vendor'] || 'Sell on Apna Vendor'}</button></div>
         </div>
       </section>
 
       <section className="category-section">
-        <div className="section-heading"><div><span>Discover</span><h2>{t.categories}</h2></div><button onClick={() => setCategory('all')}>View all <ArrowRight size={16} /></button></div>
+        <div className="section-heading"><div><span>{uiTranslations[language]?.Discover || 'Discover'}</span><h2>{t.categories}</h2></div><button onClick={() => setCategory('all')}>{uiTranslations[language]?.['View all'] || 'View all'} <ArrowRight size={16} /></button></div>
         <div className="category-row">
           {categories.map(cat => (
             <button key={cat.id} className={`category-card ${category === cat.id ? 'active' : ''}`} onClick={() => setCategory(category === cat.id ? 'all' : cat.id)} style={{ '--cat-bg': cat.color }}>
-              <span>{cat.icon}</span><strong>{cat.name}</strong><small>{cat.hindi}</small>
+              <span>{cat.icon}</span>              <strong>{categoryTranslations[language]?.[cat.id] || cat.name}</strong><small>{cat.hindi}</small>
             </button>
           ))}
         </div>
@@ -279,8 +306,8 @@ function CustomerView({ t, setMode, onRegister }) {
 
       <section className="discovery-grid">
         <div className="vendor-list-panel">
-          <div className="list-heading"><div><span>{t.available}</span><h2>{vendors.length} vendors nearby</h2></div><select onChange={e => e.target.value === 'rating' && setAvailableOnly(false)}><option>Nearest first</option><option value="rating">Highest rated</option></select></div>
-          <div className="vendor-list">{vendors.map(v => <VendorCard key={v.id} vendor={v} selected={selected?.id === v.id} onSelect={setSelected} onTrack={trackVendor} onContact={contactVendor} />)}</div>
+          <div className="list-heading"><div><span>{t.available}</span><h2>{vendors.length} {uiTranslations[language]?.['vendors nearby'] || 'vendors nearby'}</h2></div><select onChange={e => e.target.value === 'rating' && setAvailableOnly(false)}><option>{uiTranslations[language]?.['Nearest first'] || 'Nearest first'}</option><option value="rating">{uiTranslations[language]?.['Highest rated'] || 'Highest rated'}</option></select></div>
+          <div className="vendor-list">{vendors.map(v => <VendorCard key={v.id} vendor={v} selected={selected?.id === v.id} onSelect={setSelected} onTrack={trackVendor} onContact={contactVendor} language={language} />)}</div>
         </div>
         <div className="map-panel">
           <div className="demo-label"><span /> Demonstration map · Gurugram</div>
@@ -288,13 +315,13 @@ function CustomerView({ t, setMode, onRegister }) {
           {selected && (
             <aside className="selected-vendor">
               <button className="close-selected" onClick={() => setSelected(null)}><X size={16} /></button>
-              <div className="selected-top"><div className="selected-avatar">{selected.icon}</div><div><span>{categories.find(c => c.id === selected.category)?.name}</span><h3>{selected.name}</h3><p><Star size={14} fill="#f7ad32" color="#f7ad32" /> {selected.rating} · {selected.reviews} reviews</p></div></div>
-              <div className="selected-location"><MapPin size={14} /><div><strong>Location</strong><span>{selected.address}, Gurugram</span></div></div>
-              <div className="status-line"><span className={selected.available ? 'open' : 'closed'}>{selected.available ? 'Available now' : 'Closed now'}</span><span><Clock3 size={14} /> {selected.time}</span></div>
+              <div className="selected-top"><div className="selected-avatar">{selected.icon}</div><div><span>{categoryTranslations[language]?.[selected.category] || categories.find(c => c.id === selected.category)?.name}</span><h3>{selected.name}</h3><p><Star size={14} fill="#f7ad32" color="#f7ad32" /> {selected.rating} · {selected.reviews} reviews</p></div></div>
+              <div className="selected-location"><MapPin size={14} /><div><strong>{uiTranslations[language]?.Location || 'Location'}</strong><span>{selected.address}, Gurugram</span></div></div>
+              <div className="status-line"><span className={selected.available ? 'open' : 'closed'}>{selected.available ? (uiTranslations[language]?.['Available now'] || 'Available now') : 'Closed now'}</span><span><Clock3 size={14} /> {selected.time}</span></div>
               <ListenButton text={`${selected.name}. ${selected.category}. Approximate prices ${selected.price}. ${selected.available ? 'Available now' : 'Currently closed'}. Located at ${selected.address}.`} />
               <div className="selected-actions">
-                <button className="call-btn" disabled={!selected.phone} onClick={() => selected.phone && (window.location.href = `tel:${selected.phone}`)}><Phone size={18} /> {selected.phone ? 'Call Vendor' : 'Contact not added'}</button>
-                <button className="gps-btn" onClick={() => document.querySelector('.leaflet-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Navigation2 size={17} /> GPS demo</button>
+                <button className="call-btn" disabled={!selected.phone} onClick={() => selected.phone && (window.location.href = `tel:${selected.phone}`)}><Phone size={18} /> {selected.phone ? (uiTranslations[language]?.['Call Vendor'] || 'Call Vendor') : (uiTranslations[language]?.['Contact not added'] || 'Contact not added')}</button>
+                <button className="gps-btn" onClick={() => document.querySelector('.leaflet-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}><Navigation2 size={17} /> {uiTranslations[language]?.['GPS demo'] || 'GPS demo'}</button>
               </div>
               {!selected.phone && <small className="demo-phone">Demo profile — contact number not provided</small>}
             </aside>
@@ -391,7 +418,7 @@ export default function App() {
         <nav className="main-nav"><button className={mode === 'customer' ? 'active' : ''} onClick={() => setMode('customer')}><Search size={16} />{t.customer}</button><button className={mode === 'vendor' ? 'active' : ''} onClick={() => setMode('vendor')}><Store size={16} />{t.vendor}</button></nav>
         <div className="top-actions"><div className="language-picker"><button onClick={() => setLanguageOpen(!languageOpen)}><Languages size={18} /><span>{languageNames[language]}</span><ChevronDown size={14} /></button>{languageOpen && <div className="language-menu">{Object.entries(languageNames).map(([code,name]) => <button key={code} onClick={() => { setLanguage(code); setLanguageOpen(false) }} className={language === code ? 'active' : ''}>{name}{language === code && <Check size={14} />}</button>)}</div>}</div><GlobalListen language={language} languageName={languageNames[language]} /><button className="profile-button" onClick={() => setMode(mode === 'customer' ? 'vendor' : 'customer')}><UserRound size={18} /></button></div>
       </header>
-      {mode === 'customer' ? <CustomerView t={t} setMode={setMode} /> : <VendorView t={t} setMode={setMode} />}
+      {mode === 'customer' ? <CustomerView t={t} setMode={setMode} language={language} /> : <VendorView t={t} setMode={setMode} language={language} />}
     </div>
   )
 }
