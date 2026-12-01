@@ -64,8 +64,8 @@ function collectReadableText(language) {
   if (!page) return ''
 
   if (page.classList.contains('customer-page')) {
-    const heading = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
-    const categoryLabel = language === 'hi' ? 'श्रेणियाँ'
+    const finalHeading = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
+    const finalCategoryLabel = language === 'hi' ? 'श्रेणियाँ'
       : language === 'pa' ? 'ਸ਼੍ਰੇਣੀਆਂ'
       : language === 'bn' ? 'বিভাগ'
       : language === 'mr' ? 'श्रेणी'
@@ -76,16 +76,16 @@ function collectReadableText(language) {
       : language === 'ml' ? 'വിഭാഗങ്ങൾ'
       : 'Categories'
 
-    const categoryNames = []
-    const vendorDetails = []
-    const seenCategories = new Set()
-    const seenVendors = new Set()
+    const oldCategoryNames = []
+    const oldVendorDetails = []
+    const oldSeenCategories = new Set()
+    const oldSeenVendors = new Set()
 
     categories.forEach(category => {
       const name = categoryTranslations[language]?.[category.id] || category.name
-      if (!seenCategories.has(name.toLowerCase())) {
-        seenCategories.add(name.toLowerCase())
-        categoryNames.push(name)
+      if (!oldSeenCategories.has(name.toLowerCase())) {
+        oldSeenCategories.add(name.toLowerCase())
+        oldCategoryNames.push(name)
       }
     })
 
@@ -93,9 +93,9 @@ function collectReadableText(language) {
       const name = translateText(vendor.name, language)
       const address = translateText(vendor.address, language)
       const key = name.toLowerCase()
-      if (!seenVendors.has(key)) {
-        seenVendors.add(key)
-        vendorDetails.push(`${name}, ${address}, ${vendor.distance}`)
+      if (!oldSeenVendors.has(key)) {
+        oldSeenVendors.add(key)
+        oldVendorDetails.push(`${name}, ${address}, ${vendor.distance}`)
       }
     })
 
@@ -124,8 +124,28 @@ function collectReadableText(language) {
     const vendorDetailsWithLocation = vendorDetails.map(detail => detail.replace(/, ([^,]+), ([0-9.]+ km)$/,
       `, ${locationWords}: $1, $2`))
 
+    const oldHeading = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
+    const oldCategoryLabel = language === 'hi' ? 'श्रेणियाँ'
+      : language === 'pa' ? 'ਸ਼੍ਰੇਣੀਆਂ'
+      : language === 'bn' ? 'বিভাগ'
+      : language === 'mr' ? 'श्रेणी'
+      : language === 'gu' ? 'શ્રેણીઓ'
+      : language === 'ta' ? 'வகைகள்'
+      : language === 'te' ? 'వర్గాలు'
+      : language === 'kn' ? 'वर्गಗಳು'
+      : language === 'ml' ? 'വിഭാഗങ്ങൾ'
+      : 'Categories'
+    const finalCategoryNames = []
+    const finalSeenCategories = new Set()
+    categories.forEach(category => {
+      const name = categoryTranslations[language]?.[category.id] || category.name
+      if (!finalSeenCategories.has(name.toLowerCase())) {
+        finalSeenCategories.add(name.toLowerCase())
+        finalCategoryNames.push(name)
+      }
+    })
+
     const activeCategory = document.querySelector('.category-card.active strong')?.textContent?.trim()
-    const chosenCategory = activeCategory || (language === 'hi' ? 'सभी श्रेणियाँ' : 'All categories')
     const locationWord = language === 'hi' ? 'स्थान'
       : language === 'pa' ? 'ਟਿਕਾਣਾ'
       : language === 'bn' ? 'লোকেশন'
@@ -153,7 +173,20 @@ function collectReadableText(language) {
       return `${name}. ${locationWord}: ${address || ''}. ${distanceWord}: ${distance || ''}`
     }).filter(Boolean)
 
-    return [chosenCategory, ...visibleDetails].join('. ')
+    const selectedCard = document.querySelector('.vendor-card.selected')
+    const selectedName = selectedCard?.querySelector('.vendor-title h3')?.textContent?.trim()
+    const selectedAddress = selectedCard?.querySelector('.vendor-location')?.textContent?.replace(/\s+/g, ' ').trim()
+    const selectedDistance = selectedCard?.textContent.match(/\b\d+(?:\.\d+)?\s*km\b/i)?.[0]
+
+    const selectedVendorText = selectedName
+      ? `${selectedName}. ${locationWord}: ${selectedAddress || ''}. ${distanceWord}: ${selectedDistance || ''}`
+      : ''
+
+    return [
+      heading,
+      `${categoryLabel}: ${categoryNames.join(', ')}`,
+      selectedVendorText,
+    ].filter(Boolean).join('. ')
   }
 
   if (page.classList.contains('register-page')) {
