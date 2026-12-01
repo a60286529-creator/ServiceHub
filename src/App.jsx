@@ -353,48 +353,32 @@ function GlobalListen({ language, languageName }) {
       text = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
     }
 
-    const speakText = () => {
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = languageCodes[language] || 'en-IN'
-      utterance.rate = 0.92
-      utterance.volume = 1
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = languageCodes[language] || 'en-IN'
+    utterance.rate = 0.92
+    utterance.pitch = 1
+    utterance.volume = 1
 
-      const selectedVoice = voiceName
-        ? voices.find(item => item.name === voiceName)
-        : voices.find(item => item.lang?.toLowerCase().startsWith(languageCodes[language].slice(0, 2).toLowerCase()))
+    const availableVoices = voices.length
+      ? voices
+      : window.speechSynthesis.getVoices()
+    const languagePrefix = languageCodes[language].slice(0, 2).toLowerCase()
+    const selectedVoice = voiceName
+      ? availableVoices.find(item => item.name === voiceName)
+      : availableVoices.find(item => item.lang?.toLowerCase().startsWith(languagePrefix))
+        || availableVoices.find(item => item.default)
 
-      if (selectedVoice) utterance.voice = selectedVoice
-      utterance.onstart = () => setStatus('speaking')
-      utterance.onend = () => setStatus('idle')
-      utterance.onerror = event => {
-        setStatus('idle')
-        setSpeechError(event?.error === 'not-allowed'
-          ? 'Please tap Listen again to allow sound.'
-          : 'Voice could not start. Check device volume and browser voice settings.')
-      }
-
-      window.speechSynthesis.speak(utterance)
+    if (selectedVoice) utterance.voice = selectedVoice
+    utterance.onstart = () => setStatus('speaking')
+    utterance.onend = () => setStatus('idle')
+    utterance.onerror = event => {
+      setStatus('idle')
+      setSpeechError(event?.error === 'not-allowed'
+        ? 'Please tap Listen again to allow sound.'
+        : 'Voice could not start. Check device volume and browser voice settings.')
     }
 
-    if (!spokenOnceRef.current) {
-      spokenOnceRef.current = true
-      const testUtterance = new SpeechSynthesisUtterance(
-        uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
-      )
-      testUtterance.lang = languageCodes[language] || 'en-IN'
-      testUtterance.volume = 1
-      testUtterance.rate = 0.92
-      testUtterance.onend = speakText
-      testUtterance.onerror = event => {
-        setStatus('idle')
-        setSpeechError(event?.error === 'not-allowed'
-          ? 'Please tap Listen again to allow sound.'
-          : 'Voice could not start. Check device volume and browser voice settings.')
-      }
-      window.speechSynthesis.speak(testUtterance)
-    } else {
-      speakText()
-    }
+    window.speechSynthesis.speak(utterance)
   }
 
   const pause = () => {
@@ -423,7 +407,7 @@ function GlobalListen({ language, languageName }) {
           </div>
         </div>
       )}
-      <button type="button" className="global-listen-button" onClick={() => setOpen(!open)} aria-label="Open listen controls"><Volume2 size={19} /><span>{status === 'speaking' ? 'Speaking' : status === 'paused' ? 'Paused' : 'Listen'}</span>{status !== 'idle' && <i />}</button>
+      <button type="button" className="global-listen-button" onClick={listen} aria-label="Listen"><Volume2 size={19} /><span>{status === 'speaking' ? 'Speaking' : status === 'paused' ? 'Paused' : 'Listen'}</span>{status !== 'idle' && <i />}</button>
     </div>
   )
 }
