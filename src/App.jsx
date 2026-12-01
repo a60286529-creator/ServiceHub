@@ -183,8 +183,24 @@ function collectReadableText(language) {
       : ''
 
     return [
-      heading,
-      `${categoryLabel}: ${categoryNames.join(', ')}`,
+      (uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'),
+      (() => {
+        const names = categories.map(category =>
+          categoryTranslations[language]?.[category.id] || category.name
+        )
+        const uniqueNames = [...new Set(names)]
+        const label = language === 'hi' ? 'श्रेणियाँ'
+          : language === 'pa' ? 'ਸ਼੍ਰੇਣੀਆਂ'
+          : language === 'bn' ? 'বিভাগ'
+          : language === 'mr' ? 'श्रेणी'
+          : language === 'gu' ? 'શ્રેણીઓ'
+          : language === 'ta' ? 'வகைகள்'
+          : language === 'te' ? 'వర్గాలు'
+          : language === 'kn' ? 'ವರ್ಗಗಳು'
+          : language === 'ml' ? 'വിഭാഗങ്ങൾ'
+          : 'Categories'
+        return `${label}: ${uniqueNames.join(', ')}`
+      })(),
       selectedVendorText,
     ].filter(Boolean).join('. ')
   }
