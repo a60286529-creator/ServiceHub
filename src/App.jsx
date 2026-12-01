@@ -37,6 +37,28 @@ const categoryTranslations = {
   ml: { vegetables:'പലചരക്ക്', fruits:'പഴങ്ങൾ', cobbler:'ചർമ്മമരാമത്ത്', 'zip-lock':'സിപ്പ് / ചെയിൻ मरാമത്ത്', utensils:'പാത്ര मरാമത്ത്', tailor:'ദർജി', cycle:'സൈക്കിൾ मरാമത്ത്', electrical:'ഇലക്ട്രീഷ്യൻ', 'street-food':'സ്ട്രീറ്റ് ഫുഡ്', tea:'ചായക്കട', general:'പൊതുസാധനങ്ങൾ', milk:'പാൽ', services:'മറ്റ് സേവനങ്ങൾ' },
 }
 
+const wordTranslations = {
+  hi: { 'Fresh':'ताज़ा','Sabzi':'सब्ज़ी','Vegetable':'सब्ज़ी','Vegetables':'सब्ज़ियाँ','Fruit':'फल','Fruits':'फल','House':'हाउस','Shop':'दुकान','Market':'बाज़ार','Road':'रोड','Roadside':'सड़क किनारे','Sector':'सैक्टर','near':'के पास','Near':'पास','old':'पुराना','Old':'पुराना','Park':'पार्क','Street':'गली','Lane':'गलियारा','Point':'प्वाइंट','Works':'वर्क्स','Repair':'मरम्मत','Chain':'चेन','Zip':'ज़िप','Utensil':'बर्तन','Tailor':'दर्जी','Tailoring':'दर्जी','Boutique':'बुटीक','Cycle':'साइकिल','Mechanic':'मैकेनिक','Electric':'इलेक्ट्रिक','Electrical':'इलेक्ट्रीकल','Wireman':'वायरमैन','General':'जनरल','Store':'स्टोर','Milk':'दूध','Corner':'कॉर्नर','Junction':'जंक्शन','Phalwala':'फलवाला','Mochi':'मोची','Sohna':'सोहना','Civil':'सिविल','Lines':'लाइनें','Sushant':'सुशांत','Lok':'लोक','Jacobpura':'जैकबपुरा','Gurugram':'गुरुग्राम','Haryana':'हरियाणा','reviews':'समीक्षाएं','Available':'उपलब्ध','now':'अभी','Closed':'बंद','Location':'स्थान','Moving':'चलता हुआ','minutes':'मिनट','ago':'पहले','Demo':'डेमो','profile':'प्रोफ़ाइल','Founders':' संस्थापक','Founded by':'स्थापित','Community':'समुदाय','Initial Launch City':'प्रारंभिक लॉन्च शहर','Near me':'मेरे पास','View on map':'नक्शे पर देखें','View GPS demo':'GPS डेमो देखें','Track location':'स्थान ट्रैक करें','Contact':'संपर्क','Call Vendor':'विक्रेता को कॉल करें','Trusted by your neighbourhood':'आपके मोहल्ले पर भरोसा','Share your experience...':'अपना अनुभव साझा करें...' },
+  pa: { 'Fresh':'ਤाज़ਾ','Sabzi':'ਸਬਜ਼ੀਆਂ','Fruit':'ਫਲ','Fruits':'ਫਲ','House':'ਘਰ','Shop':'ਦੋਕਾਨ','Market':'ਬਾਜ਼ਾਰ','Road':'ਸੜਕ','Roadside':'ਸੜਕ ਪਾਸੇ','Sector':'ਸੈਕਟਰ','near':'ਨੇੜੇ','Near':'ਨੇੜੇ','Old':'ਪੁਰਾਣਾ','Park':'ਪਾਰਕ','Lane':'ਗਲੀ','Repair':'ਮੁਰੰਮਤ','Works':'ਵਰਕਸ','Cycle':'ਸਾਈਕਲ','Mechanic':'ਮਕੈਨਿਕ','Store':'ਸਟੋਰ','Milk':'ਦੂਧ','Location':'ਟਿਕਾਣा','Moving':'ਮੂਵਿੰਗ','reviews':'ਰੀਵিউ','Available':'ਉਪਲਬਧ','Closed':'ਬੰਦ','Gurugram':'ਗੁਰਗਾਅੰਵ','Haryana':'ਹਰਿਆਣਾ','Community':'ਕਮਿਉਨਿਟੀ','Founded by':'ਸਥਾਪਕ','View on map':'ਨਕਸ਼ੇ ਉੱਤੇ ਵੇਖੋ','Contact':'ਸੰਪਰਕ','Call Vendor':'ਵਿਕਰੇਤਾ ਨੂੰ ਕਾਲ ਕਰੋ','Share your experience...':'ਆਪਣਾ ਤਜਰਬਾ ਸਾਂਝਾ ਕਰੋ' },
+  bn: { 'Fresh':'তাজা','Sabzi':'সবজি','Fruit':'ফল','Fruits':'ফল','House':'বাড়ি','Shop':'দোকান','Market':'বাজার','Road':'রোড','Roadside':'রাস্তায়','Sector':'সেক্টর','near':'কাছে','Near':'কাছে','Old':'পুরোনো','Park':'পার্ক','Lane':'গলি','Repair':'মেরামত','Works':'কারখানা','Cycle':'সাইকেল','Mechanic':'মিস্ত্রি','Store':'দোকান','Milk':'দুধ','Location':'লোকেশন','Moving':'চলমান','reviews':'রিভিউ','Available':'উপলব্ধ','Closed':'বন্ধ','Gurugram':'গুরুগ্রাম','Haryana':'হরিয়ানা','Community':'সম্প্রদায়','Founded by':'প্রতিষ্ঠাতা','View on map':'মানচিত্রে দেখুন','Contact':'যোগাযোগ','Call Vendor':'বিক্রেতাকে কল করুন','Share your experience...':'আপনার অভিজ্ঞতা বলুন' },
+  mr: { 'Fresh':'ताज्या','Sabzi':'भाज्या','Fruit':'फळ','Fruits':'फळे','House':'हाउस','Shop':'दुकान','Market':'बाजार','Road':'रोड','Roadside':'रस्त्याच्या बाजूला','Sector':'सेक्टर','near':'जवळ','Near':'जवळ','Old':'जुना','Park':'उद्यान','Lane':'गल्ली','Repair':'दुरुस्ती','Works':'वर्क्स','Cycle':'सायकल','Mechanic':'मेकॅनिक','Store':'स्टोअर','Milk':'दूध','Location':'स्थान','Moving':'हलणारा','reviews':'पुनरावलोकने','Available':'उपलब्ध','Closed':'बंद','Gurugram':'गुरुग्राम','Haryana':'हरियाणा','Community':'समुदाय','Founded by':'स्थापक','View on map':'नकाशावर पहा','Contact':'संपर्क','Call Vendor':'विक्रेताला कॉल करा','Share your experience...':'तुमचा अनुभव सांगा' },
+  gu: { 'Fresh':'તાજું','Sabzi':'શાક','Fruit':'ફળ','Fruits':'ફળો','House':'હાઉસ','Shop':'દુકાન','Market':'બજાર','Road':'રોડ','Roadside':'રોડ સાઇડ','Sector':'સેક્ટર','near':'નજીક','Near':'નજીક','Old':'જૂનું','Park':'પાર્ક','Lane':'ગલી','Repair':'मरम्मત','Works':'વર્ક્સ','Cycle':'સાયકલ','Mechanic':'મિકેનિક','Store':'સ્ટોર','Milk':'દૂધ','Location':'સ્થાન','Moving':'ખસેડાયેલ','reviews':'સમીક્ષાઓ','Available':'ઉપલબ્ધ','Closed':'બંધ','Gurugram':'ગુરુગ્રામ','Haryana':'હરિયાણા','Community':'સમુદાય','Founded by':'સ્થાપકો','View on map':'નકશા પર જુઓ','Contact':'સંપર્ક','Call Vendor':'વિક્રેતાને કૉલ કરો','Share your experience...':'તમારો અનુભવ જણાવો' },
+  ta: { 'Fresh':'புதிய','Sabzi':'காய்கறி','Fruit':'பழம்','Fruits':'பழங்கள்','House':'வீடு','Shop':'கடை','Market':'சந்தை','Road':'சாலை','Roadside':'சாலையோரம்','Sector':'பிரிவு','near':'அருகில்','Near':'அருகில்','Old':'பழைய','Park':'பூங்கா','Lane':'சந்து','Repair':'பழுது','Works':'வேலைப்பாடு','Cycle':'சைக்கிள்','Mechanic':'மெக்கானிக்','Store':'கடை','Milk':'பால்','Location':'இடம்','Moving':'நகரும்','reviews':'விமர்சனங்கள்','Available':'கிடைக்கும்','Closed':'மூடப்பட்டுள்ளது','Gurugram':'குருகிராம்','Haryana':'ஹரியானா','Community':'சமூகம்','Founded by':'நிறுவியவர்கள்','View on map':'வரைபடத்தில் காண்க','Contact':'தொடர்பு','Call Vendor':'விற்பனையாளரை அழைக்கவும்','Share your experience...':'உங்கள் அனுபவத்தை பகிருங்கள்' },
+  te: { 'Fresh':'తాజా','Sabzi':'కూరగాయ','Fruit':'పండు','Fruits':'పండ్లు','House':'హౌస్','Shop':'షాప్','Market':'మార్కెట్','Road':'రోడ్','Roadside':'రోడ్డు పక్కన','Sector':'సెక్టార్','near':'దగ్గర','Near':'దగ్గర','Old':'పాత','Park':'పార్క్','Lane':'లేన్లో','Repair':'మరమ్మత్తు','Works':'వర్క్స్','Cycle':'సైకిల్','Mechanic':'మెకానిక్','Store':'స్టోర్','Milk':'పాలు','Location':'స్థానం','Moving':'కదులుతోంది','reviews':'సమీక్షలు','Available':'అందుబాటులో','Closed':'మూసివేయబడింది','Gurugram':'గురుగ్రామ్','Haryana':'హర్యానా','Community':'సమాజం','Founded by':'స్థాపకులు','View on map':'మ్యాప్లో చూడండి','Contact':'సంప్రదించండి','Call Vendor':'విక్రేతకు కాల్ చేయండి','Share your experience...':'మీ అనుభవాన్ని పంచుకోండి' },
+  kn: { 'Fresh':'ತಾಜಾ','Sabzi':'ತರಕಾರಿ','Fruit':'ಹಣ್ಣು','Fruits':'ಹಣ್ಣುಗಳು','House':'ಹೌಸ್','Shop':'ಅಂಗಡಿ','Market':'ಮಾರುಕಟ್ಟೆ','Road':'ರಸ್ತೆ','Roadside':'ರಸ್ತೆಯ ಪಕ್ಕ','Sector':'ಸೆಕ್ಟರ್','near':'ಹತ್ತಿರ','Near':'ಹತ್ತಿರ','Old':'ಹಳೆಯ','Park':'ಉದ್ಯಾನ','Lane':'ಬೀದಿ','Repair':'मरಮ್ಮತ','Works':'ವರ್ಕ್ಸ್','Cycle':'ಸೈಕಲ್','Mechanic':'ಮೆಕಾನಿಕ್','Store':'ಅಂಗಡಿ','Milk':'ಹಾಲು','Location':'ಸ್ಥಳ','Moving':'ಚಲಿಸುತ್ತಿದೆ','reviews':'ವಿಮರ್ಶೆಗಳು','Available':'ಲಭ್ಯ','Closed':'ಮುಚ್ಚಲಾಗಿದೆ','Gurugram':'ಗುರುಗ್ರಾಮ್','Haryana':'ಹರಿಯಾಣ','Community':'ಸಮುದಾಯ','Founded by':'ಸ್ಥಾಪಕರು','View on map':'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ','Contact':'ಸಂಪರ್ಕ','Call Vendor':'வिक्रೇತரை ಕರೆ ಮಾಡಿ','Share your experience...':'ನಿಮ್ಮ ಅನುಭವ ಹಂಚಿಕೊಳ್ಳಿ' },
+  ml: { 'Fresh':'പുതിയത്','Sabzi':'പച്ചക്കറി','Fruit':'പഴം','Fruits':'പഴങ്ങൾ','House':'ഹൗസ്','Shop':'കട','Market':'മാർക്കറ്റ്','Road':'റോഡ്','Roadside':'റോഡോരം','Sector':'സെക്ടർ','near':'അടുത്ത്','Near':'അടുത്ത്','Old':'പഴയ','Park':'പാർക്ക്','Lane':'സന്ദർഭം','Repair':'मरാമത്ത്','Works':'വർക്സ്','Cycle':'സൈക്കിൾ','Mechanic':'മെക്കാനിക്','Store':'കട','Milk':'പാൽ','Location':'സ്ഥലം','Moving':'ചലിക്കുന്നു','reviews':'അവലോകനങ്ങൾ','Available':'ലഭ്യമാണ്','Closed':'അടച്ചിരിക്കുന്നു','Gurugram':'ഗുരുഗ്രാം','Haryana':'ഹരിയാണ','Community':'സമൂഹം','Founded by':'സ്ഥാപകർ','View on map':'മാപ്പിൽ കാണുക','Contact':'ബന്ധപ്പെടുക','Call Vendor':'വിൽപ്പനക്കാരനെ വിളിക്കുക','Share your experience...':'അനുഭവം പങ്കിടുക' },
+}
+
+function translateText(text, language) {
+  if (!text || language === 'en') return text
+  let result = String(text)
+  const words = wordTranslations[language] || {}
+  Object.entries(words).sort((a,b) => b[0].length - a[0].length).forEach(([from,to]) => {
+    result = result.replaceAll(from, to)
+  })
+  return result
+}
+
 const sampleVendors = [
   { id: 1, name: 'Sharma Fresh Sabzi', owner: 'Rakesh Sharma', category: 'vegetables', icon: '🥦', rating: 4.8, reviews: 124, distance: '0.4 km', lat: 28.4595, lng: 77.0266, available: true, price: '₹20–₹100', time: '6:00 AM – 10:00 PM', moving: false, address: 'Sector 14, near HUDA Market', phone: '' },
   { id: 2, name: 'Meena Phalwala', owner: 'Meena Devi', category: 'fruits', icon: '🍎', rating: 4.9, reviews: 89, distance: '0.7 km', lat: 28.4621, lng: 77.0302, available: true, price: '₹30–₹150', time: '7:00 AM – 8:00 PM', moving: true, address: 'Old Railway Road', phone: '' },
@@ -211,10 +233,10 @@ function VendorCard({ vendor, onSelect, selected, onTrack, onContact, language }
     <article className={`vendor-card ${selected ? 'selected' : ''}`} onClick={() => onSelect(vendor)}>
       <div className="vendor-avatar">{vendor.icon}<span className={vendor.available ? 'online' : 'offline'} /></div>
       <div className="vendor-info">
-        <div className="vendor-title"><h3>{vendor.name}</h3>{vendor.moving && <span className="moving-pill">{uiTranslations[language]?.Moving || 'Moving'}</span>}</div>
+        <div className="vendor-title"><h3>{translateText(vendor.name, language)}</h3>{vendor.moving && <span className="moving-pill">{uiTranslations[language]?.Moving || 'Moving'}</span>}</div>
         <p>{categoryTranslations[language]?.[vendor.category] || categories.find(c => c.id === vendor.category)?.name} · {vendor.distance}</p>
-        <p className="vendor-location"><MapPin size={12} /> {vendor.address}</p>
-        <div className="vendor-meta"><span><Star size={13} fill="#f7ad32" color="#f7ad32" /> {vendor.rating}</span><span>({vendor.reviews} reviews)</span><strong>{vendor.price}</strong></div>
+        <p className="vendor-location"><MapPin size={12} /> {translateText(vendor.address, language)}</p>
+        <div className="vendor-meta"><span><Star size={13} fill="#f7ad32" color="#f7ad32" /> {vendor.rating}</span><span>({vendor.reviews} {translateText('reviews', language)})</span><strong>{vendor.price}</strong></div>
         <div className="vendor-card-actions">
           <button type="button" onClick={(e) => { e.stopPropagation(); onContact(vendor) }}><Phone size={12} /> {uiTranslations[language]?.Contact || 'Contact'}</button>
           <button type="button" onClick={(e) => { e.stopPropagation(); onTrack(vendor) }}><LocateFixed size={12} /> {vendor.moving ? (uiTranslations[language]?.['Track location'] || 'Track location') : (uiTranslations[language]?.['View GPS demo'] || 'View GPS demo')}</button>
@@ -225,16 +247,16 @@ function VendorCard({ vendor, onSelect, selected, onTrack, onContact, language }
   )
 }
 
-function VendorMap({ vendors, selected, setSelected, customerLocation }) {
+function VendorMap({ vendors, selected, setSelected, customerLocation, language }) {
   return (
     <MapContainer center={[28.4595, 77.0266]} zoom={14} className="leaflet-map" scrollWheelZoom>
       <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {customerLocation && <MapRecenter lat={customerLocation.lat} lng={customerLocation.lng} />}
-      {customerLocation && <Marker position={[customerLocation.lat, customerLocation.lng]} icon={L.divIcon({ className: 'user-marker-wrap', html: '<div class="user-marker"></div>', iconSize: [22, 22] })}><Popup>Your location</Popup></Marker>}
+      {customerLocation && <Marker position={[customerLocation.lat, customerLocation.lng]} icon={L.divIcon({ className: 'user-marker-wrap', html: '<div class="user-marker"></div>', iconSize: [22, 22] })}><Popup>{translateText('Your location', language)}</Popup></Marker>}
       {vendors.map(vendor => (
         <Marker key={vendor.id} position={[vendor.lat, vendor.lng]} icon={pinIcon(vendor.icon, vendor.moving)} eventHandlers={{ click: () => setSelected(vendor) }}>
           <Popup>
-            <div className="map-popup"><strong>{vendor.icon} {vendor.name}</strong><span>{vendor.category} · {vendor.distance}</span><b>{vendor.available ? 'Available now' : 'Closed now'}</b></div>
+            <div className="map-popup"><strong>{vendor.icon} {translateText(vendor.name, language)}</strong><span>{categoryTranslations[language]?.[vendor.category] || vendor.category} · {vendor.distance}</span><b>{vendor.available ? (uiTranslations[language]?.['Available now'] || 'Available now') : (uiTranslations[language]?.['Closed now'] || 'Closed now')}</b></div>
           </Popup>
         </Marker>
       ))}
@@ -288,7 +310,7 @@ function CustomerView({ t, setMode, onRegister, language }) {
           <p>{uiTranslations[language]?.['Fresh food, local services and trusted neighbourhood sellers—one map away.'] || 'Fresh food, local services and trusted neighbourhood sellers—one map away.'}</p>
         </div>
         <div className="search-panel">
-          <div className="search-box"><Search size={20} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t.search} /><button onClick={locate} className={locating ? 'loading' : ''}><LocateFixed size={18} />{locating ? 'Locating...' : 'Near me'}</button></div>
+          <div className="search-box"><Search size={20} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t.search} /><button onClick={locate} className={locating ? 'loading' : ''}><LocateFixed size={18} />{locating ? (uiTranslations[language]?.['Locating...'] || 'Locating...') : (uiTranslations[language]?.['Near me'] || 'Near me')}</button></div>
           <div className="quick-filters"><button className={availableOnly ? 'active' : ''} onClick={() => setAvailableOnly(!availableOnly)}><span className="live-dot" /> {uiTranslations[language]?.['Available now'] || 'Available now'}</button><button onClick={() => setCategory('all')}>{uiTranslations[language]?.['All vendors'] || 'All vendors'}</button><button onClick={() => setMode('vendor')}>{uiTranslations[language]?.['Sell on Apna Vendor'] || 'Sell on Apna Vendor'}</button></div>
         </div>
       </section>
@@ -311,12 +333,12 @@ function CustomerView({ t, setMode, onRegister, language }) {
         </div>
         <div className="map-panel">
           <div className="demo-label"><span /> Demonstration map · Gurugram</div>
-          <VendorMap vendors={vendors} selected={selected} setSelected={setSelected} customerLocation={customerLocation} />
+          <VendorMap vendors={vendors} selected={selected} setSelected={setSelected} customerLocation={customerLocation} language={language} />
           {selected && (
             <aside className="selected-vendor">
               <button className="close-selected" onClick={() => setSelected(null)}><X size={16} /></button>
-              <div className="selected-top"><div className="selected-avatar">{selected.icon}</div><div><span>{categoryTranslations[language]?.[selected.category] || categories.find(c => c.id === selected.category)?.name}</span><h3>{selected.name}</h3><p><Star size={14} fill="#f7ad32" color="#f7ad32" /> {selected.rating} · {selected.reviews} reviews</p></div></div>
-              <div className="selected-location"><MapPin size={14} /><div><strong>{uiTranslations[language]?.Location || 'Location'}</strong><span>{selected.address}, Gurugram</span></div></div>
+              <div className="selected-top"><div className="selected-avatar">{selected.icon}</div><div><span>{categoryTranslations[language]?.[selected.category] || categories.find(c => c.id === selected.category)?.name}</span><h3>{translateText(selected.name, language)}</h3><p><Star size={14} fill="#f7ad32" color="#f7ad32" /> {selected.rating} · {selected.reviews} {translateText('reviews', language)}</p></div></div>
+              <div className="selected-location"><MapPin size={14} /><div><strong>{uiTranslations[language]?.Location || 'Location'}</strong><span>{translateText(selected.address, language)}, {translateText('Gurugram', language)}</span></div></div>
               <div className="status-line"><span className={selected.available ? 'open' : 'closed'}>{selected.available ? (uiTranslations[language]?.['Available now'] || 'Available now') : 'Closed now'}</span><span><Clock3 size={14} /> {selected.time}</span></div>
               <ListenButton text={`${selected.name}. ${selected.category}. Approximate prices ${selected.price}. ${selected.available ? 'Available now' : 'Currently closed'}. Located at ${selected.address}.`} />
               <div className="selected-actions">
@@ -330,24 +352,24 @@ function CustomerView({ t, setMode, onRegister, language }) {
       </section>
 
       <section className="track-section">
-        <div className="track-copy"><span className="track-badge"><Navigation2 size={14} /> Live demo</span><h2>{t.track} <em>— Find Your Moving Vendor</em></h2><p>See the latest reported location of moving vendors. Manual updates are clearly marked and never use fake live GPS.</p></div>
-        <div className="track-card"><div className="track-illustration"><div className="path-dots" /><div className="cart-icon">🛒</div></div><div><span className="moving-label"><span /> Moving now</span><h3>Meena Phalwala</h3><p><MapPin size={14} /> Old Railway Road · 3 min ago</p><button onClick={() => setSelected(sampleVendors[1])}>View on map <ArrowRight size={16} /></button></div></div>
+        <div className="track-copy"><span className="track-badge"><Navigation2 size={14} /> {uiTranslations[language]?.['Live demo'] || 'Live demo'}</span><h2>{t.track} <em>— {uiTranslations[language]?.['Find Your Moving Vendor'] || 'Find Your Moving Vendor'}</em></h2><p>{uiTranslations[language]?.['See the latest reported location of moving vendors. Manual updates are clearly marked and never use fake live GPS.'] || 'See the latest reported location of moving vendors. Manual updates are clearly marked and never use fake live GPS.'}</p></div>
+        <div className="track-card"><div className="track-illustration"><div className="path-dots" /><div className="cart-icon">🛒</div></div><div><span className="moving-label"><span /> {uiTranslations[language]?.['Moving now'] || 'Moving now'}</span><h3>{translateText('Meena Phalwala', language)}</h3><p><MapPin size={14} /> {translateText('Old Railway Road', language)} · 3 min ago</p><button onClick={() => setSelected(sampleVendors[1])}>{uiTranslations[language]?.['View on map'] || 'View on map'} <ArrowRight size={16} /></button></div></div>
       </section>
 
       <section className="reviews-section">
-        <div><span className="eyebrow">Community</span><h2>Trusted by your neighbourhood</h2></div>
-        <div className="review-composer"><div className="stars">{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRating(n)}><Star size={22} fill={n <= rating ? '#f7ad32' : 'none'} color={n <= rating ? '#f7ad32' : '#b7b7b7'} /></button>)}</div><input value={reviewText} onChange={e => setReviewText(e.target.value)} placeholder="Share your experience..." /><button onClick={() => setReviewText('')}><ArrowRight size={18} /></button></div>
+        <div><span className="eyebrow">{uiTranslations[language]?.Community || 'Community'}</span><h2>{uiTranslations[language]?.['Trusted by your neighbourhood'] || 'Trusted by your neighbourhood'}</h2></div>
+        <div className="review-composer"><div className="stars">{[1,2,3,4,5].map(n => <button key={n} onClick={() => setRating(n)}><Star size={22} fill={n <= rating ? '#f7ad32' : 'none'} color={n <= rating ? '#f7ad32' : '#b7b7b7'} /></button>)}</div><input value={reviewText} onChange={e => setReviewText(e.target.value)} placeholder={uiTranslations[language]?.['Share your experience...'] || 'Share your experience...'} /><button onClick={() => setReviewText('')}><ArrowRight size={18} /></button></div>
       </section>
       <footer className="founders-footer">
-        <div><Logo compact /><p>Har Gali Ka Vendor, Ab Har Kisi Ki Pehchaan!</p></div>
-        <div className="founders"><span>Founded by</span><strong>Ashu Chahal</strong><i>&amp;</i><strong>Shrishti Sharma</strong></div>
-        <span className="launch-city">Gurugram, Haryana · Initial Launch City</span>
+        <div><Logo compact /><p>{translateText('Har Gali Ka Vendor, Ab Har Kisi Ki Pehchaan!', language)}</p></div>
+        <div className="founders"><span>{uiTranslations[language]?.['Founded by'] || 'Founded by'}</span><strong>Ashu Chahal</strong><i>&amp;</i><strong>Shrishti Sharma</strong></div>
+        <span className="launch-city">{translateText('Gurugram, Haryana', language)} · {uiTranslations[language]?.['Initial Launch City'] || 'Initial Launch City'}</span>
       </footer>
     </main>
   )
 }
 
-function VendorView({ t, setMode, vendors, setVendors }) {
+function VendorView({ t, setMode, vendors, setVendors, language }) {
   const stored = (() => { try { return JSON.parse(localStorage.getItem('apnaVendorProfile')) } catch { return null } })()
   const [registered, setRegistered] = useState(Boolean(stored))
   const [form, setForm] = useState(stored || { name: '', business: '', mobile: '', category: 'vegetables', description: '', location: '', hours: '', price: '', type: 'Fixed', photo: '' })
@@ -364,22 +386,22 @@ function VendorView({ t, setMode, vendors, setVendors }) {
 
   if (!registered) return (
     <main className="register-page">
-      <section className="register-hero"><div className="register-orb orb-a" /><div className="register-orb orb-b" /><div className="register-copy"><span className="eyebrow light">Vendor onboarding</span><h1>Apni dukaan ko <em>digital pehchaan</em> dein.</h1><p>Join the neighbourhood network and help customers discover you easily.</p><div className="benefits"><span><Check /> Free digital profile</span><span><Check /> Direct customer calls</span><span><Check /> Moving vendor tracking</span></div></div></section>
-      <section className="registration-card"><div className="form-heading"><div><span>Step 1 of 1</span><h2>Create your vendor profile</h2></div><ListenButton text="Create your vendor profile. Add your full name, business name, mobile number, category, location and price range." /></div>
+      <section className="register-hero"><div className="register-orb orb-a" /><div className="register-orb orb-b" /><div className="register-copy"><span className="eyebrow light">{uiTranslations[language]?.['Vendor onboarding'] || 'Vendor onboarding'}</span><h1>Apni dukaan ko <em>digital pehchaan</em> dein.</h1><p>{uiTranslations[language]?.['Join the neighbourhood network and help customers discover you easily.'] || 'Join the neighbourhood network and help customers discover you easily.'}</p><div className="benefits"><span><Check /> {uiTranslations[language]?.['Free digital profile'] || 'Free digital profile'}</span><span><Check /> {uiTranslations[language]?.['Direct customer calls'] || 'Direct customer calls'}</span><span><Check /> {uiTranslations[language]?.['Moving vendor tracking'] || 'Moving vendor tracking'}</span></div></div></section>
+      <section className="registration-card"><div className="form-heading"><div><span>{uiTranslations[language]?.['Step 1 of 1'] || 'Step 1 of 1'}</span><h2>{uiTranslations[language]?.['Create your vendor profile'] || 'Create your vendor profile'}</h2></div><ListenButton text={uiTranslations[language]?.['Create your vendor profile'] || 'Create your vendor profile'} /></div>
         <form onSubmit={submit}>
           <div className="photo-upload" onClick={() => document.getElementById('photoInput')?.click()}>{form.photo ? <img src={form.photo} alt="Business" /> : <><Camera size={26} /><strong>Add business photo</strong><span>Optional · JPG or PNG</span></>}<input id="photoInput" type="file" accept="image/*" onChange={e => { const file = e.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = () => update('photo', reader.result); reader.readAsDataURL(file) } }} /></div>
           <div className="form-grid">
-            <label>Full name*<input required value={form.name} onChange={e => update('name', e.target.value)} placeholder="Your full name" /></label>
-            <label>Business name*<input required value={form.business} onChange={e => update('business', e.target.value)} placeholder="e.g. Sharma Fresh Sabzi" /></label>
-            <label>Mobile number*<input required pattern="[0-9]{10}" value={form.mobile} onChange={e => update('mobile', e.target.value)} placeholder="10-digit mobile number" /></label>
-            <label>Business category<select value={form.category} onChange={e => update('category', e.target.value)}>{categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}</select></label>
-            <label className="wide">Business description<textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder="Tell customers what you sell or what service you offer" /></label>
-            <label>Current location*<input required value={form.location} onChange={e => update('location', e.target.value)} placeholder="Area, sector or street" /></label>
-            <label>Operating hours<input value={form.hours} onChange={e => update('hours', e.target.value)} placeholder="e.g. 6 AM – 10 PM" /></label>
-            <label>Approximate price range<input value={form.price} onChange={e => update('price', e.target.value)} placeholder="e.g. ₹20–₹100" /></label>
-            <label>Vendor type<select value={form.type} onChange={e => update('type', e.target.value)}><option>Fixed</option><option>Moving</option></select></label>
+            <label>{uiTranslations[language]?.['Full name*'] || 'Full name*'}<input required value={form.name} onChange={e => update('name', e.target.value)} placeholder={uiTranslations[language]?.['Your full name'] || 'Your full name'} /></label>
+            <label>{uiTranslations[language]?.['Business name*'] || 'Business name*'}<input required value={form.business} onChange={e => update('business', e.target.value)} placeholder={uiTranslations[language]?.['e.g. Sharma Fresh Sabzi'] || 'e.g. Sharma Fresh Sabzi'} /></label>
+            <label>{uiTranslations[language]?.['Mobile number*'] || 'Mobile number*'}<input required pattern="[0-9]{10}" value={form.mobile} onChange={e => update('mobile', e.target.value)} placeholder={uiTranslations[language]?.['10-digit mobile number'] || '10-digit mobile number'} /></label>
+            <label>{uiTranslations[language]?.['Business category'] || 'Business category'}<select value={form.category} onChange={e => update('category', e.target.value)}>{categories.map(c => <option key={c.id} value={c.id}>{c.icon} {categoryTranslations[language]?.[c.id] || c.name}</option>)}</select></label>
+            <label className="wide">{uiTranslations[language]?.['Business description'] || 'Business description'}<textarea value={form.description} onChange={e => update('description', e.target.value)} placeholder={uiTranslations[language]?.['Tell customers what you sell or what service you offer'] || 'Tell customers what you sell or what service you offer'} /></label>
+            <label>{uiTranslations[language]?.['Current location*'] || 'Current location*'}<input required value={form.location} onChange={e => update('location', e.target.value)} placeholder={uiTranslations[language]?.['Area, sector or street'] || 'Area, sector or street'} /></label>
+            <label>{uiTranslations[language]?.['Operating hours'] || 'Operating hours'}<input value={form.hours} onChange={e => update('hours', e.target.value)} placeholder={uiTranslations[language]?.['e.g. 6 AM – 10 PM'] || 'e.g. 6 AM – 10 PM'} /></label>
+            <label>{uiTranslations[language]?.['Approximate price range'] || 'Approximate price range'}<input value={form.price} onChange={e => update('price', e.target.value)} placeholder={uiTranslations[language]?.['e.g. ₹20–₹100'] || 'e.g. ₹20–₹100'} /></label>
+            <label>{uiTranslations[language]?.['Vendor type'] || 'Vendor type'}<select value={form.type} onChange={e => update('type', e.target.value)}><option>{uiTranslations[language]?.Fixed || 'Fixed'}</option><option>{uiTranslations[language]?.Moving || 'Moving'}</option></select></label>
           </div>
-          <button className="register-submit" type="submit">Create Digital Profile <ArrowRight size={18} /></button>
+          <button className="register-submit" type="submit">{uiTranslations[language]?.['Create Digital Profile'] || 'Create Digital Profile'} <ArrowRight size={18} /></button>
         </form>
       </section>
     </main>
