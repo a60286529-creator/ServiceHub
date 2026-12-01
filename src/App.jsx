@@ -63,41 +63,62 @@ function collectReadableText(language) {
   const page = document.querySelector('.customer-page, .register-page, .vendor-dashboard')
   if (!page) return ''
 
-  let elements
   if (page.classList.contains('customer-page')) {
-    elements = page.querySelectorAll(
-      '.hero-search h1, .hero-search p, .category-card strong, .vendor-card h3, .vendor-card .vendor-location, .selected-location span, .track-section h2, .track-section p, .track-card h3, .track-card p, .reviews-section h2'
-    )
-  } else if (page.classList.contains('register-page')) {
-    elements = page.querySelectorAll(
-      '.register-copy h1, .register-copy p, .benefits span, .form-heading h2, .photo-upload strong, .form-grid label'
-    )
-  } else {
-    elements = page.querySelectorAll(
-      '.dashboard-header h1, .profile-banner h2, .profile-banner p, .dashboard-card h3, .dashboard-card label, .dashboard-card p'
-    )
+    const heading = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
+    const categoryLabel = language === 'hi' ? 'श्रेणियाँ'
+      : language === 'pa' ? 'ਸ਼੍ਰੇਣੀਆਂ'
+      : language === 'bn' ? 'বিভাগ'
+      : language === 'mr' ? 'श्रेणी'
+      : language === 'gu' ? 'શ્રેણીઓ'
+      : language === 'ta' ? 'வகைகள்'
+      : language === 'te' ? 'వర్గాలు'
+      : language === 'kn' ? 'ವರ್ಗಗಳು'
+      : language === 'ml' ? 'വിഭാഗങ്ങൾ'
+      : 'Categories'
+
+    const categoryNames = []
+    const vendorNames = []
+    const seenCategories = new Set()
+    const seenVendors = new Set()
+
+    categories.forEach(category => {
+      const name = categoryTranslations[language]?.[category.id] || category.name
+      if (!seenCategories.has(name.toLowerCase())) {
+        seenCategories.add(name.toLowerCase())
+        categoryNames.push(name)
+      }
+    })
+
+    sampleVendors.forEach(vendor => {
+      const name = translateText(vendor.name, language)
+      if (!seenVendors.has(name.toLowerCase())) {
+        seenVendors.add(name.toLowerCase())
+        vendorNames.push(name)
+      }
+    })
+
+    const vendorLabel = language === 'hi' ? 'विक्रेता'
+      : language === 'pa' ? 'ਵਿਕਰੇਤਾ'
+      : language === 'bn' ? 'বিক্রেতা'
+      : language === 'mr' ? 'विक्रेते'
+      : language === 'gu' ? 'વિક્રેતા'
+      : language === 'ta' ? 'விற்பனையாளர்கள்'
+      : language === 'te' ? 'విక్రేతలు'
+      : language === 'kn' ? 'ವिक्रೇತರು'
+      : language === 'ml' ? 'വിൽപ്പനക്കാർ'
+      : 'Vendors'
+
+    return [heading, categoryLabel + ': ' + categoryNames.join(', '), vendorLabel + ': ' + vendorNames.join(', ')].join('. ')
   }
 
-  const seen = new Set()
-  const parts = []
-
-  for (const element of elements) {
-    let text = element.innerText || element.textContent || ''
-    text = text
-      .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u26FF}\u2700-\u27BF]/gu, '')
-      .replace(/\s+/g, ' ')
-      .replace(/\b\d+(\.\d+)?\s?(km|AM|PM)\b/gi, '')
-      .trim()
-    if (!text) continue
-
-    const key = text.toLocaleLowerCase().replace(/\s+/g, ' ')
-    if (seen.has(key)) continue
-    seen.add(key)
-    parts.push(text)
+  if (page.classList.contains('register-page')) {
+    const heading = uiTranslations[language]?.['Create your vendor profile'] || 'Create your vendor profile'
+    return heading
   }
 
-  const readable = parts.join('. ')
-  return readable || 'Find the vendor you need.'
+  const heading = document.querySelector('.dashboard-header h1')?.textContent?.trim()
+  const business = document.querySelector('.profile-banner h2')?.textContent?.trim()
+  return [heading, business].filter(Boolean).join('. ')
 }
 
 const sampleVendors = [
