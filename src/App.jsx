@@ -124,7 +124,36 @@ function collectReadableText(language) {
     const vendorDetailsWithLocation = vendorDetails.map(detail => detail.replace(/, ([^,]+), ([0-9.]+ km)$/,
       `, ${locationWords}: $1, $2`))
 
-    return [heading, categoryLabel + ': ' + categoryNames.join(', '), vendorLabel + ': ' + vendorDetailsWithLocation.join('; ')].join('. ')
+    const activeCategory = document.querySelector('.category-card.active strong')?.textContent?.trim()
+    const chosenCategory = activeCategory || (language === 'hi' ? 'सभी श्रेणियाँ' : 'All categories')
+    const locationWord = language === 'hi' ? 'स्थान'
+      : language === 'pa' ? 'ਟਿਕਾਣਾ'
+      : language === 'bn' ? 'লোকেশন'
+      : language === 'mr' ? 'स्थान'
+      : language === 'gu' ? 'સ્થાન'
+      : language === 'ta' ? 'இடம்'
+      : language === 'te' ? 'స్థానం'
+      : language === 'kn' ? 'ಸ್ಥಳ'
+      : language === 'ml' ? 'സ്ഥലം'
+      : 'Location'
+    const distanceWord = language === 'hi' ? 'दूरी'
+      : language === 'bn' ? 'দূরত্ব'
+      : language === 'mr' ? 'अंतर'
+      : language === 'gu' ? 'અંતર'
+      : language === 'ta' ? 'தூரம்'
+      : language === 'te' ? 'దూరం'
+      : language === 'kn' ? 'ದೂರ'
+      : language === 'ml' ? 'ദൂരം'
+      : 'Distance'
+    const visibleDetails = Array.from(document.querySelectorAll('.vendor-card')).map(card => {
+      const name = card.querySelector('.vendor-title h3')?.textContent?.trim()
+      const address = card.querySelector('.vendor-location')?.textContent?.replace(/\s+/g, ' ').trim()
+      const distance = card.textContent.match(/\b\d+(?:\.\d+)?\s*km\b/i)?.[0]
+      if (!name) return ''
+      return `${name}. ${locationWord}: ${address || ''}. ${distanceWord}: ${distance || ''}`
+    }).filter(Boolean)
+
+    return [chosenCategory, ...visibleDetails].join('. ')
   }
 
   if (page.classList.contains('register-page')) {
