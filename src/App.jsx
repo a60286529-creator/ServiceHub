@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import {
@@ -314,6 +314,7 @@ function GlobalListen({ language, languageName }) {
   const [voiceName, setVoiceName] = useState('')
   const [open, setOpen] = useState(false)
   const [speechError, setSpeechError] = useState('')
+  const spokenOnceRef = useRef(false)
 
   const languageCodes = {
     en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN', bn: 'bn-IN', mr: 'mr-IN',
@@ -375,13 +376,25 @@ function GlobalListen({ language, languageName }) {
       window.speechSynthesis.speak(utterance)
     }
 
-    speakText()
-    window.setTimeout(() => {
-      if (!window.speechSynthesis.speaking) {
-        window.speechSynthesis.resume()
-        speakText()
+    if (!spokenOnceRef.current) {
+      spokenOnceRef.current = true
+      const testUtterance = new SpeechSynthesisUtterance(
+        uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
+      )
+      testUtterance.lang = languageCodes[language] || 'en-IN'
+      testUtterance.volume = 1
+      testUtterance.rate = 0.92
+      testUtterance.onend = speakText
+      testUtterance.onerror = event => {
+        setStatus('idle')
+        setSpeechError(event?.error === 'not-allowed'
+          ? 'Please tap Listen again to allow sound.'
+          : 'Voice could not start. Check device volume and browser voice settings.')
       }
-    }, 180)
+      window.speechSynthesis.speak(testUtterance)
+    } else {
+      speakText()
+    }
   }
 
   const pause = () => {
