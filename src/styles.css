@@ -44,6 +44,7 @@ button { cursor: pointer; }
 .listen-controls-heading strong { flex:1; color:var(--dark); font-size:12px; }
 .listen-controls-heading button { width:28px; height:28px; border:0; border-radius:50%; background:#f2f5ef; color:#75857d; display:grid; place-items:center; }
 .listen-controls select { width:100%; height:38px; border:1px solid #dfe5da; border-radius:9px; background:#fbfcf9; color:#617268; padding:0 9px; margin-bottom:8px; font-size:11px; }
+.listen-error { margin:0 0 8px; border-radius:8px; background:#fff1e8; color:#9a4f31; padding:7px 8px; font-size:10px; line-height:1.35; }
 .listen-control-actions { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
 .listen-control-actions button { height:38px; border:1px solid #dde4da; border-radius:9px; background:white; color:#66776f; display:flex; align-items:center; justify-content:center; gap:5px; font-size:11px; font-weight:800; }
 .listen-control-actions button:disabled { opacity:.45; cursor:not-allowed; }
