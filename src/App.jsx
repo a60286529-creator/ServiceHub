@@ -313,6 +313,7 @@ function GlobalListen({ language, languageName }) {
   const [voices, setVoices] = useState([])
   const [voiceName, setVoiceName] = useState('')
   const [open, setOpen] = useState(false)
+  const [speechError, setSpeechError] = useState('')
 
   const languageCodes = {
     en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN', bn: 'bn-IN', mr: 'mr-IN',
@@ -336,20 +337,51 @@ function GlobalListen({ language, languageName }) {
   }
 
   const listen = () => {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const text = collectReadableText(language)
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = languageCodes[language] || 'en-IN'
-    if (voiceName) {
-      const voice = voices.find(item => item.name === voiceName)
-      if (voice) utterance.voice = voice
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setSpeechError('Speech is not supported by this browser.')
+      setStatus('idle')
+      return
     }
-    utterance.rate = 0.92
-    utterance.onend = () => setStatus('idle')
-    utterance.onerror = () => setStatus('idle')
-    window.speechSynthesis.speak(utterance)
-    setStatus('speaking')
+
+    setSpeechError('')
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.resume()
+
+    let text = collectReadableText(language)
+    if (!text || text.length < 2) {
+      text = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
+    }
+
+    const speakText = () => {
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.lang = languageCodes[language] || 'en-IN'
+      utterance.rate = 0.92
+      utterance.volume = 1
+
+      const selectedVoice = voiceName
+        ? voices.find(item => item.name === voiceName)
+        : voices.find(item => item.lang?.toLowerCase().startsWith(languageCodes[language].slice(0, 2).toLowerCase()))
+
+      if (selectedVoice) utterance.voice = selectedVoice
+      utterance.onstart = () => setStatus('speaking')
+      utterance.onend = () => setStatus('idle')
+      utterance.onerror = event => {
+        setStatus('idle')
+        setSpeechError(event?.error === 'not-allowed'
+          ? 'Please tap Listen again to allow sound.'
+          : 'Voice could not start. Check device volume and browser voice settings.')
+      }
+
+      window.speechSynthesis.speak(utterance)
+    }
+
+    speakText()
+    window.setTimeout(() => {
+      if (!window.speechSynthesis.speaking) {
+        window.speechSynthesis.resume()
+        speakText()
+      }
+    }, 180)
   }
 
   const pause = () => {
@@ -369,6 +401,7 @@ function GlobalListen({ language, languageName }) {
       {open && (
         <div className="listen-controls">
           <div className="listen-controls-heading"><Volume2 size={16} /><strong>Listen in {languageName}</strong><button type="button" onClick={() => setOpen(false)} aria-label="Close listen controls"><X size={14} /></button></div>
+          {speechError && <p className="listen-error" role="status">{speechError}</p>}
           {matchingVoices.length > 0 && <select value={voiceName} onChange={e => setVoiceName(e.target.value)} aria-label="Voice"><option value="">Automatic voice</option>{matchingVoices.map(voice => <option key={voice.name} value={voice.name}>{voice.name}</option>)}</select>}
           <div className="listen-control-actions">
             <button type="button" className="listen-primary" onClick={listen}><Play size={16} /> Listen</button>
