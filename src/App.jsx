@@ -314,7 +314,7 @@ function GlobalListen({ language, languageName }) {
   const [voiceName, setVoiceName] = useState('')
   const [open, setOpen] = useState(false)
   const [speechError, setSpeechError] = useState('')
-  const spokenOnceRef = useRef(false)
+  const audioRef = useRef(null)
 
   const languageCodes = {
     en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN', bn: 'bn-IN', mr: 'mr-IN',
@@ -334,60 +334,85 @@ function GlobalListen({ language, languageName }) {
 
   const stop = () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    if (audioRef.current) {
+      audioRef.current.pause()
+      audioRef.current.currentTime = 0
+    }
     setStatus('idle')
   }
 
-  const listen = () => {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-      setSpeechError('Speech is not supported by this browser.')
-      setStatus('idle')
-      return
+  const playFallbackAudio = text => {
+    const langCode = languageCodes[language].slice(0, 2)
+    const phrase = text.slice(0, 200)
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(phrase)}&tl=${langCode}&client=tw-ob`
+    if (audioRef.current) {
+      audioRef.current.pause()
     }
+    const audio = new Audio(url)
+    audioRef.current = audio
+    audio.onplaying = () => setStatus('speaking')
+    audio.onended = () => setStatus('idle')
+    audio.onerror = () => {
+      setStatus('idle')
+      setSpeechError('No voice is available on this device. Enable browser voice data or try Chrome/Edge.')
+    }
+    audio.play().catch(() => {
+      setStatus('idle')
+      setSpeechError('Tap Listen again. This browser blocked automatic audio playback.')
+    })
+  }
 
+  const listen = () => {
     setSpeechError('')
-    window.speechSynthesis.cancel()
-    window.speechSynthesis.resume()
 
     let text = collectReadableText(language)
     if (!text || text.length < 2) {
       text = uiTranslations[language]?.['Find the vendor you need,'] || 'Find the vendor you need'
     }
 
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = languageCodes[language] || 'en-IN'
-    utterance.rate = 0.92
-    utterance.pitch = 1
-    utterance.volume = 1
+    if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+      window.speechSynthesis.cancel()
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.lang = languageCodes[language] || 'en-IN'
+      utterance.rate = 0.92
+      utterance.pitch = 1
+      utterance.volume = 1
 
-    const availableVoices = voices.length
-      ? voices
-      : window.speechSynthesis.getVoices()
-    const languagePrefix = languageCodes[language].slice(0, 2).toLowerCase()
-    const selectedVoice = voiceName
-      ? availableVoices.find(item => item.name === voiceName)
-      : availableVoices.find(item => item.lang?.toLowerCase().startsWith(languagePrefix))
-        || availableVoices.find(item => item.default)
+      const availableVoices = voices.length
+        ? voices
+        : window.speechSynthesis.getVoices()
+      const languagePrefix = languageCodes[language].slice(0, 2).toLowerCase()
+      const selectedVoice = voiceName
+        ? availableVoices.find(item => item.name === voiceName)
+        : availableVoices.find(item => item.lang?.toLowerCase().startsWith(languagePrefix))
+          || availableVoices.find(item => item.default)
 
-    if (selectedVoice) utterance.voice = selectedVoice
-    utterance.onstart = () => setStatus('speaking')
-    utterance.onend = () => setStatus('idle')
-    utterance.onerror = event => {
-      setStatus('idle')
-      setSpeechError(event?.error === 'not-allowed'
-        ? 'Please tap Listen again to allow sound.'
-        : 'Voice could not start. Check device volume and browser voice settings.')
+      if (selectedVoice) utterance.voice = selectedVoice
+      utterance.onstart = () => setStatus('speaking')
+      utterance.onend = () => setStatus('idle')
+      utterance.onerror = () => playFallbackAudio(text)
+      window.speechSynthesis.speak(utterance)
+      return
     }
 
-    window.speechSynthesis.speak(utterance)
+    playFallbackAudio(text)
   }
 
   const pause = () => {
-    window.speechSynthesis.pause()
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause()
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.pause()
+    }
     setStatus('paused')
   }
 
   const resume = () => {
-    window.speechSynthesis.resume()
+    if (audioRef.current && audioRef.current.paused) {
+      audioRef.current.play().catch(() => setSpeechError('Could not resume audio. Tap Listen again.'))
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.resume()
+    }
     setStatus('speaking')
   }
 
