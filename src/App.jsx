@@ -77,7 +77,7 @@ function collectReadableText(language) {
       : 'Categories'
 
     const categoryNames = []
-    const vendorNames = []
+    const vendorDetails = []
     const seenCategories = new Set()
     const seenVendors = new Set()
 
@@ -91,9 +91,11 @@ function collectReadableText(language) {
 
     sampleVendors.forEach(vendor => {
       const name = translateText(vendor.name, language)
-      if (!seenVendors.has(name.toLowerCase())) {
-        seenVendors.add(name.toLowerCase())
-        vendorNames.push(name)
+      const address = translateText(vendor.address, language)
+      const key = name.toLowerCase()
+      if (!seenVendors.has(key)) {
+        seenVendors.add(key)
+        vendorDetails.push(`${name}, ${address}, ${vendor.distance}`)
       }
     })
 
@@ -108,7 +110,21 @@ function collectReadableText(language) {
       : language === 'ml' ? 'വിൽപ്പനക്കാർ'
       : 'Vendors'
 
-    return [heading, categoryLabel + ': ' + categoryNames.join(', '), vendorLabel + ': ' + vendorNames.join(', ')].join('. ')
+    const locationWords = language === 'hi' ? 'स्थान'
+      : language === 'pa' ? 'ਟਿਕਾਣਾ'
+      : language === 'bn' ? 'লোকেশন'
+      : language === 'mr' ? 'स्थान'
+      : language === 'gu' ? 'સ્થાન'
+      : language === 'ta' ? 'இடம்'
+      : language === 'te' ? 'స్థానం'
+      : language === 'kn' ? 'ಸ್ಥಳ'
+      : language === 'ml' ? 'സ്ഥലം'
+      : 'Location'
+
+    const vendorDetailsWithLocation = vendorDetails.map(detail => detail.replace(/, ([^,]+), ([0-9.]+ km)$/,
+      `, ${locationWords}: $1, $2`))
+
+    return [heading, categoryLabel + ': ' + categoryNames.join(', '), vendorLabel + ': ' + vendorDetailsWithLocation.join('; ')].join('. ')
   }
 
   if (page.classList.contains('register-page')) {
