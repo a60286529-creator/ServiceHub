@@ -148,6 +148,43 @@ body.rdo #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 #ck{position:fixed;left:16px;bottom:16px;z-index:44;max-width:430px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 10px 36px rgba(0,0,0,.25)}#ck[hidden]{display:none}#ck p{margin:0 0 10px;font-size:14px}#ck .row{margin:0}
 #up{position:fixed;right:16px;bottom:16px;z-index:43;width:44px;height:44px;border-radius:50%;border:0;background:var(--br);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}#up[hidden]{display:none}
 @media(max-width:760px){#ck{left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}#up{bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+img{max-width:100%}
+@media(max-width:760px){
+  header>.w.nav{height:auto;min-height:60px;gap:6px;padding-top:8px;padding-bottom:8px}
+  header .loc,header nav,header .nav>[data-act=sell]{display:none}
+  #lang{margin-left:auto;max-width:96px;min-height:44px}
+  #listen,#theme{min-width:44px;min-height:44px;padding:8px}
+  .sb{min-height:48px}
+  .ban{display:grid;overflow:visible;scroll-snap-type:none;gap:10px}
+  .bn{width:100%;min-height:132px;flex:auto}
+  .rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:12px}
+  .rc{min-width:0;flex:auto}
+  .rc .ph{height:96px}
+  .rc b{overflow-wrap:anywhere}
+  .map{position:relative;top:auto}
+  #map{height:300px}
+  .card{min-width:0}
+  .b,.chip,.cat{min-height:44px}
+  .b.s{min-height:44px}
+  .bnav button{min-height:48px}
+  .nl{padding:20px}
+  .nl form{width:100%;min-width:0;max-width:none;flex-basis:100%}
+  .nl .in{min-width:0}
+  .sell{padding:24px}
+  #rd{width:min(94vw,480px);max-width:94vw;border-radius:18px;flex-wrap:wrap;justify-content:center;padding:8px;gap:6px}
+  #rd span{flex:1 0 100%;max-width:none;text-align:center}
+  #rd button,#rd select{min-width:40px;height:40px}
+  .band{background-attachment:scroll}
+}
+@media(max-width:380px){
+  .w{padding-left:12px;padding-right:12px}
+  .hero{padding-top:60px;padding-bottom:48px}
+  .hero p{font-size:16px}
+  .stats{gap:12px}
+  .nl form{gap:6px}
+  .nl form .b{padding-left:10px;padding-right:10px}
+}
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 </head>
