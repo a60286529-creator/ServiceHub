@@ -98,11 +98,12 @@ html{scroll-padding-top:130px}.nav{height:60px}
 .logo span{white-space:nowrap}@media(max-width:420px){.logo span{display:none}}
 nav{display:flex;gap:2px}
 .hero{position:relative;color:#fff;padding:64px 0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 1.7px) 0 0/24px 24px,radial-gradient(ellipse at 82% 18%,rgba(242,163,58,.28),transparent 30%),radial-gradient(ellipse at 90% 86%,rgba(72,169,214,.22),transparent 38%),linear-gradient(110deg,#123c35,#0b7a55 58%,#164760)}
-.hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;gap:40px}
-.hero-mix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.hero-mix figure{position:relative;margin:0;aspect-ratio:1.35;overflow:hidden;border-radius:16px;background:rgba(255,255,255,.15);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.hero .w{position:relative;z-index:2}
+.hero-copy{max-width:620px}
+.hero:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,48,38,.96),rgba(8,62,47,.78) 48%,rgba(11,63,71,.52))}
+.hero-mix{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));opacity:.72}
+.hero-mix figure{min-width:0;min-height:0;margin:0;overflow:hidden}
 .hero-mix img{width:100%;height:100%;object-fit:cover;display:block}
-.hero-mix figcaption{position:absolute;inset:auto 0 0;padding:22px 10px 8px;color:#fff;font-size:14px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 .hero h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}.hero p{color:#eaf5ee}
 .hero .row{margin-top:6px}.hero .b{padding:12px 20px}.hero .b.o{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.6);backdrop-filter:blur(4px)}
 .hero .tr{margin-top:28px;display:flex;gap:18px;flex-wrap:wrap;font-size:14px;opacity:.95}
@@ -157,9 +158,8 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
 img{max-width:100%}
 @media(max-width:760px){
   .hero{padding:48px 0}
-  .hero .w{grid-template-columns:1fr;gap:24px}
-  .hero-mix{max-width:520px;width:100%;margin:auto}
-  .hero-mix figure{aspect-ratio:1.45}
+  .hero:after{background:linear-gradient(90deg,rgba(8,48,38,.92),rgba(8,62,47,.82))}
+  .hero-mix{opacity:.46}
   header>.w.nav{height:auto;min-height:60px;gap:6px;padding-top:8px;padding-bottom:8px}
   header .loc,header nav,header .nav>[data-act=sell]{display:none}
   #lang{margin-left:auto;max-width:96px;min-height:44px}
@@ -208,7 +208,7 @@ img{max-width:100%}
 <button class="b p" data-act="sell" data-i="sell">Sell</button></div>
 <div class="w sbw"><form class="sb" id="sf" role="search"><input id="q" type="search" placeholder="Search vendor or area" data-ip="ph" aria-label="Search"><button type="button" class="b p" id="loc" aria-label="Use my location" title="Use my location">◎</button></form></div></header>
 <main id="top">
-<section class="hero" style="margin:0"><div class="w"><div><div class="eyebrow" style="color:#f2a33a">Gurugram · Haryana</div><h1 data-i="h1">The vendor you need, right nearby</h1><p data-i="sub">Fresh food, local services and trusted neighbourhood sellers, all on one map.</p><div class="row"><a class="b p" href="#find">Find vendors</a><button class="b o" data-act="sell">Sell on Apna Vendor</button><button class="b o" data-rd="all">🔊 Listen to this page</button></div><div class="tr"><span>✔ Free to use</span><span>✔ Live thela tracking</span><span>✔ English &amp; हिन्दी</span></div></div><div class="hero-mix" aria-label="A mix of local vendor categories"><figure><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Fresh vegetables at a local market" loading="lazy"><figcaption>Fresh vegetables</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Shoes and cobbler services" loading="lazy"><figcaption>Cobbler</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Local street-food vendor" loading="lazy"><figcaption>Street food</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Tools for neighbourhood repairs" loading="lazy"><figcaption>Local repairs</figcaption></figure></div></div></section>
+<section class="hero" style="margin:0"><div class="hero-mix" aria-hidden="true"><figure><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="" loading="eager" fetchpriority="high"></figure><figure><img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="" loading="eager"></figure><figure><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="" loading="eager"></figure><figure><img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="" loading="eager"></figure></div><div class="w"><div class="hero-copy"><div class="eyebrow" style="color:#f2a33a">Gurugram · Haryana</div><h1 data-i="h1">The vendor you need, right nearby</h1><p data-i="sub">Fresh food, local services and trusted neighbourhood sellers, all on one map.</p><div class="row"><a class="b p" href="#find">Find vendors</a><button class="b o" data-act="sell">Sell on Apna Vendor</button><button class="b o" data-rd="all">🔊 Listen to this page</button></div><div class="tr"><span>✔ Free to use</span><span>✔ Live thela tracking</span><span>✔ English &amp; हिन्दी</span></div></div></div></section>
 <div class="w"><div class="ban">
 <div class="bn b1"><h2>Sabzi & phal, a few minutes' walk away</h2><button class="b" data-cat="veg">Browse vegetables</button></div>
 <div class="bn b2"><h2>Follow a moving thela live on the map</h2><button class="b" data-act="live">Track thelas now</button></div>
