@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apna Vendor – Find local vendors near you</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf6;--sf:#fff;--tx:#17302a;--mu:#5d6f68;--br:#0b7a55;--bd:#e3e8e2;--ac:#f2a33a;--ac2:#c7561f;--tint:#e4f3ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a17;--sf:#16251f;--tx:#e8f1ec;--mu:#9bb0a7;--br:#3fc08d;--bd:#26382f;--tint:#1c3329;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a17;--sf:#16251f;--tx:#e8f1ec;--mu:#9bb0a7;--br:#3fc08d;--bd:#26382f;--tint:#1c3329;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Hind,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Hind,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.w{max-width:1120px;margin:auto;padding:0 18px}
+header{position:sticky;top:0;z-index:20;background:var(--sf);border-bottom:1px solid var(--bd)}
+.nav{display:flex;align-items:center;gap:10px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px 'Bricolage Grotesque',sans-serif;color:var(--tx);text-decoration:none;margin-right:auto}
+.logo i{width:36px;height:36px;border-radius:10px;background:var(--br);display:grid;place-items:center;font-style:normal;font-size:19px}
+nav a{color:var(--mu);text-decoration:none;padding:6px 10px;border-radius:8px;font-weight:500}nav a:hover{color:var(--tx);background:var(--tint)}
+@media(max-width:760px){nav{display:none}}
+.b{border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}.b:hover{background:var(--tint)}
+.b.p{background:var(--br);border-color:var(--br);color:#fff}.b.p:hover{filter:brightness(1.08)}
+.b.s{padding:6px 11px;font-size:14px}
+select.b{padding:8px 10px}
+.hero{padding:44px 0 26px;background:linear-gradient(180deg,var(--tint),var(--bg))}
+.hero h1{font-size:clamp(34px,6vw,60px);font-weight:800;max-width:14ch;letter-spacing:-.02em}
+.hero p{color:var(--mu);max-width:48ch;font-size:18px;margin:14px 0 22px}
+.sb{display:flex;gap:8px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:8px;max-width:640px;box-shadow:0 6px 24px rgba(0,0,0,.07)}
+.sb input{flex:1;border:0;background:none;padding:8px 10px;min-width:0;outline:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid var(--bd);background:var(--sf);border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--br);color:#fff;border-color:var(--br)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;color:var(--mu)}.stats b{display:block;font:800 26px 'Bricolage Grotesque';color:var(--tx)}
+section{padding:36px 0}h2{font-size:clamp(26px,4vw,36px);margin-bottom:18px;font-weight:800}
+.cats{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.cat{flex:0 0 112px;border:2px solid transparent;background:var(--tint);border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;font-weight:600}
+.cat span{display:block;font-size:34px}.cat[aria-pressed=true]{border-color:var(--br)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.list{display:grid;gap:12px;max-height:620px;overflow-y:auto;padding:2px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px;display:grid;grid-template-columns:64px 1fr;gap:12px}
+.card.on{border-color:var(--br);box-shadow:0 0 0 2px var(--br)}
+.ic{width:64px;height:64px;border-radius:14px;background:var(--tint);display:grid;place-items:center;font-size:32px;position:relative}
+.ic u{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:#2aa56a;border:2px solid var(--sf)}
+.ic u.off{background:#aab}
+.card h3{font-size:19px}.m{color:var(--mu);font-size:14px}
+.tag{background:#fde7c2;color:#6b4300;border-radius:99px;padding:1px 9px;font-size:12px;margin-left:6px;font-family:Hind}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.pr{margin-left:auto;font-weight:600;color:var(--br)}
+.map{position:sticky;top:84px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+#map{height:460px;z-index:0}.leaflet-container{font:inherit}
+.ic img,.hi{object-fit:cover}.ic img{width:100%;height:100%;border-radius:14px}.hi{width:100%;height:180px;border-radius:14px;margin:8px 0;background:var(--tint)}.cat img{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}
+.pm img{width:44px;height:44px;border-radius:50%;border:3px solid #fff;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.45);background:#fff}.pm.on img{border-color:var(--ac);transform:scale(1.2)}
+.pin{cursor:pointer}.pin circle{fill:#fff;stroke:var(--ac2);stroke-width:.5}.pin.on circle{fill:var(--ac);stroke:var(--br);stroke-width:.8}
+.mc{padding:10px 14px;display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mu);border-top:1px solid var(--bd)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.st{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:20px}.st h3{font-size:20px;margin-bottom:6px}.st p{margin:0;color:var(--mu)}
+.sell{background:var(--br);color:#fff;border-radius:22px;padding:34px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.sell p{margin:8px 0 0;max-width:46ch;opacity:.92}.sell .b{background:#fff;color:#0b4d37;border-color:#fff}
+details{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--mu)}
+footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mu);font-size:14px}
+footer .w{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}footer a{color:var(--mu);margin-right:14px}
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,94vw);background:var(--sf);color:var(--tx);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,16,.55)}
+.dl{padding:22px;max-height:88vh;overflow:auto}.dl h2{font-size:26px;margin-bottom:6px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+.in{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:10px 12px}
+.er{color:#c0392b;font-size:13px;min-height:16px}
+.x{float:right}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.s{opacity:1;transform:translate(-50%,0)}
+.empty{padding:30px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+html{scroll-padding-top:130px}.nav{height:60px}
+.loc{background:none;border:0;text-align:left;cursor:pointer;line-height:1.15;padding:0 4px;margin-right:auto}.loc small{display:block;color:var(--mu);font-size:11px}.loc b{font-size:15px}
+.logo{margin-right:0}.sbw{padding-bottom:10px}.sbw .sb{max-width:none;box-shadow:none;background:var(--bg)}
+.ban{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 6px}
+.bn{flex:0 0 min(86%,520px);scroll-snap-align:start;border-radius:20px;padding:22px;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.bn h2{font-size:24px;margin:0 0 12px;color:#fff}.bn .b{background:#fff;color:#17302a;border-color:#fff;font-weight:600}
+.b1{background:linear-gradient(135deg,#0b7a55,#1fae7c)}.b2{background:linear-gradient(135deg,#c7561f,#f2a33a)}.b3{background:linear-gradient(135deg,#3b2a8c,#7a54e0)}
+.stats{margin:8px 0 0;gap:18px;font-size:13px}.stats b{display:inline;font-size:18px;margin-right:4px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;overflow:visible}
+@media(min-width:760px){.cats{grid-template-columns:repeat(8,1fr)}}
+.cat{background:none;padding:0;font-size:13px;line-height:1.2;border:0;flex:none}.cat img{width:100%;max-width:84px;height:auto;aspect-ratio:1;border-radius:20px;border:3px solid transparent}.cat[aria-pressed=true] img{border-color:var(--br)}.cat[aria-pressed=true]{color:var(--br)}
+.list{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));max-height:none;overflow:visible}
+.card{display:block;padding:0;overflow:hidden;cursor:pointer}.ph{position:relative;height:130px;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+.eta{position:absolute;left:8px;bottom:8px;background:#fff;color:#17302a;font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mvt{position:absolute;left:8px;top:8px;margin:0;background:var(--ac);color:#3a2300;font-weight:600}
+.cl{position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;font-weight:700}
+.cb{padding:10px 12px 12px}.r1{display:flex;justify-content:space-between;gap:8px;align-items:center}.card h3{font-size:17px}
+.rt{background:#1a9b5a;color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;font-weight:700;white-space:nowrap}
+.rail{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.rc{flex:0 0 150px;cursor:pointer}.rc .ph{height:110px;border-radius:14px}.rc b{display:block;font-size:14px;margin-top:6px;line-height:1.25}.rc .m{font-size:12px}
+.live{background:#ffe3e0;color:#b3261e;font-weight:700;margin:0 0 0 8px}.map{top:140px}.bnav{display:none}
+@media(max-width:760px){.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--sf);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}.bnav button{flex:1;border:0;background:none;font-size:11px;color:var(--mu);display:grid;gap:2px;justify-items:center;cursor:pointer}.bnav button span{font-size:20px}body{padding-bottom:70px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+
+.logo span{white-space:nowrap}@media(max-width:420px){.logo span{display:none}}
+nav{display:flex;gap:2px}
+.hero{position:relative;color:#fff;padding:84px 0 70px;background:linear-gradient(100deg,rgba(6,40,28,.9),rgba(6,40,28,.45)),url(https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=1600&q=70) center/cover #0b7a55}
+.hero h1{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}.hero p{color:#eaf5ee}
+.hero .row{margin-top:6px}.hero .b{padding:12px 20px}.hero .b.o{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.6);backdrop-filter:blur(4px)}
+.hero .tr{margin-top:28px;display:flex;gap:18px;flex-wrap:wrap;font-size:14px;opacity:.95}
+.eyebrow{color:var(--ac2);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;margin-bottom:8px}
+.sub2{color:var(--mu);max-width:56ch;margin:-8px 0 22px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.ft{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:22px}.ft i{font-style:normal;font-size:30px;display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:var(--tint);margin-bottom:12px}.ft h3{font-size:19px;margin-bottom:6px}.ft p{margin:0;color:var(--mu)}
+.band{color:#fff;padding:56px 0;background:linear-gradient(rgba(8,50,36,.88),rgba(8,50,36,.88)),url(https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1600&q=70) center/cover fixed #0b7a55}
+.band .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;text-align:center}.band b{display:block;font:800 clamp(30px,5vw,46px) 'Bricolage Grotesque'}.band span{opacity:.9}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tc{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:22px}.tc p{margin:0 0 16px}.tc .st5{color:var(--ac);letter-spacing:2px;margin-bottom:8px}
+.pp{display:flex;align-items:center;gap:12px}.pp img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--tint)}.pp b{display:block;line-height:1.2}
+.areas{display:flex;flex-wrap:wrap;gap:10px}.areas button{border:1px solid var(--bd);background:var(--sf);border-radius:99px;padding:9px 16px;cursor:pointer}.areas button:hover{background:var(--tint);border-color:var(--br)}.areas small{color:var(--mu);margin-left:6px}
+.sell{background:linear-gradient(90deg,rgba(11,122,85,.96),rgba(11,122,85,.72)),url(https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1600&q=70) center/cover #0b7a55}
+.app{border-radius:22px;overflow:hidden;color:#fff;padding:40px 34px;background:linear-gradient(100deg,rgba(40,20,5,.88),rgba(40,20,5,.45)),url(https://images.unsplash.com/photo-1610832958506-aa563b4a7e2b?auto=format&fit=crop&w=1600&q=70) center/cover #c7561f}.app h2{color:#fff}.app p{max-width:48ch;margin:0 0 18px}.app .b{background:#fff;color:#17302a;border-color:#fff}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:760px){.cg{grid-template-columns:1fr}}
+.ci{background:var(--tint);border-radius:16px;padding:24px;display:grid;gap:14px;align-content:start}.ci div{display:flex;gap:12px}.ci span{font-size:22px}.ci a{color:var(--br)}
+.cf{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:22px}
+.nl{background:var(--tint);border-radius:22px;padding:30px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}.nl form{display:flex;gap:8px;flex:1;min-width:260px;max-width:460px}.nl .in{flex:1;min-width:0}
+footer{background:#0b2a21;color:#b9cdc4;border-top:0;padding:44px 0 20px}footer a{color:#b9cdc4;text-decoration:none;margin:0}footer a:hover{color:#fff}
+footer .fg{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:28px;margin-bottom:26px}@media(max-width:760px){footer .fg{grid-template-columns:1fr 1fr}footer .fg>div:first-child{grid-column:1/-1}}
+footer h4{color:#fff;margin:0 0 10px;font:600 15px Hind}footer ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+footer .so{display:flex;gap:8px;margin-top:12px}footer .so a{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
+footer .cp{border-top:1px solid rgba(255,255,255,.12);padding-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+
+.hh{display:flex;align-items:center;gap:12px;margin-bottom:18px}.hh h2{margin:0!important}.top .hh{margin:0}.sp{flex:none}
+.rd-on{outline:3px solid var(--ac);outline-offset:-3px;border-radius:14px}
+#rd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--tx);color:var(--bg);border-radius:99px;padding:7px 8px 7px 16px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 28px rgba(0,0,0,.35);max-width:94vw}
+#rd[hidden]{display:none}#rd span{font-size:14px;font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rd button,#rd select{background:rgba(128,128,128,.28);color:inherit;border:0;border-radius:99px;min-width:34px;height:34px;cursor:pointer;padding:0 8px}#rd option{color:#000}
+body.rdo #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+@media(max-width:760px){#rd{bottom:calc(76px + env(safe-area-inset-bottom,0px))}body.rdo #toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))}}
+
+.fd{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,300px));gap:18px;justify-content:center}
+.fc{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:26px;text-align:center}
+.fc i{font-style:normal;width:84px;height:84px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font:800 30px 'Bricolage Grotesque';color:#fff;background:linear-gradient(135deg,var(--br),#1fae7c)}
+.fc:nth-child(2) i{background:linear-gradient(135deg,var(--ac2),var(--ac))}.fc h3{font-size:22px}.fc p{margin:4px 0 0;color:var(--mu)}
+
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}@media(max-width:760px){.ab{grid-template-columns:1fr}}
+.abi{background:var(--tint);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.15)}.abi img{width:100%;height:380px;object-fit:cover;display:block}
+.ab p{color:var(--mu);margin:0 0 12px}.vals{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.vals span{background:var(--tint);border-radius:99px;padding:6px 14px;font-weight:600}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:620px){.gal{grid-template-columns:1fr 1fr}}
+.gal figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:var(--tint)}.gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.gal figure:hover img{transform:scale(1.07)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;color:#fff;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:760px}
+.pc{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px}.pc.f{border:2px solid var(--br)}.pc h3{font-size:22px}.pc ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px;color:var(--mu)}.pc .b{margin-top:auto;text-align:center}
+.bl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.bc{background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow:hidden}.bc .ph{height:170px;background:var(--tint)}.bc div.t{padding:16px}.bc h3{font-size:19px;margin:4px 0 6px}.bc p{margin:0 0 10px;color:var(--mu)}.bc a{color:var(--br);font-weight:600;text-decoration:none}
+#ck{position:fixed;left:16px;bottom:16px;z-index:44;max-width:430px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 10px 36px rgba(0,0,0,.25)}#ck[hidden]{display:none}#ck p{margin:0 0 10px;font-size:14px}#ck .row{margin:0}
+#up{position:fixed;right:16px;bottom:16px;z-index:43;width:44px;height:44px;border-radius:50%;border:0;background:var(--br);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}#up[hidden]{display:none}
+@media(max-width:760px){#ck{left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}#up{bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+</head>
+<body>
+<header><div class="w nav">
+<a class="logo" href="#top"><i>📍</i><span>Apna Vendor</span></a>
+<button class="loc" id="loc2" type="button"><small>Vendors near</small><b id="locn">Gurugram, Haryana ▾</b></button>
+<nav aria-label="Main"><a href="#find">Find vendors</a><a href="#how">How it works</a><a href="#about">About</a><a href="#why">Why us</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav>
+<select class="b" id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+<button class="b" id="listen" aria-label="Listen" title="Listen">🔊</button>
+<button class="b" id="theme" aria-label="Toggle theme" title="Theme">🌓</button>
+<button class="b p" data-act="sell" data-i="sell">Sell</button></div>
+<div class="w sbw"><form class="sb" id="sf" role="search"><input id="q" type="search" placeholder="Search vendor or area" data-ip="ph" aria-label="Search"><button type="button" class="b p" id="loc" aria-label="Use my location" title="Use my location">◎</button></form></div></header>
+<main id="top">
+<section class="hero" style="margin:0"><div class="w"><div class="eyebrow" style="color:#f2a33a">Gurugram · Haryana</div><h1 data-i="h1">The vendor you need, right nearby</h1><p data-i="sub">Fresh food, local services and trusted neighbourhood sellers, all on one map.</p><div class="row"><a class="b p" href="#find">Find vendors</a><button class="b o" data-act="sell">Sell on Apna Vendor</button><button class="b o" data-rd="all">🔊 Listen to this page</button></div><div class="tr"><span>✔ Free to use</span><span>✔ Live thela tracking</span><span>✔ English &amp; हिन्दी</span></div></div></section>
+<div class="w"><div class="ban">
+<div class="bn b1"><h2>Sabzi & phal, a few minutes' walk away</h2><button class="b" data-cat="veg">Browse vegetables</button></div>
+<div class="bn b2"><h2>Follow a moving thela live on the map</h2><button class="b" data-act="live">Track thelas now</button></div>
+<div class="bn b3"><h2>Run a thela or shop? List free in a minute</h2><button class="b" data-act="sell">Sell on Apna Vendor</button></div></div>
+<div class="chips"><button class="chip" id="av" aria-pressed="false" data-i="av">Available now</button><button class="chip" id="mv" aria-pressed="false">🛵 Moving now</button><button class="chip" id="r4" aria-pressed="false">★ 4.5+</button><button class="chip" id="all" aria-pressed="true" data-i="all">All vendors</button></div>
+<div class="stats"><div><b id="s1">0</b><span data-i="s1">vendors listed</span></div><div><b>8</b><span data-i="s2">categories</span></div><div><b id="s3">0</b><span data-i="s3">moving vendors</span></div></div></div>
+<section><div class="w"><h2 data-i="cats">Explore categories</h2><div class="cats" id="cats"></div></div></section>
+<section style="padding-bottom:0"><div class="w"><div class="top"><h2 style="margin:0">Thelas moving near you<span class="tag live">● LIVE</span></h2></div><div class="rail" id="rail"></div></div></section>
+<section id="find" style="padding-top:8px"><div class="w">
+<div class="top"><h2 id="cnt" style="margin:0"></h2><select class="b" id="sort" aria-label="Sort"><option value="d" data-i="o1">Nearest first</option><option value="r" data-i="o2">Top rated</option></select></div>
+<div class="grid"><div class="list" id="list" aria-live="polite"></div>
+<div class="map"><div id="map" role="region" aria-label="Live map of vendors"></div><div class="mc"><span id="mi">Live map · Gurugram</span><button class="b s" data-act="reset">Reset map</button></div></div></div>
+</div></section>
+<section id="how"><div class="w"><h2 data-i="how">How it works</h2><div class="steps">
+<div class="st"><h3 data-i="t1">Search or pick a category</h3><p data-i="p1">Type a vendor or area, or tap a category like vegetables or cobbler.</p></div>
+<div class="st"><h3 data-i="t2">See who is open near you</h3><p data-i="p2">Distance, rating and price range show on every card. Moving vendors are marked.</p></div>
+<div class="st"><h3 data-i="t3">Contact or track them</h3><p data-i="p3">Call a fixed vendor, or follow a moving thela on the map.</p></div></div></div></section>
+<section id="about"><div class="w ab"><div class="abi"><img src="https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=900&q=70" alt="Fruit vendor at a street market" loading="lazy"></div><div><div class="eyebrow">About us</div><h2>Our story</h2><p>Every neighbourhood runs on thela wallas, cobblers, repairers and small shopkeepers, yet most of them are invisible online. Apna Vendor puts them on the map so neighbours can find them in seconds.</p><p>Our mission is simple: help local sellers earn more and help people buy from the people around them, with trust and without commission.</p><div class="vals"><span>🤝 Trust</span><span>🌱 Local first</span><span>💚 Fair for everyone</span></div></div></div></section>
+<section id="why"><div class="w"><div class="eyebrow">Why Apna Vendor</div><h2>Built for your neighbourhood</h2><div class="feat">
+<div class="ft"><i>📍</i><h3>Hyperlocal search</h3><p>See vendors by distance and walking time, not a long list of far-away shops.</p></div>
+<div class="ft"><i>🛵</i><h3>Live thela tracking</h3><p>Follow moving sabzi and phal sellers on the map so you never miss them.</p></div>
+<div class="ft"><i>⭐</i><h3>Honest ratings</h3><p>Real ratings and price ranges on every card help you choose with confidence.</p></div>
+<div class="ft"><i>🆓</i><h3>Free for vendors</h3><p>Create a digital profile in a minute. No commission, no hidden fees.</p></div></div></div></section>
+<div class="band"><div class="w"><div><b>1,200+</b><span>Vendors listed</span></div><div><b>8</b><span>Categories</span></div><div><b>25+</b><span>Areas covered</span></div><div><b>4.7★</b><span>Average rating</span></div></div></div>
+<section id="gallery"><div class="w"><div class="eyebrow">Gallery</div><h2>Life on the street</h2><div class="gal"><figure><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=70" alt="Fresh vegetables" loading="lazy"><figcaption>Fresh vegetables</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=700&q=70" alt="Local markets" loading="lazy"><figcaption>Local markets</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1610832958506-aa563b4a7e2b?auto=format&fit=crop&w=700&q=70" alt="Seasonal fruit" loading="lazy"><figcaption>Seasonal fruit</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=70" alt="Street food" loading="lazy"><figcaption>Street food</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=70" alt="Cobblers" loading="lazy"><figcaption>Cobblers</figcaption></figure><figure><img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=700&q=70" alt="Utensil repair" loading="lazy"><figcaption>Utensil repair</figcaption></figure></div></div></section>
+<section id="reviews"><div class="w"><div class="eyebrow">Reviews</div><h2>Loved by neighbours and vendors</h2><div class="tg">
+<div class="tc"><div class="st5">★★★★★</div><p>I found a fresh sabzi wala two lanes from home. Now I check the map before I leave.</p><div class="pp"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=70" alt="" loading="lazy"><div><b>Priya Malhotra</b><span class="m">Customer, Sector 14</span></div></div></div>
+<div class="tc"><div class="st5">★★★★★</div><p>Meri thela ki profile banate hi naye grahak aane lage. Bahut aasan hai.</p><div class="pp"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=70" alt="" loading="lazy"><div><b>Ramesh Kumar</b><span class="m">Fruit vendor, Old Railway Road</span></div></div></div>
+<div class="tc"><div class="st5">★★★★☆</div><p>Needed a zip repair urgently and found a shop nearby in seconds. Fair price too.</p><div class="pp"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=70" alt="" loading="lazy"><div><b>Amit Verma</b><span class="m">Customer, Palam Vihar</span></div></div></div></div></div></section>
+<section><div class="w"><div class="eyebrow">Popular areas</div><h2>Browse by area</h2><div class="areas">
+<button data-area="Sector 14">Sector 14<small>120+</small></button><button data-area="Sector 15">Sector 15<small>85+</small></button><button data-area="Palam Vihar">Palam Vihar<small>70+</small></button><button data-area="Sohna Road">Sohna Road<small>64+</small></button><button data-area="Civil Lines">Civil Lines<small>48+</small></button><button data-area="Sadar Bazaar">Sadar Bazaar<small>52+</small></button><button data-area="Rajiv Nagar">Rajiv Nagar<small>33+</small></button></div></div></section>
+<section><div class="w"><div class="sell"><div><h2 style="margin:0" data-i="sh">Run a thela or small shop?</h2><p data-i="sp">Create a free digital profile in a minute. Customers nearby will find you.</p></div><button class="b" data-act="sell" data-i="sell">Sell on Apna Vendor</button></div></div></section>
+<section id="plans"><div class="w"><div class="eyebrow">For vendors</div><h2>Simple plans</h2><div class="pl"><div class="pc f"><h3>Free listing</h3><ul><li>✔ Profile with photo</li><li>✔ Your place on the map</li><li>✔ Calls from nearby customers</li></ul><button class="b p" data-act="sell">Create free profile</button></div><div class="pc"><h3>Featured listing</h3><span class="tag" style="margin:0;width:max-content">Coming soon</span><ul><li>✔ Higher in search results</li><li>✔ Highlight badge</li><li>✔ Reach more neighbours</li></ul><button class="b" data-soon="Featured listing">Notify me</button></div></div></div></section>
+<section><div class="w"><div class="app"><h2>Take Apna Vendor with you</h2><p>Get alerts when your favourite thela is nearby. The mobile app is coming soon.</p><div class="row"><button class="b" data-soon="App Store">🍎 App Store</button><button class="b" data-soon="Google Play">▶ Google Play</button></div></div></div></section>
+<section id="faq"><div class="w"><h2>FAQ</h2>
+<details><summary>Is Apna Vendor free?</summary><p>Yes. Searching and creating a vendor profile are free.</p></details>
+<details><summary>How does tracking work?</summary><p>Moving vendors share their latest location. In this demo, positions are simulated and clearly marked.</p></details>
+<details><summary>Which languages are supported?</summary><p>English and Hindi. Use the language menu at the top, and the speaker button to listen.</p></details>
+<details><summary>Is my mobile number safe?</summary><p>Your number is only shown to customers who tap Contact on your profile.</p></details></div></section>
+<section id="tips"><div class="w"><div class="eyebrow">Tips &amp; updates</div><h2>From the Apna Vendor blog</h2><div class="bl"><article class="bc"><div class="ph"><img src="https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=700&q=70" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div><div class="t"><span class="m">Buying tips</span><h3>How to pick fresh vegetables</h3><p>Simple checks for colour, smell and weight before you pay.</p><a href="#" data-soon="Article">Read more →</a></div></article><article class="bc"><div class="ph"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=70" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div><div class="t"><span class="m">Community</span><h3>Why local vendors matter</h3><p>Your money stays in the neighbourhood and supports families nearby.</p><a href="#" data-soon="Article">Read more →</a></div></article><article class="bc"><div class="ph"><img src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=700&q=70" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div><div class="t"><span class="m">For vendors</span><h3>Make your profile stand out</h3><p>A clear photo, honest hours and a fair price range bring more calls.</p><a href="#" data-soon="Article">Read more →</a></div></article></div></div></section>
+<section id="contact"><div class="w"><div class="eyebrow">Contact</div><h2>Get in touch</h2><div class="cg"><div class="ci"><div><span>📍</span><span>Sector 14, Gurugram, Haryana</span></div><div><span>📞</span><a href="tel:+910000000000">+91 00000 00000</a></div><div><span>✉️</span><a href="mailto:hello@apnavendor.in">hello@apnavendor.in</a></div><div><span>🕒</span><span>Mon–Sat, 9 AM – 7 PM</span></div></div>
+<form class="cf" id="cform" novalidate><label for="c1" style="margin-top:0">Your name</label><input class="in" id="c1" autocomplete="name"><label for="c2">Email</label><input class="in" id="c2" type="email" autocomplete="email"><label for="c3">Message</label><textarea class="in" id="c3" rows="3"></textarea><div class="er" id="ce"></div><button class="b p" style="width:100%;margin-top:8px;padding:12px" type="submit">Send message</button></form></div></div></section>
+<section style="padding-top:0"><div class="w"><div class="nl"><div><h2 style="margin:0 0 4px;font-size:26px">Stay in the loop</h2><span class="m">New vendors and offers in your area, once a week.</span></div><form id="nform" novalidate><input class="in" id="ne" type="email" placeholder="Your email" aria-label="Email"><button class="b p" type="submit">Subscribe</button></form></div></div></section>
+<section id="founders"><div class="w" style="text-align:center"><div class="eyebrow">Our founders</div><h2>Meet the people behind Apna Vendor</h2><p class="sub2" style="margin:-8px auto 24px">Built to help neighbourhood sellers get found and neighbours find them.</p><div class="fd"><div class="fc"><i>AC</i><h3>Ashu Chahal</h3><p>Founder</p></div><div class="fc"><i>SS</i><h3>Shrishti Sharma</h3><p>Founder</p></div></div></div></section>
+</main>
+<footer><div class="w"><div class="fg"><div><b style="color:#fff;font-size:20px">📍 Apna Vendor</b><p style="margin:8px 0 0;max-width:34ch">Built for neighbourhood sellers and the people who rely on them.</p><div class="so"><a href="#" data-soon="Facebook" aria-label="Facebook">f</a><a href="#" data-soon="Instagram" aria-label="Instagram">◎</a><a href="#" data-soon="X" aria-label="X">𝕏</a><a href="#" data-soon="YouTube" aria-label="YouTube">▶</a></div></div>
+<div><h4>Explore</h4><ul><li><a href="#find">Find vendors</a></li><li><a href="#how">How it works</a></li><li><a href="#about">About us</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#tips">Tips</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#founders">Founders</a></li></ul></div>
+<div><h4>Vendors</h4><ul><li><a href="#" data-act="sell">Sell on Apna Vendor</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="#" data-soon="Privacy Policy">Privacy Policy</a></li><li><a href="#" data-soon="Terms of Use">Terms of Use</a></li></ul></div></div>
+<div class="cp"><span>© 2026 Apna Vendor. All rights reserved.</span><span>Founded by Ashu Chahal &amp; Shrishti Sharma · Made with ♥ in Gurugram</span></div></div></footer>
+
+<dialog id="dv"><div class="dl" id="dvb"></div></dialog>
+<dialog id="ds"><form class="dl" id="fm" novalidate>
+<button type="button" class="b s x" data-act="close" aria-label="Close">✕</button>
+<h2 data-i="fh">Create your vendor profile</h2><div class="m" data-i="fs">Free. Takes about a minute.</div>
+<label for="f1">Full name *</label><input class="in" id="f1" autocomplete="name"><div class="er" id="e1"></div>
+<label for="f2">Business name *</label><input class="in" id="f2" placeholder="e.g. Sharma Fresh Sabzi"><div class="er" id="e2"></div>
+<label for="f3">Mobile number *</label><input class="in" id="f3" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"><div class="er" id="e3"></div>
+<label for="f4">Business category</label><select class="in" id="f4"></select>
+<label for="f5">Business description</label><textarea class="in" id="f5" rows="2" placeholder="Tell customers what you sell or what service you offer"></textarea>
+<label for="f6">Current location *</label><input class="in" id="f6" placeholder="Area, sector or street"><div class="er" id="e6"></div>
+<label for="f7">Operating hours</label><input class="in" id="f7" placeholder="e.g. 6 AM – 10 PM">
+<label for="f8">Approximate price range</label><input class="in" id="f8" placeholder="e.g. ₹20–₹100">
+<label for="f9">Vendor type</label><select class="in" id="f9"><option value="0">Fixed</option><option value="1">Moving</option></select>
+<label for="fp">Business photo (optional)</label><input class="in" type="file" id="fp" accept="image/jpeg,image/png"><label style="font-weight:400"><input type="checkbox" id="f10"> Share my live location on the map (moving vendors)</label>
+<button class="b p" style="width:100%;margin-top:16px;padding:12px" type="submit">Create digital profile</button>
+</form></dialog>
+<div class="bnav"><button data-act="home"><span>🏠</span>Home</button><button data-act="find"><span>🗺️</span>Map</button><button data-act="live"><span>🛵</span>Live</button><button data-act="sell"><span>🛒</span>Sell</button></div>
+<div id="ck" role="dialog" aria-label="Cookie notice" hidden><p>We use cookies to remember your preferences and improve the site.</p><div class="row"><button class="b p s" id="cka">Accept</button><button class="b s" id="ckd">Decline</button></div></div>
+<button id="up" aria-label="Back to top" hidden>↑</button>
+<div id="rd" role="region" aria-label="Page reader" hidden><span id="rdt"></span><button data-rd="prev" aria-label="Previous section">⏮</button><button id="rdp" data-rd="pp" aria-label="Pause or play">⏸</button><button data-rd="next" aria-label="Next section">⏭</button><select id="rds" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.95" selected>1×</option><option value="1.15">1.25×</option></select><button data-rd="stop" aria-label="Stop">✕</button></div>
+<div id="toast" role="status"></div>
+<script>
+const LF=window.L;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CAT={veg:['🥦','Vegetables','सब्ज़ियां'],fru:['🍎','Fruits','फल'],cob:['👞','Cobbler','मोची'],zip:['🔗','Zip / Chain Repair','ज़िप/चेन मरम्मत'],ute:['🍲','Utensil Repair','बर्तन मरम्मत'],sci:['✂️','Scissor Sharpening','कैंची धार'],fod:['🌯','Street Food','स्ट्रीट फूड'],han:['🛠️','Handyman','मिस्त्री']};
+const T={en:{},hi:{n1:'वेंडर खोजें',n2:'कैसे काम करता है',sell:'Apna Vendor पर बेचें',h1:'जिस वेंडर की ज़रूरत है, वो आपके पास',sub:'ताज़ा खाना, लोकल सेवाएं और भरोसेमंद पड़ोसी विक्रेता, एक ही नक्शे पर।',ph:'वेंडर या इलाका खोजें',av:'अभी उपलब्ध',all:'सभी वेंडर',s1:'वेंडर सूचीबद्ध',s2:'श्रेणियां',s3:'चलते वेंडर',cats:'श्रेणियां देखें',o1:'सबसे पास पहले',o2:'सबसे अच्छी रेटिंग',how:'यह कैसे काम करता है',t1:'खोजें या श्रेणी चुनें',p1:'वेंडर या इलाका लिखें, या सब्ज़ी, मोची जैसी श्रेणी दबाएं।',t2:'देखें कौन पास में खुला है',p2:'हर कार्ड पर दूरी, रेटिंग और दाम दिखते हैं। चलते वेंडर पर निशान है।',t3:'संपर्क करें या ट्रैक करें',p3:'फिक्स्ड वेंडर को कॉल करें, या चलते ठेले को नक्शे पर देखें।',sh:'ठेला या छोटी दुकान चलाते हैं?',sp:'एक मिनट में मुफ्त डिजिटल प्रोफ़ाइल बनाएं। आस-पास के ग्राहक आपको ढूंढेंगे।',fh:'अपनी वेंडर प्रोफ़ाइल बनाएं',fs:'मुफ्त। लगभग एक मिनट लगता है।'}};
+let L='en',cat='',avl=false,sel=null,tm=null,mvf=false,r4=false;
+const eta=v=>Math.max(2,Math.round(dist(v)*12));
+let ME=[28.4595,77.0266];const C0=[28.4595,77.0266];let M,LG,me;
+const KW={veg:"vegetables",fru:"fruit",cob:"shoes",zip:"zipper",ute:"pots",sci:"scissors",fod:"streetfood",han:"tools"};
+const U=id=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=80`;
+const P={
+veg:['photo-1540420773420-3366772f4999','photo-1488459716781-31db52582fe9','photo-1490474418585-ba9bad8fd0ea'],
+fru:['photo-1610832958506-aa563b4a7e2b','photo-1619566636858-adf3ef46400b','photo-1567306226416-28f0efdc88ce','photo-1542838132-92c53300491e'],
+cob:['photo-1543163521-1bf539c55dd2'],
+zip:['photo-1558618666-fcd25c85cd64'],
+ute:['photo-1556911220-e15b29be8c8f'],
+sci:['photo-1503602642458-232111445657'],
+fod:['photo-1555939594-58d7cb561ad1'],
+han:['photo-1504148455328-c376907d081c']};
+const pick=v=>v.id%P[v.c].length;
+const src=v=>v.img||U(P[v.c][pick(v)]);
+const dat=v=>v.img?'':`data-c="${v.c}" data-k="${pick(v)}"`;
+const ph=c=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e4f3ea"/><text x="60" y="80" font-size="58" text-anchor="middle">${CAT[c][0]}</text></svg>`);
+const im=(v,c)=>`<img ${c?`class="${c}" `:""}src="${src(v)}" ${dat(v)} alt="${esc(v.n)}" loading="lazy">`;
+let V=[['Sharma Fresh Sabzi','veg','Sector 14, near HUDA Market',4.8,124,'₹20–₹100',0,56,40,'6:00 AM – 10:00 PM',1],['Meena Phalwala','fru','Old Railway Road',4.9,89,'₹30–₹150',1,32,24,'7:00 AM – 9:00 PM',1],['Gupta Fruit Corner','fru','Sector 15 Market',4.7,112,'₹40–₹200',0,58,30,'8:00 AM – 9:00 PM',1],['Rani Seasonal Phal','fru','Palam Vihar Road',4.5,54,'₹30–₹120',1,40,46,'7:00 AM – 8:00 PM',1],['Janta Mochi Shop','cob','Civil Lines chowk',4.5,61,'₹40–₹220',0,20,50,'9:00 AM – 8:00 PM',1],['Nanu Chain & Zip Repair','zip','Sector 15 Market',4.8,86,'₹30–₹150',0,66,28,'9:00 AM – 7:00 PM',1],['Mobile Zipwala','zip','Sohna Road',4.4,39,'₹20–₹120',1,44,56,'10:00 AM – 6:00 PM',1],['Suraj Bartan Repair','ute','Rajiv Nagar',4.7,58,'₹50–₹300',0,74,52,'8:00 AM – 7:00 PM',1],['Kalaiya Metal Mender','ute','Old Gurugram',4.2,31,'₹60–₹350',0,86,22,'9:00 AM – 6:00 PM',0],['Pappu Sabzi Wala','veg','Sector 9',4.6,77,'₹20–₹90',1,28,40,'6:30 AM – 9:00 PM',1],['Ramesh Matar Wale','veg','Sadar Bazaar',4.3,42,'₹15–₹80',0,62,18,'7:00 AM – 8:00 PM',0],['Kishan Kainchi Dhar','sci','Sector 10',4.6,28,'₹20–₹100',1,12,30,'10:00 AM – 5:00 PM',1],['Guddu Roll Corner','fod','Sector 14 Market',4.7,203,'₹40–₹160',0,50,14,'11:00 AM – 11:00 PM',1],['Bablu Handyman','han','Palam Vihar',4.5,47,'₹150–₹800',0,80,40,'9:00 AM – 7:00 PM',1]].map((a,i)=>({id:i,n:a[0],c:a[1],a:a[2],r:a[3],rv:a[4],p:a[5],mv:a[6],lat:28.4595+(36-a[8])*.0009,lng:77.0266+(a[7]-50)*.0012,h:a[9],o:a[10]}));
+try{const s=JSON.parse(localStorage.getItem('av_user')||'[]');s.forEach(u=>{if(u.lat===undefined){u.lat=28.4595+(36-u.y)*.0009;u.lng=77.0266+(u.x-50)*.0012}u.id=V.length;V.push(u)})}catch(e){}
+const dist=v=>{const R=6371,r=Math.PI/180,dl=(v.lat-ME[0])*r,dn=(v.lng-ME[1])*r,h=Math.sin(dl/2)**2+Math.cos(ME[0]*r)*Math.cos(v.lat*r)*Math.sin(dn/2)**2;return(2*R*Math.asin(Math.sqrt(h))).toFixed(1)};
+const t=k=>(T[L][k]??$('[data-i='+k+']')?.dataset.en??'');
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('s');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('s'),2600)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function lang(){$$('[data-i]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=T[L][e.dataset.i]??e.dataset.en});$$('[data-ip]').forEach(e=>{e.dataset.en??=e.placeholder;e.placeholder=T[L][e.dataset.ip]??e.dataset.en});document.documentElement.lang=L;cats();render()}
+function cats(){$('#cats').innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="cat" data-cat="${k}" aria-pressed="${cat==k}"><img src="${U(P[k][0])}" data-c="${k}" data-k="0" alt="${c[1]}" loading="lazy">${L=='hi'?c[2]:c[1]}</button>`).join('');$('#f4').innerHTML=Object.entries(CAT).map(([k,c])=>`<option value="${k}">${c[0]} ${c[1]}</option>`).join('')}
+function vis(){const q=$('#q').value.trim().toLowerCase();let r=V.filter(v=>(!cat||v.c==cat)&&(!avl||v.o)&&(!mvf||v.mv)&&(!r4||v.r>=4.5)&&(!q||(v.n+' '+v.a+' '+CAT[v.c][1]+' '+CAT[v.c][2]).toLowerCase().includes(q)));
+return r.sort($('#sort').value=='r'?(a,b)=>b.r-a.r:(a,b)=>dist(a)-dist(b))}
+function render(){const r=vis();$('#s1').textContent=V.length;$('#s3').textContent=V.filter(v=>v.mv).length;
+$('#cnt').textContent=r.length+(L=='hi'?' वेंडर पास में':' vendors nearby');
+$('#list').innerHTML=r.length?r.map(v=>`<article class="card${sel==v.id?' on':''}" data-id="${v.id}"><div class="ph">${im(v)}<span class="eta">🚶 ${eta(v)} min</span>${v.mv?'<span class="tag mvt">Moving</span>':''}${v.o?'':'<span class="cl">Closed</span>'}</div><div class="cb"><div class="r1"><h3>${esc(v.n)}</h3><span class="rt">${v.r} ★</span></div><div class="m">${CAT[v.c][L=='hi'?2:1]} · ${dist(v)} km</div><div class="m">📍 ${esc(v.a)}</div><div class="r1" style="margin-top:6px"><b>${esc(v.p)}</b><span class="m">${v.rv} ratings</span></div><div class="row"><button class="b s" data-act="call" data-id="${v.id}">📞 Contact</button><button class="b s p" data-act="open" data-id="${v.id}">${v.mv?'Track':'View on map'}</button></div></div></article>`).join(''):`<div class="empty"><b>No vendors found</b><br>Try another search or clear the filters.<br><br><button class="b" data-act="clear">Clear filters</button></div>`;
+rail();map(r)}
+function rail(){const m=V.filter(v=>v.mv&&v.o).sort((a,b)=>dist(a)-dist(b));$('#rail').innerHTML=m.map(v=>`<div class="rc" data-act="open" data-id="${v.id}"><div class="ph">${im(v)}<span class="eta">🚶 ${eta(v)} min</span></div><b>${esc(v.n)}</b><div class="m">★ ${v.r} · ${dist(v)} km</div></div>`).join('')||'<div class="empty">No moving vendors right now</div>'}
+function map(r){if(typeof LF==='undefined'){$('#map').innerHTML='<div class="empty">The map could not load. Check your internet connection and reload.</div>';return}if(!M){M=LF.map('map').setView(C0,14);let te=0;const tl=LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(M);tl.on('tileerror',()=>{if(++te==4){M.removeLayer(tl);LF.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(M)}});LG=LF.layerGroup().addTo(M);me=LF.circleMarker(ME,{radius:8,color:'#fff',weight:3,fillColor:'#2b7fff',fillOpacity:1}).addTo(M).bindTooltip('You (city centre until you tap the location button)');setTimeout(()=>M.invalidateSize(),250);window.addEventListener('resize',()=>M.invalidateSize())}
+LG.clearLayers();r.forEach(v=>LF.marker([v.lat,v.lng],{title:v.n,icon:LF.divIcon({className:'pm'+(sel==v.id?' on':''),html:`<img src="${src(v)}" ${dat(v)} alt="">`,iconSize:[44,44],iconAnchor:[22,22]})}).on('click',()=>detail(v.id)).addTo(LG))}
+function detail(id,track){const v=V[id];sel=id;const call=v.ph?`<a class="b p" href="tel:${v.ph}">📞 Call ${v.ph}</a>`:`<button class="b p" data-act="call" data-id="${id}">📞 Contact</button>`;
+$('#dvb').innerHTML=`<button class="b s x" data-act="close" aria-label="Close">✕</button>${im(v,"hi")}<div class="m" style="color:var(--ac2);font-weight:600">${CAT[v.c][1]}</div><h2>${esc(v.n)}</h2><div class="row"><span>★ <b>${v.r}</b> · ${v.rv} reviews</span><span class="tag" style="margin:0">${v.o?'Available now':'Closed now'}</span></div><p>${esc(v.d||'Trusted neighbourhood vendor in Gurugram.')}</p><div class="m">📍 ${esc(v.a)} · ${dist(v)} km away<br>🕒 ${esc(v.h)}<br>💰 ${esc(v.p)}</div><div class="row" style="margin-top:14px">${call}<button class="b" data-act="listen1" data-id="${id}">🔊 Listen</button><button class="b" data-act="share" data-id="${id}">Share</button>${v.mv?`<button class="b" data-act="track" data-id="${id}">${track?'Stop tracking':'Track live (demo)'}</button>`:''}</div>${track?'<p class="m">Simulated movement. Real vendors share their own location.</p>':''}`;
+if(!$('#dv').open)$('#dv').showModal();render();$('#mi').textContent=v.n+' · '+dist(v)+' km from you';M.flyTo([v.lat,v.lng],16,{duration:.8})}
+function track(id){stop();const v=V[id];sel=id;track.on=1;if($('#dv').open){track.keep=1;$('#dv').close()}render();M.flyTo([v.lat,v.lng],16);$('#map').scrollIntoView({block:'center'});$('#mi').textContent='Tracking '+v.n+' (simulated demo)';toast('Tracking '+v.n+'. Tap Reset map to stop.');tm=setInterval(()=>{v.lat+=(Math.random()-.5)*.0005;v.lng+=(Math.random()-.5)*.0005;render();M.panTo([v.lat,v.lng])},1500)}
+function stop(){clearInterval(tm);tm=null;track.on=0}
+function speak(x){if(!('speechSynthesis' in window))return toast('Listening is not supported on this device');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=L=='hi'?'hi-IN':'en-IN';speechSynthesis.speak(u)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-cat],.card,.pin');if(!el)return;const d=el.dataset,a=d.act,id=+d.id;
+if(d.cat!==undefined){cat=cat==d.cat?'':d.cat;cats();render();$('#find').scrollIntoView();return}
+if(a=='sell'){e.preventDefault();$('#ds').showModal()}
+else if(a=='close'){el.closest('dialog').close()}
+else if(a=='call'){const v=V[id];v.ph?location.href='tel:'+v.ph:toast('Demo profile: contact number not provided')}
+else if(a=='open'){V[id].mv?track(id):detail(id)}
+else if(a=='track')track(id)
+else if(a=='listen1'){const v=V[id];speak(`${v.n}. ${CAT[v.c][1]}. ${v.a}. ${dist(v)} kilometres away. Open ${v.h}. Rating ${v.r}.`)}
+else if(a=='share'){const v=V[id],x=`${v.n}, ${v.a}, Gurugram on Apna Vendor`;navigator.share?navigator.share({title:v.n,text:x,url:location.href}).catch(()=>{}):navigator.clipboard?.writeText(x+' '+location.href).then(()=>toast('Link copied'),()=>toast('Copy failed'))}
+else if(a=='clear'){cat='';avl=mvf=r4=false;$('#q').value='';sync();cats();render()}
+else if(a=='live'){e.preventDefault();mvf=true;sync();render();$('#find').scrollIntoView()}
+else if(a=='home')scrollTo({top:0,behavior:'smooth'})
+else if(a=='find')$('#find').scrollIntoView()
+else if(a=='reset'){sel=null;stop();$('#mi').textContent='Live map · Gurugram';M.setView(C0,14);render()}
+else if(el.classList.contains('pin')||el.classList.contains('card')){if(el.dataset.id!==undefined&&!e.target.closest('button'))detail(+el.dataset.id)}});
+$('#dv').addEventListener('close',()=>{if(track.keep){track.keep=0;return}stop();sel=null;render()});
+$('#q').addEventListener('input',render);$('#sf').addEventListener('submit',e=>{e.preventDefault();render();$('#find').scrollIntoView()});$('#sort').addEventListener('change',render);
+const sync=()=>{$('#av').setAttribute('aria-pressed',avl);$('#mv').setAttribute('aria-pressed',mvf);$('#r4').setAttribute('aria-pressed',r4);$('#all').setAttribute('aria-pressed',!avl&&!mvf&&!r4)};
+$('#av').onclick=()=>{avl=!avl;sync();render()};$('#mv').onclick=()=>{mvf=!mvf;sync();render()};$('#r4').onclick=()=>{r4=!r4;sync();render()};
+$('#all').onclick=()=>{avl=mvf=r4=false;sync();render()};$('#loc2').onclick=()=>$('#loc').click();
+$('#lang').onchange=e=>{L=e.target.value;lang()};
+$('#listen').onclick=()=>speak(L=='hi'?'अपना वेंडर। आपके पास के वेंडर खोजें। '+$('#cnt').textContent:'Apna Vendor. Find the vendor you need, right nearby. '+$('#cnt').textContent);
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+$('#loc').onclick=()=>{if(!navigator.geolocation)return toast('Location is not available on this device');toast('Finding your location…');navigator.geolocation.getCurrentPosition(p=>{const a=[p.coords.latitude,p.coords.longitude];ME=a;me.setLatLng(ME);M.flyTo(ME,14);$('#locn').textContent='Your location ▾';toast('Your location is set. Vendor distances updated.');$('#sort').value='d';render();$('#find').scrollIntoView()},()=>toast('Location blocked. Allow it in browser settings.'),{timeout:8000})};
+const chk=(i,e,ok,m)=>{$(e).textContent=ok?'':m;return ok};
+$('#fm').addEventListener('submit',e=>{e.preventDefault();const n=$('#f1').value.trim(),b=$('#f2').value.trim(),m=$('#f3').value.trim(),l=$('#f6').value.trim();
+const ok=[chk(1,'#e1',n.length>1,'Enter your full name'),chk(2,'#e2',b.length>1,'Enter your business name'),chk(3,'#e3',/^[6-9]\d{9}$/.test(m),'Enter a valid 10-digit mobile number'),chk(6,'#e6',l.length>1,'Enter your area, sector or street')];if(ok.includes(false))return;
+const v={id:V.length,n:b,c:$('#f4').value,a:l,r:5,rv:0,p:$('#f8').value||'Ask vendor',mv:+$('#f9').value,lat:C0[0]+(Math.random()-.5)*.04,lng:C0[1]+(Math.random()-.5)*.08,h:$('#f7').value||'Ask vendor',o:1,ph:m,img:window._img||'',d:$('#f5').value.trim()};
+V.push(v);try{const s=JSON.parse(localStorage.getItem('av_user')||'[]');s.push(v);localStorage.setItem('av_user',JSON.stringify(s))}catch(x){}
+if($('#f10').checked&&navigator.geolocation)navigator.geolocation.watchPosition(p=>{v.lat=p.coords.latitude;v.lng=p.coords.longitude;render()},()=>toast('Could not read your location'));window._img='';$('#fm').reset();$('#ds').close();cat='';cats();render();toast('Profile created. You are now listed.');setTimeout(()=>detail(v.id),300)});
+$('#fp').addEventListener('change',e=>{const f=e.target.files[0];window._img='';if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,480/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);window._img=c.toDataURL('image/jpeg',.8)};i.src=r.result};r.readAsDataURL(f)});
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;const c=i.dataset.c;if(!c||i.dataset.f){i.style.visibility='hidden';return}
+const n=+(i.dataset.n||0)+1,l=P[c].length;i.dataset.n=n;if(n<l)i.src=U(P[c][(+i.dataset.k+n)%l]);else{i.dataset.f=1;i.src=ph(c)}},true);
+cats();render();
+document.addEventListener('click',e=>{const s=e.target.closest('[data-soon]');if(s){e.preventDefault();toast(s.dataset.soon+': coming soon')}const a=e.target.closest('[data-area]');if(a){$('#q').value=a.dataset.area;render();$('#find').scrollIntoView()}});
+$('#cform').addEventListener('submit',e=>{e.preventDefault();const ok=$('#c1').value.trim()&&/^\S+@\S+\.\S+$/.test($('#c2').value)&&$('#c3').value.trim();$('#ce').textContent=ok?'':'Please fill in your name, a valid email and a message.';if(ok){e.target.reset();toast('Thanks! We will get back to you soon.')}});
+$('#nform').addEventListener('submit',e=>{e.preventDefault();if(!/^\S+@\S+\.\S+$/.test($('#ne').value))return toast('Enter a valid email');e.target.reset();toast('Subscribed. Thank you!')});
+
+(()=>{
+if(!('speechSynthesis' in window)){$('#listen').onclick=()=>toast('Listening is not supported on this device');return}
+const cl=s=>s.replace(/[✔★☆📍🛵⭐🆓🍎▶✉️🕒📞♥●◎𝕏🔊]/gu,'').replace(/·/g,',').replace(/\s*\n+\s*/g,'. ').replace(/([.!?])\s*\./g,'$1').replace(/\s+/g,' ').trim();
+const tx=e=>cl(e.innerText),sc=s=>$(s).closest('section');
+const top3=()=>vis().slice(0,3);
+const SC=[
+{n:'Welcome',h:'स्वागत',e:()=>$('.hero'),en:()=>'Apna Vendor. The vendor you need, right nearby. Fresh food, local services and trusted neighbourhood sellers, all on one map. It is free to use, you can track moving thelas live, and the site works in English and Hindi.',hi:'अपना वेंडर। जिस वेंडर की ज़रूरत है, वो आपके पास। ताज़ा खाना, लोकल सेवाएं और भरोसेमंद पड़ोसी विक्रेता, एक ही नक्शे पर। यह मुफ्त है, चलते ठेलों को लाइव ट्रैक करें, और साइट हिंदी व अंग्रेज़ी दोनों में है।'},
+{n:'Categories',h:'श्रेणियां',e:()=>sc('#cats'),btn:1,en:()=>'Explore categories: '+Object.values(CAT).map(c=>c[1]).join(', ')+'.',hi:'श्रेणियां: '+'सब्ज़ियां, फल, मोची, ज़िप और चेन मरम्मत, बर्तन मरम्मत, कैंची धार, स्ट्रीट फूड और मिस्त्री।'},
+{n:'Moving thelas',h:'चलते ठेले',e:()=>sc('#rail'),btn:1,en:()=>{const m=V.filter(v=>v.mv&&v.o);return m.length?'Thelas moving near you right now: '+m.map(v=>v.n).join(', ')+'. Tap any one to follow it live on the map.':'No moving vendors right now.'},hi:()=>{const m=V.filter(v=>v.mv&&v.o);return m.length?'अभी आपके पास चलते ठेले: '+m.map(v=>v.n).join(', ')+'। नक्शे पर लाइव देखने के लिए किसी पर भी दबाएं।':'अभी कोई चलता वेंडर नहीं है।'}},
+{n:'Vendors nearby',h:'पास के वेंडर',e:()=>$('#find'),btn:1,en:()=>$('#cnt').textContent+'. Nearest: '+top3().map(v=>`${v.n}, ${CAT[v.c][1]}, at ${v.a}, ${dist(v)} kilometres away, rated ${v.r}, prices ${v.p}`).join('. ')+'.',hi:()=>$('#cnt').textContent+'। सबसे पास: '+top3().map(v=>`${v.n}, ${CAT[v.c][2]}, ${v.a}, ${dist(v)} किलोमीटर दूर, रेटिंग ${v.r}`).join('। ')+'।'},
+{n:'How it works',h:'कैसे काम करता है',e:()=>$('#how'),btn:1,en:()=>tx($('#how')),hi:'यह कैसे काम करता है। पहला, खोजें या श्रेणी चुनें: वेंडर या इलाका लिखें, या सब्ज़ी, मोची जैसी श्रेणी दबाएं। दूसरा, देखें कौन पास में खुला है: हर कार्ड पर दूरी, रेटिंग और दाम दिखते हैं। तीसरा, संपर्क करें या ट्रैक करें: फिक्स्ड वेंडर को कॉल करें, या चलते ठेले को नक्शे पर देखें।'},
+{n:'Our story',h:'हमारी कहानी',e:()=>$('#about'),btn:1,en:()=>tx($('#about')),hi:'हमारी कहानी। अपना वेंडर इसलिए बना ताकि मोहल्ले के ठेले वाले और छोटे दुकानदार आसानी से मिल सकें, और लोग भरोसे के साथ अपने आस-पास से खरीद सकें।'},
+{n:'Why Apna Vendor',h:'अपना वेंडर क्यों',e:()=>$('#why'),btn:1,en:()=>tx($('#why')),hi:'अपना वेंडर क्यों। हाइपरलोकल खोज: दूरी और पैदल समय के हिसाब से वेंडर देखें। लाइव ठेला ट्रैकिंग: चलते सब्ज़ी और फल वालों को नक्शे पर फ़ॉलो करें। ईमानदार रेटिंग: हर कार्ड पर असली रेटिंग और दाम की सीमा। वेंडर के लिए मुफ्त: एक मिनट में डिजिटल प्रोफ़ाइल बनाएं, कोई कमीशन नहीं।'},
+{n:'Numbers',h:'आंकड़े',e:()=>$('.band'),en:()=>'Over 1,200 vendors, 8 categories, more than 25 areas covered, and an average rating of 4.7.',hi:'बारह सौ से ज़्यादा वेंडर, आठ श्रेणियां, पच्चीस से ज़्यादा इलाके, और औसत रेटिंग चार दशमलव सात।'},
+{n:'Reviews',h:'ग्राहकों की राय',e:()=>$('#reviews'),btn:1,en:()=>tx($('#reviews')),hi:'ग्राहकों की राय। प्रिया मल्होत्रा को घर के पास ताज़ी सब्ज़ी वाला मिल गया। फल विक्रेता रमेश कुमार कहते हैं कि प्रोफ़ाइल बनाते ही नए ग्राहक आने लगे। अमित वर्मा को ज़िप की मरम्मत की दुकान सेकंडों में मिल गई।'},
+{n:'Popular areas',h:'लोकप्रिय इलाके',e:()=>sc('.areas'),btn:1,en:()=>'Popular areas: '+$$('.areas button').map(b=>b.dataset.area).join(', ')+'.',hi:'लोकप्रिय इलाके: सेक्टर चौदह, सेक्टर पंद्रह, पालम विहार, सोहना रोड, सिविल लाइंस, सदर बाज़ार और राजीव नगर।'},
+{n:'Vendor plans',h:'वेंडर योजनाएं',e:()=>$('#plans'),btn:1,en:()=>tx($('#plans')),hi:'वेंडर के लिए योजनाएं। फ्री लिस्टिंग में फोटो के साथ प्रोफ़ाइल, नक्शे पर जगह और पास के ग्राहकों के कॉल मिलते हैं। फ़ीचर्ड लिस्टिंग जल्द आ रही है।'},
+{n:'Sell with us',h:'हमारे साथ बेचें',e:()=>sc('.sell'),en:()=>'Run a thela or small shop? Create a free digital profile in a minute. Customers nearby will find you.',hi:'ठेला या छोटी दुकान चलाते हैं? एक मिनट में मुफ्त डिजिटल प्रोफ़ाइल बनाएं। आस-पास के ग्राहक आपको ढूंढेंगे।'},
+{n:'Mobile app',h:'मोबाइल ऐप',e:()=>sc('.app'),en:()=>'Take Apna Vendor with you. The mobile app is coming soon.',hi:'अपना वेंडर को साथ रखें। मोबाइल ऐप जल्द आ रहा है।'},
+{n:'FAQ',h:'सवाल-जवाब',e:()=>$('#faq'),btn:1,en:()=>'Frequently asked questions. '+$$('#faq details').map(d=>d.querySelector('summary').textContent+' '+d.querySelector('p').textContent).join(' '),hi:'सवाल और जवाब। क्या अपना वेंडर मुफ्त है? हाँ, खोजना और प्रोफ़ाइल बनाना दोनों मुफ्त हैं। ट्रैकिंग कैसे काम करती है? चलते वेंडर अपनी ताज़ा लोकेशन साझा करते हैं। इस डेमो में स्थिति नकली है। कौन सी भाषाएं हैं? हिंदी और अंग्रेज़ी। क्या मेरा मोबाइल नंबर सुरक्षित है? आपका नंबर सिर्फ़ उन ग्राहकों को दिखता है जो आपकी प्रोफ़ाइल पर संपर्क दबाते हैं।'},
+{n:'Tips and updates',h:'सुझाव और अपडेट',e:()=>$('#tips'),btn:1,en:()=>tx($('#tips')),hi:'सुझाव और अपडेट। ताज़ी सब्ज़ी चुनने के आसान तरीके, लोकल वेंडर क्यों ज़रूरी हैं, और अपनी प्रोफ़ाइल कैसे सजाएं।'},
+{n:'Contact',h:'संपर्क',e:()=>$('#contact'),btn:1,en:()=>'Get in touch. Visit us at Sector 14, Gurugram, Haryana. Email hello at apnavendor dot in, or use the message form.',hi:'संपर्क करें। हमारा पता सेक्टर चौदह, गुरुग्राम, हरियाणा है। आप ईमेल कर सकते हैं, या संदेश फ़ॉर्म भरें।'},
+{n:'Founders',h:'संस्थापक',e:()=>$('#founders'),btn:1,en:()=>'Apna Vendor was founded by Ashu Chahal and Shrishti Sharma.',hi:'अपना वेंडर की स्थापना आशु चहल और सृष्टि शर्मा ने की है।'}
+];
+let ix=-1,ci=0,ch=[],run=0,on=false,cont=true;
+const voice=()=>{const a=speechSynthesis.getVoices();for(const p of L=='hi'?['hi']:['en-in','en']){const v=a.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(p));if(v)return v}return null};
+const split=t=>{const o=[];let c='';(t.match(/[^.!?।]+[.!?।]?/g)||[]).forEach(s=>{s=s.trim();if(c&&(c+' '+s).length>170){o.push(c);c=s}else c=c?c+' '+s:s});if(c)o.push(c);return o};
+const clr=()=>$$('.rd-on').forEach(e=>e.classList.remove('rd-on'));
+function play(i,c){speechSynthesis.cancel();const r=++run;ix=i;on=true;const s=SC[i],t=L=='hi'?(typeof s.hi=='function'?s.hi():s.hi):s.en();ch=split(t);ci=c||0;clr();const el=s.e();el.classList.add('rd-on');el.scrollIntoView({behavior:'smooth',block:'start'});$('#rd').hidden=false;document.body.classList.add('rdo');$('#rdt').textContent=(L=='hi'?s.h:s.n)+' · '+(i+1)+'/'+SC.length;$('#rdp').textContent='⏸';nx(r)}
+function nx(r){if(r!=run)return;if(ci>=ch.length){if(cont&&ix+1<SC.length)return play(ix+1);return stop()}
+const u=new SpeechSynthesisUtterance(ch[ci]);u.lang=L=='hi'?'hi-IN':'en-IN';const v=voice();if(v)u.voice=v;u.rate=+$('#rds').value;
+u.onend=()=>{if(r==run){ci++;nx(r)}};u.onerror=e=>{if(r==run&&e.error!='canceled'&&e.error!='interrupted'){stop();toast('Could not play audio')}};speechSynthesis.speak(u)}
+function pause(){run++;speechSynthesis.cancel();on=false;$('#rdp').textContent='▶'}
+function stop(){run++;speechSynthesis.cancel();on=false;ix=-1;clr();$('#rd').hidden=true;document.body.classList.remove('rdo')}
+SC.forEach((s,i)=>{if(!s.btn)return;const h2=s.e().querySelector('h2');if(!h2)return;const b=document.createElement('button');b.className='b s sp';b.dataset.sp=i;b.title='Listen to this section';b.setAttribute('aria-label','Listen to this section');b.textContent='🔊';const w=document.createElement('div');w.className='hh';h2.parentElement.insertBefore(w,h2);w.append(h2,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rd],[data-sp]');if(!b)return;e.preventDefault();
+if(b.dataset.sp!==undefined){cont=false;play(+b.dataset.sp);return}
+const a=b.dataset.rd;if(a=='all'){on?stop():(cont=true,play(0))}
+else if(a=='pp'){on?pause():(ix>=0?play(ix,ci):(cont=true,play(0)))}
+else if(a=='prev'){cont=true;play(Math.max(0,ix-1))}else if(a=='next'){if(ix<SC.length-1){cont=true;play(ix+1)}}else if(a=='stop')stop()});
+$('#listen').onclick=()=>{on?stop():(cont=true,play(0))};$('#listen').title='Listen to the whole page';
+$('#rds').onchange=()=>{if(on)play(ix,ci)};$('#lang').addEventListener('change',()=>{if(ix>=0)stop()});
+addEventListener('beforeunload',()=>speechSynthesis.cancel());
+})();
+
+(()=>{const ck=$('#ck'),up=$('#up');let s=null;try{s=localStorage.getItem('av_ck')}catch(e){}if(!s)ck.hidden=false;
+const set=v=>{ck.hidden=true;try{localStorage.setItem('av_ck',v)}catch(e){}};$('#cka').onclick=()=>set('1');$('#ckd').onclick=()=>set('0');
+addEventListener('scroll',()=>{up.hidden=scrollY<700},{passive:true});up.onclick=()=>scrollTo({top:0,behavior:'smooth'})})();
+</script></body></html>
