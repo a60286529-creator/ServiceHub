@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, AudioLines, BadgeCheck, Check, ChevronDown, Clock3,
-  Heart, Languages, Menu, Moon, Search, ShieldCheck, Sparkles, Sun,
+  Heart, Languages, Menu, Moon, Pause, Play, Search, ShieldCheck, Sparkles, Sun,
   Volume2, X, MapPin, Phone, Plus, Pencil, Trash2, Store, Users, Wrench, Bot, Send,
   MessageCircle, EyeOff
 } from 'lucide-react'
@@ -191,7 +191,7 @@ const words = {
     free:'Free basic registration', freeText:'Get your local service listed at no charge. Future local advertising and business collaborations may support the platform.',
     footer:'Connecting People with Local Services.', about:'About us', services:'Our services', contactUs:'Contact us',
     privacy:'Privacy Policy', terms:'Terms and Conditions', copyright:'© 2026 APNA VENDOR. All Rights Reserved.',
-    light:'Light mode', dark:'Dark mode', listen:'Listen', stop:'Stop reading',
+    light:'Light mode', dark:'Dark mode', listen:'Listen', pause:'Pause', resume:'Resume', stop:'Stop reading',
     language:'Language', english:'English', hindi:'हिन्दी', vendorForm:'Vendor registration',
     vendorName:'Your name / business name', category:'Service category', locality:'Locality in Gurgaon',
     fullAddress:'Address / service area', description:'Describe your services', workingHours:'Working hours',
@@ -252,7 +252,7 @@ const words = {
     footer:'स्थानीय सेवाओं से लोगों को जोड़ना।', about:'हमारे बारे में', services:'हमारी सेवाएं', contactUs:'संपर्क करें',
     demoDisclaimer:'केवल उदाहरण—वास्तविक पंजीकृत सेवा प्रदाता नहीं। दूरी मध्य गुरुग्राम से मोटा अनुमान है। संपर्क और ग्राहक समीक्षाएं गढ़ी नहीं गई हैं।',
     privacy:'गोपनीयता नीति', terms:'नियम और शर्तें', copyright:'© 2026 APNA VENDOR. सर्वाधिकार सुरक्षित।',
-    light:'लाइट मोड', dark:'डार्क मोड', listen:'सुनें', stop:'पढ़ना रोकें',
+    light:'लाइट मोड', dark:'डार्क मोड', listen:'सुनें', pause:'रोकें', resume:'जारी रखें', stop:'पढ़ना रोकें',
     language:'भाषा', english:'English', hindi:'हिन्दी', vendorForm:'सेवा प्रदाता पंजीकरण',
     vendorName:'आपका नाम / व्यवसाय का नाम', category:'सेवा श्रेणी', locality:'गुरुग्राम का इलाका',
     fullAddress:'पता / सेवा क्षेत्र', description:'अपनी सेवाओं का विवरण दें', workingHours:'काम का समय',
@@ -293,7 +293,7 @@ const additionalWords = {
     submitReview:'ਸਮੀਖਿਆ ਭੇਜੋ', noReviews:'ਹਾਲੇ ਕੋਈ ਗਾਹਕ ਸਮੀਖਿਆ ਨਹੀਂ।',
     foundersTitle:'ਸੰਸਥਾਪਕਾਂ ਨੂੰ ਮਿਲੋ', foundersSub:'ਦੋ ਸੋਚਾਂ, ਇੱਕ ਨਜ਼ਰੀਆ, ਇੱਕ ਮਿਸ਼ਨ।',
     free:'ਮੁਫ਼ਤ ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ', about:'ਸਾਡੇ ਬਾਰੇ', services:'ਸਾਡੀਆਂ ਸੇਵਾਵਾਂ',
-    light:'ਲਾਈਟ ਮੋਡ', dark:'ਡਾਰਕ ਮੋਡ', listen:'ਸੁਣੋ', stop:'ਪੜ੍ਹਨਾ ਰੋਕੋ',
+    light:'ਲਾਈਟ ਮੋਡ', dark:'ਡਾਰਕ ਮੋਡ', listen:'ਸੁਣੋ', pause:'ਰੋਕੋ', resume:'ਜਾਰੀ ਰੱਖੋ', stop:'ਪੜ੍ਹਨਾ ਰੋਕੋ',
     language:'ਭਾਸ਼ਾ', vendorForm:'ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਰਜਿਸਟ੍ਰੇਸ਼ਨ', vendorName:'ਤੁਹਾਡਾ ਨਾਮ / ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ',
     category:'ਸੇਵਾ ਸ਼੍ਰੇਣੀ', locality:'ਗੁਰੂਗ੍ਰਾਮ ਦਾ ਇਲਾਕਾ', fullAddress:'ਪਤਾ / ਸੇਵਾ ਖੇਤਰ',
     description:'ਆਪਣੀਆਂ ਸੇਵਾਵਾਂ ਬਾਰੇ ਦੱਸੋ', workingHours:'ਕੰਮ ਦੇ ਘੰਟੇ', phoneNumber:'ਫ਼ੋਨ ਨੰਬਰ (ਵਿਕਲਪਿਕ)',
@@ -316,7 +316,7 @@ const additionalWords = {
     submitReview:'جائزہ جمع کریں', noReviews:'ابھی تک کوئی گاہک کا جائزہ نہیں۔',
     foundersTitle:'بانیوں سے ملیں', foundersSub:'دو سوچیں، ایک وژن، ایک مشن۔',
     free:'بنیادی رجسٹریشن مفت', about:'ہمارے بارے میں', services:'ہماری خدمات',
-    light:'لائٹ موڈ', dark:'ڈارک موڈ', listen:'سنیں', stop:'پڑھنا روکیں',
+    light:'لائٹ موڈ', dark:'ڈارک موڈ', listen:'سنیں', pause:'روکیں', resume:'جاری رکھیں', stop:'پڑھنا روکیں',
     language:'زبان', vendorForm:'سروس فراہم کنندہ کی رجسٹریشن', vendorName:'آپ کا نام / کاروبار کا نام',
     category:'سروس کی قسم', locality:'گڑگاؤں کا علاقہ', fullAddress:'پتہ / سروس کا علاقہ',
     description:'اپنی خدمات کی تفصیل', workingHours:'کام کے اوقات', phoneNumber:'فون نمبر (اختیاری)',
@@ -339,7 +339,7 @@ const additionalWords = {
     submitReview:'સમીક્ષા મોકલો', noReviews:'હજી સુધી કોઈ ગ્રાહક સમીક્ષા નથી.',
     foundersTitle:'સ્થાપકોને મળો', foundersSub:'બે વિચાર, એક વિઝન, એક ધ્યેય.',
     free:'મૂળભૂત નોંધણી મફત', about:'અમારા વિશે', services:'અમારી સેવાઓ',
-    light:'લાઇટ મોડ', dark:'ડાર્ક મોડ', listen:'સાંભળો', stop:'વાંચવાનું બંધ કરો',
+    light:'લાઇટ મોડ', dark:'ડાર્ક મોડ', listen:'સાંભળો', pause:'થોભો', resume:'ચાલુ રાખો', stop:'વાંચવાનું બંધ કરો',
     language:'ભાષા', vendorForm:'સેવા પ્રદાતાની નોંધણી', vendorName:'તમારું નામ / વ્યવસાયનું નામ',
     category:'સેવાની શ્રેણી', locality:'ગુરુગ્રામનો વિસ્તાર', fullAddress:'સરનામું / સેવા વિસ્તાર',
     description:'તમારી સેવાઓનું વર્ણન કરો', workingHours:'કામના કલાકો', phoneNumber:'ફોન નંબર (વૈકલ્પિક)',
@@ -362,7 +362,7 @@ const additionalWords = {
     submitReview:'পর্যালোচনা জমা দিন', noReviews:'এখনও কোনো গ্রাহক পর্যালোচনা নেই।',
     foundersTitle:'প্রতিষ্ঠাতাদের সঙ্গে পরিচিত হন', foundersSub:'দুটি ভাবনা, একটি লক্ষ্য, একটি মিশন।',
     free:'মৌলিক নিবন্ধন বিনামূল্যে', about:'আমাদের সম্পর্কে', services:'আমাদের পরিষেবা',
-    light:'লাইট মোড', dark:'ডার্ক মোড', listen:'শুনুন', stop:'পড়া বন্ধ করুন',
+    light:'লাইট মোড', dark:'ডার্ক মোড', listen:'শুনুন', pause:'থামান', resume:'চালান', stop:'পড়া বন্ধ করুন',
     language:'ভাষা', vendorForm:'পরিষেবা প্রদানকারীর নিবন্ধন', vendorName:'আপনার নাম / ব্যবসার নাম',
     category:'পরিষেবার ধরন', locality:'গুরগাঁওয়ের এলাকা', fullAddress:'ঠিকানা / পরিষেবা এলাকা',
     description:'আপনার পরিষেবার বিবরণ দিন', workingHours:'কাজের সময়', phoneNumber:'ফোন নম্বর (ঐচ্ছিক)',
@@ -385,7 +385,7 @@ const additionalWords = {
     submitReview:'अभिप्राय पाठवा', noReviews:'अजून ग्राहकांचा अभिप्राय नाही.',
     foundersTitle:'संस्थापकांना भेटा', foundersSub:'दोन विचार, एक दृष्टी, एक ध्येय.',
     free:'मूलभूत नोंदणी विनामूल्य', about:'आमच्याबद्दल', services:'आमच्या सेवा',
-    light:'लाइट मोड', dark:'डार्क मोड', listen:'ऐका', stop:'वाचन थांबवा',
+    light:'लाइट मोड', dark:'डार्क मोड', listen:'ऐका', pause:'थांबवा', resume:'पुन्हा सुरू करा', stop:'वाचन थांबवा',
     language:'भाषा', vendorForm:'सेवा प्रदाता नोंदणी', vendorName:'तुमचे नाव / व्यवसायाचे नाव',
     category:'सेवेचा प्रकार', locality:'गुरुग्राममधील परिसर', fullAddress:'पत्ता / सेवा क्षेत्र',
     description:'तुमच्या सेवांचे वर्णन करा', workingHours:'कामाचे तास', phoneNumber:'फोन नंबर (ऐच्छिक)',
@@ -408,7 +408,7 @@ const additionalWords = {
     submitReview:'மதிப்புரையைச் சமர்ப்பிக்கவும்', noReviews:'வாடிக்கையாளர் மதிப்புரைகள் இன்னும் இல்லை.',
     foundersTitle:'நிறுவனர்களைச் சந்திக்கவும்', foundersSub:'இரண்டு எண்ணங்கள், ஒரு பார்வை, ஒரு நோக்கம்.',
     free:'அடிப்படைப் பதிவு இலவசம்', about:'எங்களைப் பற்றி', services:'எங்கள் சேவைகள்',
-    light:'ஒளி பயன்முறை', dark:'இருள் பயன்முறை', listen:'கேளுங்கள்', stop:'வாசிப்பை நிறுத்து',
+    light:'ஒளி பயன்முறை', dark:'இருள் பயன்முறை', listen:'கேளுங்கள்', pause:'இடைநிறுத்து', resume:'தொடரவும்', stop:'வாசிப்பை நிறுத்து',
     language:'மொழி', vendorForm:'சேவை வழங்குநர் பதிவு', vendorName:'உங்கள் பெயர் / வணிகப் பெயர்',
     category:'சேவை வகை', locality:'குருகிராம் பகுதி', fullAddress:'முகவரி / சேவை பகுதி',
     description:'உங்கள் சேவைகளை விவரிக்கவும்', workingHours:'வேலை நேரம்', phoneNumber:'தொலைபேசி எண் (விருப்பம்)',
@@ -431,7 +431,7 @@ const additionalWords = {
     submitReview:'సమీక్షను సమర్పించండి', noReviews:'ఇంకా వినియోగదారుల సమీక్షలు లేవు.',
     foundersTitle:'వ్యవస్థాపకులను కలవండి', foundersSub:'రెండు ఆలోచనలు, ఒక దృష్టి, ఒక లక్ష్యం.',
     free:'ప్రాథమిక నమోదు ఉచితం', about:'మా గురించి', services:'మా సేవలు',
-    light:'లైట్ మోడ్', dark:'డార్క్ మోడ్', listen:'వినండి', stop:'చదవడం ఆపండి',
+    light:'లైట్ మోడ్', dark:'డార్క్ మోడ్', listen:'వినండి', pause:'పాజ్ చేయండి', resume:'కొనసాగించండి', stop:'చదవడం ఆపండి',
     language:'భాష', vendorForm:'సేవా ప్రదాత నమోదు', vendorName:'మీ పేరు / వ్యాపార పేరు',
     category:'సేవా విభాగం', locality:'గురుగ్రామ్ ప్రాంతం', fullAddress:'చిరునామా / సేవా పరిధి',
     description:'మీ సేవలను వివరించండి', workingHours:'పని వేళలు', phoneNumber:'ఫోన్ నంబర్ (ఐచ్ఛికం)',
@@ -1065,6 +1065,7 @@ function App() {
   const [assistantInput, setAssistantInput] = useState('')
   const [assistantMessages, setAssistantMessages] = useState([])
   const [assistantLoading, setAssistantLoading] = useState(false)
+  const [speechPaused, setSpeechPaused] = useState(false)
   const [localAiEngine, setLocalAiEngine] = useState(null)
   const [localAiStatus, setLocalAiStatus] = useState('idle')
   const [localAiProgress, setLocalAiProgress] = useState('')
@@ -1076,6 +1077,7 @@ function App() {
   const [dataRevision, setDataRevision] = useState(0)
   const [adminBusy, setAdminBusy] = useState(false)
   const assistantEndRef = useRef(null)
+  const speechSessionRef = useRef(0)
   const t = key => words[language]?.[key] || words.en[key] || key
   const assistantText = assistantCopy[language] || assistantCopy.en
   const assistantEndpoint = import.meta.env.VITE_ASSISTANT_API_URL || (window.location.hostname.endsWith('github.io') ? '' : '/api/assistant')
@@ -1204,12 +1206,22 @@ function App() {
       announce(t('speechUnavailable'))
       return
     }
+    const speechSession = ++speechSessionRef.current
     window.speechSynthesis.cancel()
+    setSpeechPaused(false)
     const chunks = text.match(/.{1,2200}(?:\s|$)/gs) || [text]
-    chunks.forEach(chunk => {
+    chunks.forEach((chunk,index) => {
       const utterance = new SpeechSynthesisUtterance(chunk.trim())
       utterance.lang = speechLocales[language] || speechLocales.en
       utterance.rate = 0.96
+      if (index === chunks.length - 1) {
+        utterance.onend = () => {
+          if (speechSessionRef.current === speechSession) setSpeechPaused(false)
+        }
+        utterance.onerror = () => {
+          if (speechSessionRef.current === speechSession) setSpeechPaused(false)
+        }
+      }
       window.speechSynthesis.speak(utterance)
     })
   }
@@ -1555,7 +1567,22 @@ function App() {
     clone.querySelectorAll('.read-aloud, input, select, textarea, .favorite-button, .details-link').forEach(item => item.remove())
     speakText(`APNA VENDOR. ${t('tagline')} ${clone.innerText || ''}`)
   }
-  const stopSpeaking = () => window.speechSynthesis?.cancel()
+  const toggleSpeechPause = () => {
+    const speech = window.speechSynthesis
+    if (!speech?.speaking) return
+    if (speechPaused) {
+      speech.resume()
+      setSpeechPaused(false)
+    } else {
+      speech.pause()
+      setSpeechPaused(true)
+    }
+  }
+  const stopSpeaking = () => {
+    speechSessionRef.current += 1
+    window.speechSynthesis?.cancel()
+    setSpeechPaused(false)
+  }
 
   return <div className="app-shell">
     <header className="topbar">
@@ -1573,6 +1600,7 @@ function App() {
       </nav>
       <div className="top-controls">
         <button className="icon-control listen-control" onClick={speakPage} title={t('listen')}><Volume2 size={17}/><span>{t('listen')}</span></button>
+        <button className="icon-control pause-control" onClick={toggleSpeechPause} title={speechPaused?t('resume'):t('pause')} aria-label={speechPaused?t('resume'):t('pause')}>{speechPaused?<Play size={16}/>:<Pause size={16}/>}</button>
         <button className="icon-control stop-control" onClick={stopSpeaking} title={t('stop')} aria-label={t('stop')}><AudioLines size={17}/></button>
         <label className="language-control" title={t('language')}><Languages size={16}/><select aria-label={t('language')} value={language} onChange={e => setLanguage(e.target.value)}>{appLanguages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><ChevronDown size={13}/></label>
         <button className="icon-control theme-control" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={theme === 'light' ? t('dark') : t('light')} aria-label={theme === 'light' ? t('dark') : t('light')}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
