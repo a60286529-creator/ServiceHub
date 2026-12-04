@@ -1463,12 +1463,12 @@ function App() {
 
       <section className="story-section" id="story"><div className="section-container story-grid"><div className="story-mark"><span className="story-ring ring-one"></span><span className="story-ring ring-two"></span><div className="story-logo"><Store size={43}/><b>Service<br/>Hub</b></div></div><div className="story-copy"><span className="eyebrow">{t('story')}</span><h2>{t('storyTitle')}</h2><p>{t('storyText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('story')}/><div className="mission-vision"><article><b>{t('mission')}</b><p>{t('missionText')}</p></article><article><b>{t('vision')}</b><p>{t('visionText')}</p></article></div></div></div></section>
 
-      <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
-
       <section className="faq-section section-container" id="faq">
         <div className="section-heading centered"><span className="eyebrow">{t('faq')}</span><h2>{t('faqTitle')}</h2></div>
         <div className="faq-list">{Array.from({length:10}, (_,index)=>index+1).map(number=><details className="faq-item" key={number}><summary>{t(`faq${number}`)}</summary><p>{t(`faq${number}a`)}</p></details>)}</div>
       </section>
+
+      <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
 
       <section className="business-section" id="business"><div className="section-container business-card"><div className="business-icon"><Sparkles size={23}/></div><div><span className="eyebrow">{t('businessEyebrow')}</span><h2>{t('free')}</h2><p>{t('freeText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('business')}/></div></div></section>
     </main>}

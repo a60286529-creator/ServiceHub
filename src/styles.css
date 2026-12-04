@@ -372,7 +372,6 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
   .top-search { grid-column: 1/-1; grid-row: 2; width: 100%; max-width: none; min-width: 0; height: 58px; margin: 0; padding: 4px 5px 4px 18px; border-radius: 17px; background: #faf9f5; }
   .top-search input { font-size: 15px; }
   .top-search-submit { width: 48px; height: 48px; border-radius: 12px; }
-  .hero-actions .button-primary, .hero-actions .button-secondary { display: none; }
   .hero { min-height: 500px; padding: 42px 23px 42px; align-items: center; }
   .hero-content { max-width: 610px; }
   .hero .eyebrow { color: #ffac5b; }
