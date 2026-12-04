@@ -5,6 +5,9 @@ import {
   Volume2, X, MapPin, Phone, Plus, Pencil, Trash2, Store, Users, Wrench, Bot, Send,
   MessageCircle, EyeOff
 } from 'lucide-react'
+import {
+  categoryFromRow, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
+} from './lib/supabase'
 
 const categories = [
   ['shoe-restoration', 'Shoe restoration', '👞', 'Sole repair, polishing & care'],
@@ -173,9 +176,14 @@ const words = {
     phoneNumber:'Phone number (optional)', showContact:'I give permission to show my phone number on my profile.',
     profilePhoto:'Profile photo (optional, max 400 KB)', availableToggle:'Available to take requests',
     consent:'I confirm this information is accurate and consent to publishing this vendor profile.',
-    submitVendor:'Submit registration', registered:'Registration saved on this device.',
-    registerIntro:'Add a local service listing. Registration is free. New submissions are saved on this device for this prototype.',
-    admin:'Admin', adminTitle:'Listing management', adminText:'Prototype dashboard · changes are stored locally on this device.',
+    submitVendor:'Submit registration', registered:'Registration submitted for admin review.',
+    registerIntro:'Add a local service listing. Registration is free. New submissions remain private until an admin approves them.',
+    admin:'Admin', adminTitle:'Listing management', adminText:'Manage shared listings, applications, service categories and customer reports.',
+    backendSetup:'Shared services are not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the deployment settings, then redeploy.',
+    adminLogin:'Admin sign in', email:'Email', password:'Password', signIn:'Sign in', signOut:'Sign out',
+    authLoading:'Checking your admin session…', adminOnly:'Admin access is required for this dashboard.',
+    pendingApplications:'Pending review', pendingLabel:'Pending review', refresh:'Refresh listings',
+    setupRequired:'Connect the shared database before submitting a vendor application.',
     addVendor:'Add vendor', edit:'Edit', delete:'Delete', verify:'Mark reviewed', reviewed:'Reviewed', featured:'Featured', markFeatured:'Feature listing',
     vendorCount:'Listings', noneAdded:'No genuine registrations on this device yet.',
     profile:'Vendor profile', close:'Close', report:'Report listing', reportSent:'Report noted for review.',
@@ -230,8 +238,8 @@ const words = {
     profilePhoto:'प्रोफ़ाइल फोटो (वैकल्पिक, अधिकतम 400 KB)', availableToggle:'नए अनुरोध लेने के लिए उपलब्ध',
     consent:'मैं पुष्टि करता/करती हूं कि जानकारी सही है और प्रोफ़ाइल प्रकाशित करने की सहमति देता/देती हूं।',
     submitVendor:'पंजीकरण भेजें', registered:'इस डिवाइस पर पंजीकरण सहेजा गया।',
-    registerIntro:'स्थानीय सेवा की लिस्टिंग जोड़ें। पंजीकरण मुफ़्त है। इस प्रोटोटाइप में जानकारी इसी डिवाइस पर सहेजी जाएगी।',
-    admin:'एडमिन', adminTitle:'लिस्टिंग प्रबंधन', adminText:'प्रोटोटाइप डैशबोर्ड · बदलाव इसी डिवाइस पर सहेजे जाते हैं।',
+    registerIntro:'स्थानीय सेवा की लिस्टिंग जोड़ें। पंजीकरण मुफ़्त है। एडमिन की मंज़ूरी तक नई जानकारी निजी रहती है।',
+    admin:'एडमिन', adminTitle:'लिस्टिंग प्रबंधन', adminText:'साझा लिस्टिंग, आवेदन, सेवा श्रेणियां और ग्राहक रिपोर्ट प्रबंधित करें।',
     addVendor:'सेवा जोड़ें', edit:'बदलें', delete:'हटाएं', verify:'समीक्षित करें', reviewed:'समीक्षित',     featured:'विशेष',
     vendorCount:'लिस्टिंग', noneAdded:'इस डिवाइस पर अभी कोई वास्तविक पंजीकरण नहीं है।',
     profile:'सेवा प्रदाता प्रोफ़ाइल', close:'बंद करें', report:'गलत जानकारी रिपोर्ट करें', reportSent:'रिपोर्ट समीक्षा के लिए दर्ज हुई।',
@@ -1017,10 +1025,10 @@ function App() {
     return appLanguages.some(([code]) => code === saved) ? saved : 'en'
   })
   const [theme, setTheme] = useState(() => localStorage.getItem('apna-theme') || 'light')
-  const [vendors, setVendors] = useState(loadVendors)
-  const [customCategories, setCustomCategories] = useState(() => load('apna-categories', []))
+  const [vendors, setVendors] = useState(() => isSupabaseConfigured ? initialVendors : loadVendors())
+  const [customCategories, setCustomCategories] = useState(() => isSupabaseConfigured ? [] : load('apna-categories', []))
   const [favourites, setFavourites] = useState(() => load('apna-favourites', []))
-  const [reports, setReports] = useState(() => load('apna-reports', []))
+  const [reports, setReports] = useState(() => isSupabaseConfigured ? [] : load('apna-reports', []))
   const [mode, setMode] = useState('home')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -1035,10 +1043,18 @@ function App() {
   const [assistantInput, setAssistantInput] = useState('')
   const [assistantMessages, setAssistantMessages] = useState([])
   const [assistantLoading, setAssistantLoading] = useState(false)
+  const [adminUser, setAdminUser] = useState(null)
+  const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
+  const [adminEmail, setAdminEmail] = useState('')
+  const [adminPassword, setAdminPassword] = useState('')
+  const [backendError, setBackendError] = useState('')
+  const [dataRevision, setDataRevision] = useState(0)
+  const [adminBusy, setAdminBusy] = useState(false)
   const assistantEndRef = useRef(null)
   const t = key => words[language]?.[key] || words.en[key] || key
   const assistantText = assistantCopy[language] || assistantCopy.en
   const allCategories = [...categories, ...customCategories]
+  const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
   const categoryName = id => {
     const category = allCategories.find(item => item[0] === id)
     if (!category) return id
@@ -1054,12 +1070,88 @@ function App() {
 
   useEffect(() => { localStorage.setItem('apna-language', language); document.documentElement.lang = language }, [language])
   useEffect(() => { localStorage.setItem('apna-theme', theme); document.documentElement.dataset.theme = theme }, [theme])
-  useEffect(() => { localStorage.setItem('apna-vendors', JSON.stringify(vendors)) }, [vendors])
-  useEffect(() => { localStorage.setItem('apna-categories', JSON.stringify(customCategories)) }, [customCategories])
+  useEffect(() => { if (!isSupabaseConfigured) localStorage.setItem('apna-categories', JSON.stringify(customCategories)) }, [customCategories])
   useEffect(() => { localStorage.setItem('apna-favourites', JSON.stringify(favourites)) }, [favourites])
-  useEffect(() => { localStorage.setItem('apna-reports', JSON.stringify(reports)) }, [reports])
+  useEffect(() => { if (!isSupabaseConfigured) localStorage.setItem('apna-reports', JSON.stringify(reports)) }, [reports])
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer) }, [notice])
   useEffect(() => { assistantEndRef.current?.scrollIntoView({behavior:'smooth'}) }, [assistantMessages, assistantLoading, assistantOpen])
+  useEffect(() => {
+    if (!supabase) return undefined
+    let active = true
+    supabase.auth.getSession().then(({data, error}) => {
+      if (!active) return
+      if (error) {
+        console.error('Unable to restore the admin session', error)
+        setBackendError('Your admin session could not be restored. Please sign in again.')
+      } else {
+        setAdminUser(data.session?.user || null)
+      }
+      setAuthReady(true)
+    })
+    const {data: {subscription}} = supabase.auth.onAuthStateChange((_event, session) => {
+      setAdminUser(session?.user || null)
+      setAuthReady(true)
+    })
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+  useEffect(() => {
+    if (!supabase) return undefined
+    let active = true
+    const loadListings = async () => {
+      setBackendError('')
+      const {data, error} = await supabase
+        .from(isAdmin ? 'vendors' : 'vendor_directory')
+        .select('*')
+        .order('created_at', {ascending:false})
+      if (!active) return
+      if (error) {
+        console.error('Unable to load vendor listings', error)
+        setBackendError('Vendor listings could not be loaded. Please try again later.')
+        return
+      }
+      setVendors([...initialVendors, ...(data || []).map(vendorFromRow)])
+    }
+    loadListings()
+    return () => { active = false }
+  }, [isAdmin, dataRevision])
+  useEffect(() => {
+    if (!supabase) return undefined
+    let active = true
+    supabase.from('service_categories').select('*').order('label').then(({data, error}) => {
+      if (!active) return
+      if (error) {
+        console.error('Unable to load service categories', error)
+        setBackendError('Service categories could not be loaded. Please try again later.')
+      } else {
+        setCustomCategories((data || []).map(categoryFromRow).filter(([id]) => !categories.some(([builtInId]) => builtInId === id)))
+      }
+    })
+    return () => { active = false }
+  }, [dataRevision])
+  useEffect(() => {
+    if (!supabase) return undefined
+    if (!isAdmin) {
+      setReports([])
+      return undefined
+    }
+    let active = true
+    supabase.from('listing_reports').select('*').order('created_at', {ascending:false}).then(({data, error}) => {
+      if (!active) return
+      if (error) {
+        console.error('Unable to load listing reports', error)
+        setBackendError('Customer reports could not be loaded. Please try again later.')
+      } else {
+        setReports((data || []).map(row => ({
+          id:row.id, vendorId:row.vendor_id, vendorName:row.vendor_name,
+          reason:row.reason, createdAt:row.created_at,
+        })))
+      }
+    })
+    return () => { active = false }
+  }, [isAdmin, dataRevision])
 
   const results = useMemo(() => vendors.filter(v => {
     const text = `${v.name} ${v.description} ${categoryName(v.categoryId)} ${v.locality}`.toLowerCase()
@@ -1111,23 +1203,117 @@ function App() {
     setMode('register')
     window.scrollTo({top:0,behavior:'smooth'})
   }
-  const saveVendor = event => {
+  const saveVendor = async event => {
     event.preventDefault()
-    const data = {...vendorForm, id:vendorForm.id || `local-${Date.now()}`, demo:false, verified:false}
-    if (!data.consent) { announce(t('consentRequired')); return }
-    if (vendors.some(v => v.id === data.id)) setVendors(current => current.map(v => v.id === data.id ? data : v))
-    else setVendors(current => [data, ...current])
-    setVendorForm(null); setMode('home')
-    announce(t('registered'))
+    if (!supabase) { announce('Shared vendor registration is not configured yet.'); return }
+    if (!vendorForm.consent) { announce(t('consentRequired')); return }
+    setAdminBusy(true)
+    setBackendError('')
+    const row = vendorToRow(vendorForm)
+    try {
+      const request = isAdmin && vendorForm.id
+        ? supabase.from('vendors').update(row).eq('id', vendorForm.id)
+        : supabase.from('vendors').insert({...row, status:'pending', verified:false})
+      const {error} = await request
+      if (error) throw error
+      setVendorForm(null)
+      setMode(isAdmin ? 'admin' : 'home')
+      setDataRevision(revision => revision + 1)
+      announce(isAdmin ? 'Vendor listing saved.' : 'Registration submitted for admin review.')
+    } catch (error) {
+      console.error('Unable to save vendor listing', error)
+      setBackendError('The vendor listing could not be saved. Please try again.')
+    } finally {
+      setAdminBusy(false)
+    }
   }
-  const toggleAvailability = id => setVendors(current => current.map(v => v.id === id ? {...v,available:!v.available} : v))
-  const addCategory = event => {
+  const performAdminAction = async (request, successMessage) => {
+    if (!supabase || !isAdmin) { announce('Admin access is required for this action.'); return false }
+    setAdminBusy(true)
+    setBackendError('')
+    try {
+      const {data, error} = await request
+      if (error) throw error
+      if (Array.isArray(data) && data.length === 0) throw new Error('No matching record was updated.')
+      setDataRevision(revision => revision + 1)
+      announce(successMessage)
+      return true
+    } catch (error) {
+      console.error('Unable to save admin changes', error)
+      setBackendError('That change could not be saved. Please try again.')
+      return false
+    } finally {
+      setAdminBusy(false)
+    }
+  }
+  const toggleAvailability = id => {
+    const vendor = vendors.find(item => item.id === id)
+    if (vendor) performAdminAction(
+      supabase?.from('vendors').update({available:!vendor.available}).eq('id', id).select('id'),
+      'Vendor availability updated.',
+    )
+  }
+  const markVendorReviewed = id => performAdminAction(
+    supabase?.from('vendors').update({verified:true,status:'approved'}).eq('id', id).select('id'),
+    'Vendor reviewed and published.',
+  )
+  const deleteVendor = id => performAdminAction(
+    supabase?.from('vendors').delete().eq('id', id).select('id'),
+    'Vendor listing deleted.',
+  )
+  const resolveReport = id => performAdminAction(
+    supabase?.from('listing_reports').update({status:'resolved'}).eq('id', id).select('id'),
+    'Report marked as resolved.',
+  )
+  const addCategory = async event => {
     event.preventDefault()
     const name = newCategoryName.trim()
     if (!name) return
     const id = `custom-${Date.now()}`
-    setCustomCategories(current => [...current, [id, name, '🧰', 'Local service']])
-    setNewCategoryName('')
+    if (!supabase || !isAdmin) { announce('Admin access is required to manage categories.'); return }
+    const saved = await performAdminAction(
+      supabase.from('service_categories').insert({id,label:name,icon:'🧰',description:'Local service'}).select('id'),
+      'Service category added.',
+    )
+    if (saved) setNewCategoryName('')
+  }
+  const deleteCategory = id => performAdminAction(
+    supabase?.from('service_categories').delete().eq('id', id).select('id'),
+    'Service category deleted.',
+  )
+  const signInAdmin = async event => {
+    event.preventDefault()
+    if (!supabase) { announce('Shared admin access is not configured yet.'); return }
+    setAdminBusy(true)
+    setBackendError('')
+    try {
+      const {data, error} = await supabase.auth.signInWithPassword({email:adminEmail.trim(),password:adminPassword})
+      if (error) throw error
+      if (data.user?.app_metadata?.apna_role !== 'admin') {
+        await supabase.auth.signOut()
+        setBackendError('This account is not authorized to access the admin dashboard.')
+        return
+      }
+      setAdminPassword('')
+      setMode('admin')
+    } catch (error) {
+      console.error('Admin sign-in failed', error)
+      setBackendError('Sign-in failed. Check your admin credentials and try again.')
+    } finally {
+      setAdminBusy(false)
+    }
+  }
+  const signOutAdmin = async () => {
+    if (!supabase) return
+    try {
+      const {error} = await supabase.auth.signOut()
+      if (error) throw error
+      setAdminUser(null)
+      setMode('home')
+    } catch (error) {
+      console.error('Admin sign-out failed', error)
+      setBackendError('Could not sign out. Please try again.')
+    }
   }
   const handlePhoto = event => {
     const file = event.target.files?.[0]
@@ -1142,9 +1328,18 @@ function App() {
     reader.onerror = () => announce(t('photoReadError'))
     reader.readAsDataURL(file)
   }
-  const reportListing = vendor => {
-    setReports(current => [...current, {id:`report-${Date.now()}`,vendorId:vendor.id,vendorName:vendor.name,createdAt:new Date().toISOString()}])
-    announce(t('reportSent'))
+  const reportListing = async vendor => {
+    if (!supabase) { announce('Listing reports are unavailable until the shared service is configured.'); return }
+    try {
+      const {error} = await supabase.from('listing_reports').insert({
+        vendor_id:String(vendor.id), vendor_name:vendor.name, reason:'Incorrect or outdated listing',
+      })
+      if (error) throw error
+      announce('Report sent to the APNA VENDOR team.')
+    } catch (error) {
+      console.error('Unable to submit listing report', error)
+      announce('The report could not be sent. Please try again.')
+    }
   }
   const answerVendorQuestionLocally = question => {
     const normalized = question.toLocaleLowerCase()
@@ -1261,6 +1456,8 @@ function App() {
       </div>
     </header>
 
+    {backendError && <div className="backend-alert" role="alert">{backendError}</div>}
+
     {mode === 'register' && vendorForm ? <main className="register-page">
       <button className="back-link" onClick={() => {setVendorForm(null);setMode('home')}}>← {t('find')}</button>
       <div className="register-layout">
@@ -1281,27 +1478,42 @@ function App() {
           <label className="check-label"><input type="checkbox" checked={vendorForm.contactConsent} onChange={e => setVendorForm({...vendorForm,contactConsent:e.target.checked})}/><span>{t('showContact')}</span></label>
           <label className="check-label"><input type="checkbox" checked={vendorForm.available} onChange={e => setVendorForm({...vendorForm,available:e.target.checked})}/><span>{t('availableToggle')}</span></label>
           <label className="check-label"><input type="checkbox" checked={vendorForm.consent} onChange={e => setVendorForm({...vendorForm,consent:e.target.checked})}/><span>{t('consent')}</span></label>
-          <button className="button button-primary submit-button" type="submit">{t('submitVendor')} <ArrowRight size={17}/></button>
-          <small className="local-storage-note">{t('localStorageNote')}</small>
+          {!isSupabaseConfigured && <p className="backend-setup-note" role="status">{t('setupRequired')} {t('backendSetup')}</p>}
+          <button className="button button-primary submit-button" type="submit" disabled={!isSupabaseConfigured || adminBusy}>{t('submitVendor')} <ArrowRight size={17}/></button>
+        </form>
+      </div>
+    </main> : mode === 'admin' && !isSupabaseConfigured ? <main className="admin-page">
+      <div className="section-container admin-auth">
+        <div className="section-heading"><span className="eyebrow"><ShieldCheck size={14}/>{t('admin')}</span><h1>{t('adminTitle')}</h1></div>
+        <p className="backend-setup-note">{t('backendSetup')}</p>
+      </div>
+    </main> : mode === 'admin' && !authReady ? <main className="admin-page">
+      <div className="section-container admin-auth"><p>{t('authLoading')}</p></div>
+    </main> : mode === 'admin' && !isAdmin ? <main className="admin-page">
+      <div className="section-container admin-auth">
+        <div className="section-heading"><span className="eyebrow"><ShieldCheck size={14}/>{t('admin')}</span><h1>{t('adminLogin')}</h1><p>{t('adminOnly')}</p></div>
+        <form className="form-card" onSubmit={signInAdmin}>
+          <label>{t('email')}<input type="email" autoComplete="username" required value={adminEmail} onChange={event=>setAdminEmail(event.target.value)}/></label>
+          <label>{t('password')}<input type="password" autoComplete="current-password" required value={adminPassword} onChange={event=>setAdminPassword(event.target.value)}/></label>
+          <button className="button button-primary submit-button" disabled={adminBusy}>{t('signIn')} <ArrowRight size={17}/></button>
         </form>
       </div>
     </main> : mode === 'admin' ? <main className="admin-page">
       <div className="section-container">
         <div className="section-heading"><span className="eyebrow"><ShieldCheck size={14}/> {t('admin')}</span><h1>{t('adminTitle')}</h1><p>{t('adminText')}</p></div>
-        <div className="admin-stats"><div><Store/><b>{vendors.length}</b><span>{t('vendorCount')}</span></div><div><Users/><b>{vendors.filter(v=>!v.demo).length}</b><span>{t('registeredLabel')}</span></div><button className="button button-primary" onClick={() => openVendorForm()}><Plus size={17}/>{t('addVendor')}</button></div>
+        <div className="admin-stats"><div><Store/><b>{vendors.filter(v=>!v.demo).length}</b><span>{t('vendorCount')}</span></div><div><Users/><b>{vendors.filter(v=>v.status==='pending').length}</b><span>{t('pendingApplications')}</span></div><button className="button button-primary" onClick={() => openVendorForm()}><Plus size={17}/>{t('addVendor')}</button><button className="button button-secondary" onClick={()=>setDataRevision(revision=>revision+1)}>{t('refresh')}</button><button className="button button-secondary" onClick={signOutAdmin}>{t('signOut')}</button></div>
         <div className="admin-list">{vendors.filter(v=>!v.demo).length === 0 && <p className="empty-admin">{t('noneAdded')}</p>}
           {vendors.filter(v=>!v.demo).map(v=><article className="admin-row" key={v.id}>
             <div className="admin-vendor-icon">{v.photo?<img src={v.photo} alt=""/>:allCategories.find(c=>c[0]===v.categoryId)?.[2]}</div>
-            <div className="admin-vendor-main"><b>{v.name}</b><span>{categoryName(v.categoryId)} · {v.locality}</span><small>{v.verified ? t('reviewed') : t('reviewPending')}</small></div>
-            <button className="admin-toggle" onClick={()=>toggleAvailability(v.id)}>{v.available ? t('available') : t('unavailable')}</button>
+            <div className="admin-vendor-main"><b>{v.name}</b><span>{categoryName(v.categoryId)} · {v.locality}</span><small>{v.status==='pending' ? t('pendingLabel') : v.verified ? t('reviewed') : t('reviewPending')}</small></div>
+            <button className="admin-toggle" disabled={adminBusy || v.status!=='approved'} onClick={()=>toggleAvailability(v.id)}>{v.available ? t('available') : t('unavailable')}</button>
             <button className="icon-control" title={t('edit')} onClick={()=>openVendorForm(v)}><Pencil size={16}/></button>
-            <button className="icon-control danger" title={t('delete')} onClick={()=>setVendors(current=>current.filter(item=>item.id!==v.id))}><Trash2 size={16}/></button>
-            <button className="reviewed-button" disabled={v.verified} onClick={()=>setVendors(current=>current.map(item=>item.id===v.id?{...item,verified:true}:item))}>{v.verified ? <Check size={15}/> : <BadgeCheck size={15}/>} {v.verified?t('reviewed'):t('verify')}</button>
+            <button className="icon-control danger" title={t('delete')} disabled={adminBusy} onClick={()=>deleteVendor(v.id)}><Trash2 size={16}/></button>
+            <button className="reviewed-button" disabled={adminBusy || (v.verified && v.status==='approved')} onClick={()=>markVendorReviewed(v.id)}>{v.verified ? <Check size={15}/> : <BadgeCheck size={15}/>} {v.verified?t('reviewed'):t('verify')}</button>
           </article>)}
         </div>
-        <section className="category-management"><div><h2>{t('serviceCategories')}</h2><p>{t('categoryHelp')}</p></div><form onSubmit={addCategory}><input aria-label={t('newCategory')} maxLength="55" placeholder={t('newCategoryName')} value={newCategoryName} onChange={e=>setNewCategoryName(e.target.value)}/><button className="button button-primary"><Plus size={16}/>{t('addCategory')}</button></form><div className="managed-categories">{allCategories.map(c=><span key={c[0]}>{c[2]} {categoryName(c[0])}{c[0].startsWith('custom-')&&<button aria-label={`${t('delete')} ${c[1]}`} disabled={vendors.some(v=>v.categoryId===c[0])} onClick={()=>setCustomCategories(current=>current.filter(item=>item[0]!==c[0]))}><X size={12}/></button>}</span>)}</div></section>
-        <section className="admin-feedback"><h2>{t('reports')}</h2>{reports.length===0?<p className="empty-admin">{t('noReports')}</p>:reports.map(report=><article className="admin-row" key={report.id}><div className="admin-vendor-main"><b>{report.vendorName}</b><span>{t('reportReason')}</span><small>{new Date(report.createdAt).toLocaleString(speechLocales[language] || 'en-IN')}</small></div><button className="reviewed-button" onClick={()=>setReports(current=>current.filter(item=>item.id!==report.id))}><Check size={15}/>{t('resolve')}</button></article>)}</section>
-        <p className="admin-disclaimer">No secure admin authentication or shared database is configured in this prototype. Add access control before production use.</p>
+        <section className="category-management"><div><h2>{t('serviceCategories')}</h2><p>{t('categoryHelp')}</p></div><form onSubmit={addCategory}><input aria-label={t('newCategory')} maxLength="55" placeholder={t('newCategoryName')} value={newCategoryName} onChange={e=>setNewCategoryName(e.target.value)}/><button className="button button-primary" disabled={adminBusy}><Plus size={16}/>{t('addCategory')}</button></form><div className="managed-categories">{allCategories.map(c=><span key={c[0]}>{c[2]} {categoryName(c[0])}{c[0].startsWith('custom-')&&<button aria-label={`${t('delete')} ${c[1]}`} disabled={adminBusy || vendors.some(v=>v.categoryId===c[0])} onClick={()=>deleteCategory(c[0])}><X size={12}/></button>}</span>)}</div></section>
+        <section className="admin-feedback"><h2>{t('reports')}</h2>{reports.length===0?<p className="empty-admin">{t('noReports')}</p>:reports.map(report=><article className="admin-row" key={report.id}><div className="admin-vendor-main"><b>{report.vendorName}</b><span>{report.reason || t('reportReason')}</span><small>{new Date(report.createdAt).toLocaleString(speechLocales[language] || 'en-IN')}</small></div><button className="reviewed-button" disabled={adminBusy || report.status==='resolved'} onClick={()=>resolveReport(report.id)}><Check size={15}/>{t('resolve')}</button></article>)}</section>
       </div>
     </main> : <main className="home-main">
       <section className="hero" id="home">

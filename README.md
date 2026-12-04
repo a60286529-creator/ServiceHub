@@ -1,6 +1,6 @@
 # APNA VENDOR
 
-APNA VENDOR is a responsive local-service discovery prototype for Gurgaon, Haryana.
+APNA VENDOR is a responsive local-service directory for Gurgaon, Haryana. Public visitors can browse approved listings and submit vendor applications. Applications remain private until an authorized admin reviews and publishes them.
 
 ## Run locally
 
@@ -9,15 +9,26 @@ npm install
 npm run dev
 ```
 
-## Prototype notes
+## Shared application setup
 
-- The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil and Telugu.
-- The service directory includes 28 categories, including electricians, plumbers, carpenters and mechanics.
-- Vendor registrations, favourites, availability changes and submitted reviews are stored in this browser's local storage. They are not shared with a team or backend.
-- Example vendor cards are marked **SAMPLE LISTING**. Their approximate distances are illustrative; no contact details or customer reviews are shown for them.
-- Vendor contact information is shown only when the vendor has supplied a number and explicitly opted in.
-- Admin tools are a local prototype, not an authenticated or secure production dashboard. Configure a backend, review process and access control before launch.
-- Text-to-speech uses the browser's speech synthesis voices and depends on browser/device language support.
+1. Create a Supabase project and run `supabase/migrations/20261204181100_initial_schema.sql` in its SQL Editor.
+2. In Supabase Authentication, enable email/password sign-in and create an admin user. Promote that specific account using the Supabase SQL Editor (replace the email):
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"apna_role":"admin"}'::jsonb
+   where email = 'admin@example.com';
+   ```
+
+   Admin authorization reads the trusted `app_metadata.apna_role` claim. Never assign this role from user-editable metadata. Sign out and back in after changing the role so the JWT refreshes.
+3. Copy `.env.example` to `.env.local` for local development and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the Supabase project URL and public anon key. These browser values are protected by row-level security; never put the Supabase service-role key in the frontend.
+4. For GitHub Pages builds, add repository **Actions variables** named `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The deploy workflow injects them at build time. Add `VITE_ASSISTANT_API_URL` as a variable if using the separately hosted Gemini endpoint.
+
+The migration exposes only approved vendor records through `vendor_directory`. Pending applications and customer reports are visible only to admins. New submissions require vendor consent, default to pending, and do not expose contact details unless contact-display consent was given. Admin data access and writes are enforced by Supabase RLS as well as the UI.
+
+Favourites and theme/language preferences remain in the visitor's browser. Existing vendor records saved in local storage are not automatically imported into Supabase. Seed/sample cards remain illustrative and are never uploaded as real vendors.
+
+The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil and Telugu, and browser text-to-speech depends on device voice support.
 
 ## AI assistant setup
 
