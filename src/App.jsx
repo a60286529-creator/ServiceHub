@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, AudioLines, BadgeCheck, Check, ChevronDown, Clock3,
-  Heart, Languages, Menu, Moon, Pause, Play, Search, ShieldCheck, Sparkles, Sun,
+  Heart, Languages, Menu, Mic, MicOff, Moon, Pause, Play, Search, ShieldCheck, Sparkles, Sun,
   Volume2, X, MapPin, Phone, Plus, Pencil, Trash2, Store, Users, Wrench, Bot, Send,
   MessageCircle, EyeOff
 } from 'lucide-react'
@@ -48,87 +48,147 @@ const speechLocales = {en:'en-IN',hi:'hi-IN',pa:'pa-IN',ur:'ur-IN',gu:'gu-IN',bn
 const assistantCopy = {
   en: {
     title:'APNA Assistant', greeting:'Hello! I can help customers and service providers with APNA VENDOR, services, registration and general questions.',
-    placeholder:'Ask a question…', send:'Send', close:'Close assistant', thinking:'Thinking…',
+    placeholder:'Ask a question…', send:'Send', close:'Close assistant',
     privacy:'Common answers and vendor lookups stay on this device. If a cloud AI service is connected, other questions are sent to it. Do not share private details.',
     fallback:'I can help with APNA VENDOR questions here. To ask open-ended questions, start the on-device AI above; it needs WebGPU and a one-time 352 MB download.',
     pricing:'Vendor profiles do not show prices. Basic vendor registration is free. Please contact a provider directly to ask about their service charges.',
     aiStart:'Start on-device AI · 352 MB download',
+    aiLoad:'Load on-device AI',
+    aiRetry:'Retry on-device AI',
     aiLoading:'Downloading and preparing the model…',
+    aiLoadProgress:'Loading the saved on-device model…',
     aiReady:'On-device AI is ready. Your questions stay on this device.',
     aiUnsupported:'This device does not support the required WebGPU features. Built-in answers are still available.',
     aiError:'Could not load the on-device model. Check your connection and available device memory, then try again.',
     aiNote:'The model downloads from Hugging Face once, then is cached. Requires WebGPU and about 1.4 GB of graphics memory; prompts stay on this device.',
     error:'I could not reach the assistant right now. Please try again shortly.',
+    voiceStart:'Start voice chat', voiceStop:'Stop listening',
+    voiceUnsupported:'Voice input is unavailable in this browser.',
+    voiceNoSpeech:'No speech was detected. Try again.',
+    voicePermission:'Microphone permission was denied. Allow microphone access and try again.',
+    voiceError:'Voice recognition failed. Please try again.',
+    voicePrivacy:'Voice input uses your browser’s speech recognition. Audio may be processed by your browser provider.',
   },
   hi: {
     title:'अपना असिस्टेंट', greeting:'नमस्ते! मैं अपना वेंडर, सेवाओं, पंजीकरण और सामान्य सवालों में ग्राहकों और सेवा प्रदाताओं की मदद कर सकता हूँ।',
-    placeholder:'अपना सवाल पूछें…', send:'भेजें', close:'असिस्टेंट बंद करें', thinking:'जवाब तैयार हो रहा है…',
+    placeholder:'अपना सवाल पूछें…', send:'भेजें', close:'असिस्टेंट बंद करें',
     privacy:'आम जवाब और वेंडर खोज इसी डिवाइस पर होते हैं। अगर cloud AI सेवा जुड़ी है, तो दूसरे सवाल उसे भेजे जाते हैं। निजी जानकारी साझा न करें।',
     fallback:'मैं यहाँ APNA VENDOR के सवालों में मदद कर सकता हूँ। दूसरे विषयों के सवालों के लिए ऊपर डिवाइस वाला AI शुरू करें; इसके लिए WebGPU और एक बार 352 MB डाउनलोड चाहिए।',
     pricing:'वेंडर प्रोफ़ाइल पर कीमतें नहीं दिखाई जातीं। वेंडर का सामान्य पंजीकरण मुफ़्त है। सेवा शुल्क पूछने के लिए प्रदाता से सीधे संपर्क करें।',
     aiStart:'डिवाइस पर AI शुरू करें · 352 MB डाउनलोड',
+    aiLoad:'डिवाइस पर AI लोड करें',
+    aiRetry:'डिवाइस पर AI फिर से शुरू करें',
     aiLoading:'AI मॉडल डाउनलोड और तैयार हो रहा है…',
+    aiLoadProgress:'डिवाइस में सेव मॉडल लोड हो रहा है…',
     aiReady:'डिवाइस पर AI तैयार है। आपके सवाल इसी डिवाइस पर रहेंगे।',
     aiUnsupported:'इस डिवाइस में ज़रूरी WebGPU सुविधा नहीं है। सामान्य सवालों के जवाब फिर भी उपलब्ध हैं।',
     aiError:'डिवाइस पर AI मॉडल लोड नहीं हो सका। इंटरनेट और डिवाइस मेमोरी जांचकर फिर कोशिश करें।',
     aiNote:'मॉडल Hugging Face से एक बार डाउनलोड होकर ब्राउज़र में सेव होता है। WebGPU और लगभग 1.4 GB ग्राफ़िक्स मेमोरी चाहिए; सवाल इसी डिवाइस पर रहते हैं।',
     error:'अभी असिस्टेंट से संपर्क नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।',
+    voiceStart:'बोलकर सवाल पूछें', voiceStop:'सुनना रोकें',
+    voiceUnsupported:'इस ब्राउज़र में आवाज़ से सवाल करना उपलब्ध नहीं है।',
+    voiceNoSpeech:'आवाज़ सुनाई नहीं दी। फिर कोशिश करें।',
+    voicePermission:'माइक्रोफ़ोन की अनुमति नहीं मिली। ब्राउज़र सेटिंग में अनुमति दें।',
+    voiceError:'आवाज़ पहचान नहीं हो पाई। फिर कोशिश करें।',
+    voicePrivacy:'आवाज़ पहचान ब्राउज़र की सेवा से होती है; ऑडियो ब्राउज़र प्रदाता द्वारा प्रोसेस किया जा सकता है।',
   },
   pa: {
     title:'ਅਪਨਾ ਅਸਿਸਟੈਂਟ', greeting:'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਅਪਨਾ ਵੈਂਡਰ, ਸੇਵਾਵਾਂ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਤੇ ਆਮ ਸਵਾਲਾਂ ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।',
-    placeholder:'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ…', send:'ਭੇਜੋ', close:'ਅਸਿਸਟੈਂਟ ਬੰਦ ਕਰੋ', thinking:'ਜਵਾਬ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ…',
+    placeholder:'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ…', send:'ਭੇਜੋ', close:'ਅਸਿਸਟੈਂਟ ਬੰਦ ਕਰੋ',
     privacy:'ਆਮ ਜਵਾਬ ਅਤੇ ਵੈਂਡਰ ਖੋਜ ਇਸੇ ਡਿਵਾਈਸ ਉੱਤੇ ਹੁੰਦੇ ਹਨ। ਜੇ cloud AI ਜੁੜਿਆ ਹੋਵੇ, ਤਾਂ ਹੋਰ ਸਵਾਲ ਉਸਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਨਾ ਭੇਜੋ।',
     fallback:'ਮੈਂ ਵੈਂਡਰ ਖੋਜ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ, ਕੀਮਤਾਂ, ਸੰਪਰਕ ਦੀ ਨਿੱਜਤਾ, ਸਮੀਖਿਆਵਾਂ ਅਤੇ APNA VENDOR ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਸਵਾਲ ਪੁੱਛੋ।',
     pricing:'ਵੈਂਡਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ’ਤੇ ਕੀਮਤਾਂ ਨਹੀਂ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ। ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ। ਸੇਵਾ ਦੀ ਕੀਮਤ ਲਈ ਪ੍ਰਦਾਤਾ ਨਾਲ ਸਿੱਧਾ ਸੰਪਰਕ ਕਰੋ।',
     error:'ਹੁਣੇ ਅਸਿਸਟੈਂਟ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    voiceStart:'ਬੋਲ ਕੇ ਸਵਾਲ ਪੁੱਛੋ', voiceStop:'ਸੁਣਨਾ ਰੋਕੋ',
+    voiceUnsupported:'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਵਾਜ਼ ਰਾਹੀਂ ਸਵਾਲ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।',
+    voiceNoSpeech:'ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    voicePermission:'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ। ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ।',
+    voiceError:'ਆਵਾਜ਼ ਪਛਾਣ ਨਹੀਂ ਹੋ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    voicePrivacy:'ਆਵਾਜ਼ ਪਛਾਣ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਰਾਹੀਂ ਹੁੰਦੀ ਹੈ। ਆਡੀਓ ਬ੍ਰਾਊਜ਼ਰ ਪ੍ਰਦਾਤਾ ਵੱਲੋਂ ਪ੍ਰੋਸੈਸ ਹੋ ਸਕਦਾ ਹੈ।',
   },
   ur: {
     title:'اپنا اسسٹنٹ', greeting:'السلام علیکم! میں اپنا وینڈر، خدمات، رجسٹریشن اور عام سوالات میں مدد کر سکتا ہوں۔',
-    placeholder:'اپنا سوال پوچھیں…', send:'بھیجیں', close:'اسسٹنٹ بند کریں', thinking:'جواب تیار ہو رہا ہے…',
+    placeholder:'اپنا سوال پوچھیں…', send:'بھیجیں', close:'اسسٹنٹ بند کریں',
     privacy:'عام جوابات اور وینڈر کی تلاش اسی ڈیوائس پر ہوتی ہے۔ اگر cloud AI منسلک ہو تو دوسرے سوالات اسے بھیجے جاتے ہیں۔ نجی معلومات شیئر نہ کریں۔',
     fallback:'میں وینڈر کی تلاش، رجسٹریشن، قیمتوں، رابطے کی رازداری، جائزوں اور APNA VENDOR کے بارے میں مدد کر سکتا ہوں۔ ان میں سے کوئی سوال پوچھیں۔',
     pricing:'وینڈر پروفائلز پر قیمتیں نہیں دکھائی جاتیں۔ بنیادی رجسٹریشن مفت ہے۔ سروس کی قیمت پوچھنے کے لیے فراہم کنندہ سے براہ راست رابطہ کریں۔',
     error:'ابھی اسسٹنٹ سے رابطہ نہیں ہو سکا۔ براہ کرم کچھ دیر بعد کوشش کریں۔',
+    voiceStart:'بول کر سوال پوچھیں', voiceStop:'سننا بند کریں',
+    voiceUnsupported:'اس براؤزر میں آواز کے ذریعے سوال دستیاب نہیں ہے۔',
+    voiceNoSpeech:'کوئی آواز نہیں سنی گئی۔ دوبارہ کوشش کریں۔',
+    voicePermission:'مائیکروفون کی اجازت نہیں ملی۔ براؤزر کی ترتیبات میں اجازت دیں۔',
+    voiceError:'آواز پہچانی نہیں جا سکی۔ دوبارہ کوشش کریں۔',
+    voicePrivacy:'آواز کی شناخت براؤزر کے ذریعے ہوتی ہے۔ آڈیو براؤزر فراہم کنندہ کے ذریعے پراسیس ہو سکتی ہے۔',
   },
   gu: {
     title:'અપના સહાયક', greeting:'નમસ્તે! હું અપના વેન્ડર, સેવાઓ, નોંધણી અને સામાન્ય પ્રશ્નોમાં મદદ કરી શકું છું.',
-    placeholder:'તમારો પ્રશ્ન પૂછો…', send:'મોકલો', close:'સહાયક બંધ કરો', thinking:'જવાબ તૈયાર થઈ રહ્યો છે…',
+    placeholder:'તમારો પ્રશ્ન પૂછો…', send:'મોકલો', close:'સહાયક બંધ કરો',
     privacy:'સામાન્ય જવાબો અને વેન્ડરની શોધ આ જ ઉપકરણ પર થાય છે. જો cloud AI જોડાયેલું હોય, તો બીજા પ્રશ્નો તેને મોકલાય છે. ખાનગી વિગતો શેર કરશો નહીં.',
     fallback:'હું વેન્ડર શોધ, નોંધણી, કિંમતો, સંપર્કની ગોપનીયતા, સમીક્ષાઓ અને APNA VENDOR કેવી રીતે કામ કરે છે તેમાં મદદ કરી શકું છું. આમાંથી કંઈ પૂછો.',
     pricing:'વેન્ડર પ્રોફાઇલમાં કિંમતો દેખાડવામાં આવતી નથી. મૂળભૂત નોંધણી મફત છે. સેવા શુલ્ક માટે પ્રદાતાનો સીધો સંપર્ક કરો.',
     error:'હમણાં સહાયક સુધી પહોંચી શકાયું નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.',
+    voiceStart:'બોલીને પ્રશ્ન પૂછો', voiceStop:'સાંભળવાનું બંધ કરો',
+    voiceUnsupported:'આ બ્રાઉઝરમાં અવાજ દ્વારા પ્રશ્ન પૂછવાની સુવિધા ઉપલબ્ધ નથી.',
+    voiceNoSpeech:'અવાજ સંભળાયો નથી. ફરી પ્રયાસ કરો.',
+    voicePermission:'માઇક્રોફોનની પરવાનગી મળી નથી. બ્રાઉઝર સેટિંગ્સમાં પરવાનગી આપો.',
+    voiceError:'અવાજ ઓળખી શકાયો નથી. ફરી પ્રયાસ કરો.',
+    voicePrivacy:'અવાજ ઓળખવા માટે બ્રાઉઝરની સુવિધા વપરાય છે. ઑડિયો બ્રાઉઝર પ્રદાતા દ્વારા પ્રક્રિયા થઈ શકે છે.',
   },
   bn: {
     title:'আপনা সহায়ক', greeting:'নমস্কার! আপনা ভেন্ডর, পরিষেবা, নিবন্ধন এবং সাধারণ প্রশ্নে আমি সাহায্য করতে পারি।',
-    placeholder:'আপনার প্রশ্ন লিখুন…', send:'পাঠান', close:'সহায়ক বন্ধ করুন', thinking:'উত্তর তৈরি হচ্ছে…',
+    placeholder:'আপনার প্রশ্ন লিখুন…', send:'পাঠান', close:'সহায়ক বন্ধ করুন',
     privacy:'সাধারণ উত্তর ও ভেন্ডর খোঁজা এই ডিভাইসেই হয়। cloud AI যুক্ত থাকলে অন্য প্রশ্ন সেখানে পাঠানো হয়। ব্যক্তিগত তথ্য দেবেন না।',
     fallback:'আমি ভেন্ডর খোঁজা, নিবন্ধন, দাম, যোগাযোগের গোপনীয়তা, পর্যালোচনা এবং APNA VENDOR কীভাবে কাজ করে সে বিষয়ে সাহায্য করতে পারি। এর মধ্যে কিছু জিজ্ঞাসা করুন।',
     pricing:'ভেন্ডর প্রোফাইলে দাম দেখানো হয় না। মৌলিক নিবন্ধন বিনামূল্যে। পরিষেবার খরচ জানতে সরাসরি প্রদানকারীর সঙ্গে যোগাযোগ করুন।',
     error:'এই মুহূর্তে সহায়কের সঙ্গে যোগাযোগ করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+    voiceStart:'কথা বলে প্রশ্ন করুন', voiceStop:'শোনা বন্ধ করুন',
+    voiceUnsupported:'এই ব্রাউজারে কণ্ঠে প্রশ্ন করার সুবিধা নেই।',
+    voiceNoSpeech:'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।',
+    voicePermission:'মাইক্রোফোনের অনুমতি পাওয়া যায়নি। ব্রাউজার সেটিংসে অনুমতি দিন।',
+    voiceError:'কথা শনাক্ত করা যায়নি। আবার চেষ্টা করুন।',
+    voicePrivacy:'কণ্ঠ শনাক্ত করতে ব্রাউজারের পরিষেবা ব্যবহৃত হয়। অডিও ব্রাউজার প্রদানকারীর মাধ্যমে প্রক্রিয়াকৃত হতে পারে।',
   },
   mr: {
     title:'अपना सहाय्यक', greeting:'नमस्कार! अपना व्हेंडर, सेवा, नोंदणी आणि सामान्य प्रश्नांमध्ये मी मदत करू शकतो.',
-    placeholder:'तुमचा प्रश्न विचारा…', send:'पाठवा', close:'सहाय्यक बंद करा', thinking:'उत्तर तयार होत आहे…',
+    placeholder:'तुमचा प्रश्न विचारा…', send:'पाठवा', close:'सहाय्यक बंद करा',
     privacy:'सामान्य उत्तरे आणि व्हेंडर शोध याच डिव्हाइसवर होतो. cloud AI जोडले असल्यास इतर प्रश्न तिथे पाठवले जातात. खासगी माहिती शेअर करू नका.',
     fallback:'व्हेंडर शोध, नोंदणी, किंमत, संपर्काची गोपनीयता, अभिप्राय आणि APNA VENDOR कसे कार्य करते याबद्दल मी मदत करू शकतो. यापैकी काही विचारा.',
     pricing:'व्हेंडर प्रोफाइलवर किंमती दाखवल्या जात नाहीत. मूलभूत नोंदणी विनामूल्य आहे. सेवा शुल्कासाठी प्रदात्याशी थेट संपर्क साधा.',
     error:'आत्ता सहाय्यकाशी संपर्क होऊ शकला नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
+    voiceStart:'बोलून प्रश्न विचारा', voiceStop:'ऐकणे थांबवा',
+    voiceUnsupported:'या ब्राउझरमध्ये आवाजाद्वारे प्रश्न विचारण्याची सुविधा उपलब्ध नाही.',
+    voiceNoSpeech:'आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.',
+    voicePermission:'मायक्रोफोनची परवानगी मिळाली नाही. ब्राउझर सेटिंग्जमध्ये परवानगी द्या.',
+    voiceError:'आवाज ओळखता आला नाही. पुन्हा प्रयत्न करा.',
+    voicePrivacy:'आवाज ओळखण्यासाठी ब्राउझरची सेवा वापरली जाते. ऑडिओ ब्राउझर प्रदात्याकडून प्रक्रिया केला जाऊ शकतो.',
   },
   ta: {
     title:'அப்னா உதவியாளர்', greeting:'வணக்கம்! அப்னா வெண்டர், சேவைகள், பதிவு மற்றும் பொதுவான கேள்விகளில் உதவுகிறேன்.',
-    placeholder:'உங்கள் கேள்வியைக் கேளுங்கள்…', send:'அனுப்பு', close:'உதவியாளரை மூடு', thinking:'பதில் தயாராகிறது…',
+    placeholder:'உங்கள் கேள்வியைக் கேளுங்கள்…', send:'அனுப்பு', close:'உதவியாளரை மூடு',
     privacy:'பொதுவான பதில்களும் வெண்டர் தேடலும் இந்தச் சாதனத்திலேயே நடக்கும். cloud AI இணைக்கப்பட்டிருந்தால் மற்ற கேள்விகள் அதற்கு அனுப்பப்படும். தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம்.',
     fallback:'வெண்டர் தேடல், பதிவு, விலை, தொடர்பு தனியுரிமை, மதிப்புரைகள் மற்றும் APNA VENDOR எப்படிச் செயல்படுகிறது என்பதில் உதவ முடியும். இவற்றில் ஒன்றைக் கேளுங்கள்.',
     pricing:'வெண்டர் சுயவிவரங்களில் விலைகள் காட்டப்படுவதில்லை. அடிப்படைப் பதிவு இலவசம். சேவைக் கட்டணத்தைக் கேட்க வழங்குநரை நேரடியாகத் தொடர்புகொள்ளவும்.',
     error:'தற்போது உதவியாளரை அணுக முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
+    voiceStart:'குரலில் கேள்வி கேளுங்கள்', voiceStop:'கேட்பதை நிறுத்து',
+    voiceUnsupported:'இந்த உலாவியில் குரல் மூலம் கேள்வி கேட்கும் வசதி இல்லை.',
+    voiceNoSpeech:'குரல் எதுவும் கேட்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    voicePermission:'மைக்ரோஃபோன் அனுமதி இல்லை. உலாவி அமைப்புகளில் அனுமதிக்கவும்.',
+    voiceError:'குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    voicePrivacy:'குரல் அடையாளம் காண உலாவியின் சேவை பயன்படுகிறது. ஒலி உலாவி வழங்குநரால் செயலாக்கப்படலாம்.',
   },
   te: {
     title:'అప్నా సహాయకుడు', greeting:'నమస్కారం! అప్నా వెండర్, సేవలు, నమోదు మరియు సాధారణ ప్రశ్నలలో నేను సహాయపడగలను.',
-    placeholder:'మీ ప్రశ్న అడగండి…', send:'పంపండి', close:'సహాయకుడిని మూసివేయండి', thinking:'సమాధానం సిద్ధమవుతోంది…',
+    placeholder:'మీ ప్రశ్న అడగండి…', send:'పంపండి', close:'సహాయకుడిని మూసివేయండి',
     privacy:'సాధారణ సమాధానాలు, వెండర్ శోధన ఈ పరికరంలోనే జరుగుతాయి. cloud AI కనెక్ట్ అయితే ఇతర ప్రశ్నలు దానికి పంపబడతాయి. వ్యక్తిగత వివరాలు పంపవద్దు.',
     fallback:'వెండర్ శోధన, నమోదు, ధరలు, సంప్రదింపు గోప్యత, సమీక్షలు మరియు APNA VENDOR ఎలా పనిచేస్తుందో సహాయం చేయగలను. వీటిలో ఏదైనా అడగండి.',
     pricing:'వెండర్ ప్రొఫైళ్లలో ధరలు చూపించము. ప్రాథమిక నమోదు ఉచితం. సేవా ఛార్జీల కోసం ప్రదాతను నేరుగా సంప్రదించండి.',
     error:'ప్రస్తుతం సహాయకుడిని చేరుకోలేకపోయాం. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
+    voiceStart:'మాట్లాడి ప్రశ్న అడగండి', voiceStop:'వినడం ఆపండి',
+    voiceUnsupported:'ఈ బ్రౌజర్‌లో వాయిస్ ద్వారా ప్రశ్నించే సదుపాయం లేదు.',
+    voiceNoSpeech:'మాట వినిపించలేదు. మళ్లీ ప్రయత్నించండి.',
+    voicePermission:'మైక్రోఫోన్ అనుమతి రాలేదు. బ్రౌజర్ సెట్టింగ్‌లలో అనుమతించండి.',
+    voiceError:'మాటను గుర్తించలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
+    voicePrivacy:'వాయిస్ గుర్తింపుకు బ్రౌజర్ సేవ ఉపయోగించబడుతుంది. ఆడియోను బ్రౌజర్ ప్రొవైడర్ ప్రాసెస్ చేయవచ్చు.',
   },
 }
 
@@ -1065,10 +1125,14 @@ function App() {
   const [assistantInput, setAssistantInput] = useState('')
   const [assistantMessages, setAssistantMessages] = useState([])
   const [assistantLoading, setAssistantLoading] = useState(false)
+  const [assistantVoiceListening, setAssistantVoiceListening] = useState(false)
+  const [assistantVoiceError, setAssistantVoiceError] = useState('')
   const [speechPaused, setSpeechPaused] = useState(false)
   const [localAiEngine, setLocalAiEngine] = useState(null)
   const [localAiStatus, setLocalAiStatus] = useState('idle')
   const [localAiProgress, setLocalAiProgress] = useState('')
+  const [localAiConsent, setLocalAiConsent] = useState(() => localStorage.getItem('apna-local-ai-consent') === 'true')
+  const [localAiCached, setLocalAiCached] = useState(() => localStorage.getItem('apna-local-ai-cached') === 'true')
   const [adminUser, setAdminUser] = useState(null)
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
@@ -1077,9 +1141,15 @@ function App() {
   const [dataRevision, setDataRevision] = useState(0)
   const [adminBusy, setAdminBusy] = useState(false)
   const assistantEndRef = useRef(null)
+  const localAiInitRef = useRef(false)
   const speechSessionRef = useRef(0)
+  const assistantFormRef = useRef(null)
+  const voiceRecognitionRef = useRef(null)
+  const voiceTranscriptRef = useRef('')
+  const voiceResponseRef = useRef(false)
   const t = key => words[language]?.[key] || words.en[key] || key
   const assistantText = assistantCopy[language] || assistantCopy.en
+  const assistantVoiceText = key => assistantText[key] || assistantCopy.en[key]
   const assistantEndpoint = import.meta.env.VITE_ASSISTANT_API_URL || (window.location.hostname.endsWith('github.io') ? '' : '/api/assistant')
   const allCategories = [...categories, ...customCategories]
   const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
@@ -1103,6 +1173,27 @@ function App() {
   useEffect(() => { if (!isSupabaseConfigured) localStorage.setItem('apna-reports', JSON.stringify(reports)) }, [reports])
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer) }, [notice])
   useEffect(() => { assistantEndRef.current?.scrollIntoView({behavior:'smooth'}) }, [assistantMessages, assistantLoading, assistantOpen])
+  useEffect(() => {
+    if (assistantOpen) return
+    voiceRecognitionRef.current?.stop()
+    voiceTranscriptRef.current = ''
+    voiceResponseRef.current = false
+    setAssistantVoiceError('')
+  }, [assistantOpen])
+  useEffect(() => () => {
+    const recognition = voiceRecognitionRef.current
+    if (!recognition) return
+    recognition.onend = null
+    recognition.onerror = null
+    recognition.onresult = null
+    recognition.abort()
+  }, [])
+  useEffect(() => {
+    if (!assistantOpen || !localAiConsent || !localAiCached || localAiEngine) return
+    localStorage.removeItem('apna-local-ai-cached')
+    setLocalAiCached(false)
+    void startLocalAi()
+  }, [assistantOpen, localAiConsent, localAiCached, localAiEngine])
   useEffect(() => {
     if (!supabase) return undefined
     let active = true
@@ -1441,10 +1532,17 @@ function App() {
     if (intent === 'about') return t('storyText')
     return null
   }
-  const startLocalAi = async () => {
-    if (localAiEngine || localAiStatus === 'loading') return
+  const startLocalAi = async ({rememberConsent = false} = {}) => {
+    if (localAiEngine || localAiInitRef.current) return
+    localAiInitRef.current = true
+    if (rememberConsent) {
+      localStorage.setItem('apna-local-ai-consent', 'true')
+      setLocalAiConsent(true)
+    }
     setLocalAiStatus('loading')
-    setLocalAiProgress(assistantText.aiLoading || assistantCopy.en.aiLoading)
+    setLocalAiProgress(localAiCached
+      ? assistantVoiceText('aiLoadProgress')
+      : assistantText.aiLoading || assistantCopy.en.aiLoading)
     setAssistantLoading(true)
     try {
       if (!navigator.gpu || !await navigator.gpu.requestAdapter()) {
@@ -1463,11 +1561,16 @@ function App() {
       setLocalAiEngine(engine)
       setLocalAiStatus('ready')
       setLocalAiProgress(assistantText.aiReady || assistantCopy.en.aiReady)
+      localStorage.setItem('apna-local-ai-cached', 'true')
+      setLocalAiCached(true)
     } catch (error) {
       console.error('Unable to start on-device AI', error)
       setLocalAiStatus('error')
       setLocalAiProgress(assistantText.aiError || assistantCopy.en.aiError)
+      localStorage.removeItem('apna-local-ai-cached')
+      setLocalAiCached(false)
     } finally {
+      localAiInitRef.current = false
       setAssistantLoading(false)
     }
   }
@@ -1504,23 +1607,37 @@ function App() {
         ? [...current.slice(0, -1), {role:'assistant',text:answer}]
         : [...current, {role:'assistant',text:answer}]
     })
+    return answer
   }
   const sendAssistantMessage = async event => {
     event.preventDefault()
-    const message = assistantInput.trim()
-    if (!message || assistantLoading) return
+    const voiceMessage = voiceTranscriptRef.current
+    const speakResponse = voiceResponseRef.current
+    const message = (voiceMessage || assistantInput).trim()
+    if (!message || assistantLoading) {
+      voiceTranscriptRef.current = ''
+      voiceResponseRef.current = false
+      return
+    }
+    voiceTranscriptRef.current = ''
+    voiceResponseRef.current = false
     setAssistantInput('')
     setAssistantMessages(current => [...current, {role:'user',text:message}])
+    const addAssistantReply = (text, localOnly = false) => {
+      setAssistantMessages(current => [...current, {role:'assistant',text,localOnly}])
+      if (speakResponse) speakText(text)
+    }
     const localAnswer = answerApnaQuestionLocally(message) || answerVendorQuestionLocally(message)
     if (localAnswer) {
-      setAssistantMessages(current => [...current, {role:'assistant',text:localAnswer,localOnly:true}])
+      addAssistantReply(localAnswer, true)
       return
     }
 
     if (localAiEngine) {
       setAssistantLoading(true)
       try {
-        await generateOnDeviceAnswer(message)
+        const answer = await generateOnDeviceAnswer(message)
+        if (speakResponse) speakText(answer)
       } catch (error) {
         console.error('Unable to generate an on-device assistant answer', error)
         setAssistantMessages(current => {
@@ -1528,6 +1645,7 @@ function App() {
           const priorMessages = last?.role === 'assistant' && last.streaming ? current.slice(0, -1) : current
           return [...priorMessages, {role:'assistant',text:assistantText.error}]
         })
+        if (speakResponse) speakText(assistantText.error)
       } finally {
         setAssistantLoading(false)
       }
@@ -1535,7 +1653,7 @@ function App() {
     }
 
     if (!assistantEndpoint) {
-      setAssistantMessages(current => [...current, {role:'assistant',text:assistantText.fallback,localOnly:true}])
+      addAssistantReply(assistantText.fallback, true)
       return
     }
     const redactedMessage = message
@@ -1551,11 +1669,66 @@ function App() {
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok || typeof result.answer !== 'string' || !result.answer.trim()) throw new Error('Assistant request failed')
-      setAssistantMessages(current => [...current, {role:'assistant',text:result.answer.trim()}])
+      addAssistantReply(result.answer.trim())
     } catch {
-      setAssistantMessages(current => [...current, {role:'assistant',text:assistantText.error}])
+      addAssistantReply(assistantText.error)
     } finally {
       setAssistantLoading(false)
+    }
+  }
+
+  const toggleAssistantVoice = () => {
+    if (voiceRecognitionRef.current) {
+      voiceRecognitionRef.current.stop()
+      return
+    }
+    if (assistantLoading) return
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRecognition) {
+      setAssistantVoiceError(assistantVoiceText('voiceUnsupported'))
+      return
+    }
+    speechSessionRef.current += 1
+    window.speechSynthesis?.cancel()
+    setSpeechPaused(false)
+    setAssistantVoiceError('')
+    const recognition = new SpeechRecognition()
+    recognition.lang = speechLocales[language] || speechLocales.en
+    recognition.continuous = false
+    recognition.interimResults = false
+    recognition.onstart = () => setAssistantVoiceListening(true)
+    recognition.onresult = event => {
+      const transcript = Array.from(event.results || [])
+        .map(result => result[0]?.transcript || '')
+        .join(' ')
+        .trim()
+      if (!transcript) return
+      voiceTranscriptRef.current = transcript
+      voiceResponseRef.current = true
+      assistantFormRef.current?.requestSubmit()
+    }
+    recognition.onerror = event => {
+      voiceResponseRef.current = false
+      setAssistantVoiceError(
+        event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? assistantVoiceText('voicePermission')
+          : event.error === 'no-speech'
+            ? assistantVoiceText('voiceNoSpeech')
+            : assistantVoiceText('voiceError'),
+      )
+    }
+    recognition.onend = () => {
+      if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null
+      setAssistantVoiceListening(false)
+    }
+    voiceRecognitionRef.current = recognition
+    try {
+      recognition.start()
+    } catch (error) {
+      console.error('Unable to start assistant voice input', error)
+      voiceRecognitionRef.current = null
+      setAssistantVoiceListening(false)
+      setAssistantVoiceError(assistantVoiceText('voiceError'))
     }
   }
 
@@ -1679,9 +1852,7 @@ function App() {
         <a className="scroll-cue" href="#services"><ArrowDown size={15}/></a>
       </section>
 
-      <section className="intro-promos section-container" aria-label={`${t('find')} / ${t('register')}`}>
-        <article className="promo-card promo-find"><span className="eyebrow">{t('findPromoKicker')}</span><h2>{t('findPromoTitle')}</h2><button className="button button-light" onClick={scrollToListings}>{t('find')} <ArrowRight size={16}/></button></article>
-        <article className="promo-card promo-register"><span className="eyebrow">{t('providerPromoKicker')}</span><h2>{t('providerPromoTitle')}</h2><button className="button button-light" onClick={()=>openVendorForm()}>{t('register')} <ArrowRight size={16}/></button></article>
+      <section className="intro-promos section-container" aria-label={`${t('factCategories')}, ${t('factRegistration')}, ${t('factLaunch')}`}>
         <div className="intro-facts"><span><b>{categories.length}</b> {t('factCategories')}</span><span><b>{t('factFree')}</b> {t('factRegistration')}</span><span><b>{t('location').split(',')[0]}</b> {t('factLaunch')}</span></div>
       </section>
 
@@ -1727,13 +1898,18 @@ function App() {
         <p className="assistant-privacy">{assistantText.privacy}</p>
         {localAiStatus==='ready'
           ? <p className="assistant-model-status">{localAiProgress}</p>
-          : <div className="assistant-model-setup"><button type="button" className="assistant-model-button" onClick={startLocalAi} disabled={assistantLoading||localAiStatus==='unsupported'}><Sparkles size={14}/>{localAiStatus==='loading'?(assistantText.aiLoading||assistantCopy.en.aiLoading):(assistantText.aiStart||assistantCopy.en.aiStart)}</button><small>{localAiProgress||(assistantText.aiNote||assistantCopy.en.aiNote)}</small></div>}
+          : <div className="assistant-model-setup"><button type="button" className="assistant-model-button" onClick={()=>startLocalAi({rememberConsent:true})} disabled={assistantLoading||localAiStatus==='unsupported'}><Sparkles size={14}/>{localAiStatus==='loading'?(assistantText.aiLoading||assistantCopy.en.aiLoading):localAiConsent?(localAiCached?assistantVoiceText('aiLoad'):assistantVoiceText('aiRetry')):(assistantText.aiStart||assistantCopy.en.aiStart)}</button><small>{localAiProgress||(assistantText.aiNote||assistantCopy.en.aiNote)}</small></div>}
         {assistantMessages.length===0&&<article className="assistant-bubble assistant-reply">{assistantText.greeting}</article>}
         {assistantMessages.map((item,index)=><article className={`assistant-bubble ${item.role==='user'?'assistant-user':'assistant-reply'}`} key={`${item.role}-${index}`}>{item.text}{item.role==='assistant'&&<button className="assistant-listen" onClick={()=>speakText(item.text)} aria-label={t('listen')}><Volume2 size={13}/>{t('listen')}</button>}</article>)}
-        {assistantLoading&&<article className="assistant-bubble assistant-reply assistant-thinking">{assistantText.thinking}</article>}
         <div ref={assistantEndRef}/>
       </div>
-      <form className="assistant-form" onSubmit={sendAssistantMessage}><input value={assistantInput} maxLength={2000} onChange={event=>setAssistantInput(event.target.value)} placeholder={assistantText.placeholder} aria-label={assistantText.placeholder} disabled={assistantLoading}/><button type="submit" disabled={assistantLoading||!assistantInput.trim()} aria-label={assistantText.send}><Send size={17}/></button></form>
+      {assistantVoiceError&&<p className="assistant-voice-status" role="status">{assistantVoiceError}</p>}
+      <p className="assistant-voice-note">{assistantVoiceText('voicePrivacy')}</p>
+      <form ref={assistantFormRef} className="assistant-form" onSubmit={sendAssistantMessage}>
+        <input value={assistantInput} maxLength={2000} onChange={event=>setAssistantInput(event.target.value)} placeholder={assistantText.placeholder} aria-label={assistantText.placeholder} disabled={assistantLoading}/>
+        <button type="button" className={`assistant-voice ${assistantVoiceListening?'is-listening':''}`} onClick={toggleAssistantVoice} disabled={assistantLoading} title={assistantVoiceText(assistantVoiceListening?'voiceStop':'voiceStart')} aria-label={assistantVoiceText(assistantVoiceListening?'voiceStop':'voiceStart')}>{assistantVoiceListening?<MicOff size={17}/>:<Mic size={17}/>}</button>
+        <button type="submit" disabled={assistantLoading||!assistantInput.trim()} aria-label={assistantText.send}><Send size={17}/></button>
+      </form>
     </section>}
     <button className={`assistant-launcher ${assistantOpen?'is-open':''}`} onClick={()=>setAssistantOpen(open=>!open)} aria-label={assistantOpen?assistantText.close:assistantText.title} aria-expanded={assistantOpen}>{assistantOpen?<X size={22}/>:<MessageCircle size={23}/>}</button>
 

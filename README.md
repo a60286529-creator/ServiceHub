@@ -28,11 +28,11 @@ The migration exposes only approved vendor records through `vendor_directory`. P
 
 Favourites and theme/language preferences remain in the visitor's browser. Existing vendor records saved in local storage are not automatically imported into Supabase. Seed/sample cards remain illustrative and are never uploaded as real vendors.
 
-The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil and Telugu, and browser text-to-speech depends on device voice support.
+The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil and Telugu. Voice chat uses browser speech recognition where available and reads replies aloud with browser text-to-speech; audio may be processed by the browser provider.
 
 ## AI assistant setup
 
-The assistant can answer common APNA VENDOR questions and search current vendor listings locally without an API key. Visitors can also opt in to an on-device Qwen3 model for open-ended questions. It requires WebGPU, about 1.4 GB of GPU memory, and a one-time download of approximately 352 MB, cached by the browser. Prompts are processed on the visitor's device. Unsupported devices retain the built-in assistant. The API key for the optional Gemini service is never included in the frontend.
+The assistant can answer common APNA VENDOR questions and search current vendor listings locally without an API key. Visitors can also opt in to an on-device Qwen3 model for open-ended questions. It requires WebGPU, about 1.4 GB of GPU memory, and a one-time download of approximately 352 MB, cached by the browser. After consent, the app remembers the choice and reloads a successfully cached model when the assistant is next opened instead of asking to download it again. Prompts are processed on the visitor's device. Unsupported devices retain the built-in assistant. The API key for the optional Gemini service is never included in the frontend.
 
 1. Deploy this repository to Vercel. The Vite app uses the root path there and the function is available at `/api/assistant`.
 2. Add these Vercel environment variables, then redeploy:
