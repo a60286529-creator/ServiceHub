@@ -32,7 +32,7 @@ The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi
 
 ## AI assistant setup
 
-The assistant can answer common APNA VENDOR questions and search the current vendor listings locally in the browser without an API key. Other questions receive a helpful scope prompt unless the optional Gemini service is connected. The API key is never included in the frontend.
+The assistant can answer common APNA VENDOR questions and search current vendor listings locally without an API key. Visitors can also opt in to an on-device Qwen3 model for open-ended questions. It requires WebGPU, about 1.4 GB of GPU memory, and a one-time download of approximately 352 MB, cached by the browser. Prompts are processed on the visitor's device. Unsupported devices retain the built-in assistant. The API key for the optional Gemini service is never included in the frontend.
 
 1. Deploy this repository to Vercel. The Vite app uses the root path there and the function is available at `/api/assistant`.
 2. Add these Vercel environment variables, then redeploy:
@@ -41,4 +41,4 @@ The assistant can answer common APNA VENDOR questions and search the current ven
    - `GEMINI_MODEL` (optional): model name; defaults to `gemini-4-hydrogen`.
 3. If the frontend stays on GitHub Pages, set the repository variable `VITE_ASSISTANT_API_URL` to the deployed function URL (for example `https://your-app.vercel.app/api/assistant`). Add the GitHub Pages origin to `ALLOWED_ORIGINS` too.
 
-Vendor searches and built-in answers run locally in the browser and are not sent to Gemini. Unmatched questions are sent to Gemini only when the optional endpoint is configured; common phone-number, email and API-key patterns are removed where recognized. The assistant also displays a privacy notice—users should not submit private information. The endpoint includes a best-effort per-instance request limit; production deployments should add persistent rate limiting and monitoring.
+Vendor searches, built-in answers, and on-device model prompts stay in the browser. Unmatched questions are sent to Gemini only when the optional endpoint is configured and the visitor has not started the local model; common phone-number, email and API-key patterns are removed where recognized. The assistant also displays a privacy notice—users should not submit private information. The endpoint includes a best-effort per-instance request limit; production deployments should add persistent rate limiting and monitoring.

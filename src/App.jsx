@@ -50,16 +50,28 @@ const assistantCopy = {
     title:'APNA Assistant', greeting:'Hello! I can help customers and service providers with APNA VENDOR, services, registration and general questions.',
     placeholder:'Ask a question…', send:'Send', close:'Close assistant', thinking:'Thinking…',
     privacy:'Common answers and vendor lookups stay on this device. If a cloud AI service is connected, other questions are sent to it. Do not share private details.',
-    fallback:'I can help with vendor searches, registration, prices, contact privacy, reviews and how APNA VENDOR works. Try one of those topics.',
+    fallback:'I can help with APNA VENDOR questions here. To ask open-ended questions, start the on-device AI above; it needs WebGPU and a one-time 352 MB download.',
     pricing:'Vendor profiles do not show prices. Basic vendor registration is free. Please contact a provider directly to ask about their service charges.',
+    aiStart:'Start on-device AI · 352 MB download',
+    aiLoading:'Downloading and preparing the model…',
+    aiReady:'On-device AI is ready. Your questions stay on this device.',
+    aiUnsupported:'This device does not support the required WebGPU features. Built-in answers are still available.',
+    aiError:'Could not load the on-device model. Check your connection and available device memory, then try again.',
+    aiNote:'The model downloads from Hugging Face once, then is cached. Requires WebGPU and about 1.4 GB of graphics memory; prompts stay on this device.',
     error:'I could not reach the assistant right now. Please try again shortly.',
   },
   hi: {
     title:'अपना असिस्टेंट', greeting:'नमस्ते! मैं अपना वेंडर, सेवाओं, पंजीकरण और सामान्य सवालों में ग्राहकों और सेवा प्रदाताओं की मदद कर सकता हूँ।',
     placeholder:'अपना सवाल पूछें…', send:'भेजें', close:'असिस्टेंट बंद करें', thinking:'जवाब तैयार हो रहा है…',
     privacy:'आम जवाब और वेंडर खोज इसी डिवाइस पर होते हैं। अगर cloud AI सेवा जुड़ी है, तो दूसरे सवाल उसे भेजे जाते हैं। निजी जानकारी साझा न करें।',
-    fallback:'मैं वेंडर खोज, पंजीकरण, कीमतों, संपर्क की गोपनीयता, समीक्षाओं और APNA VENDOR के काम करने के तरीके में मदद कर सकता हूँ। इनमें से कोई सवाल पूछें।',
+    fallback:'मैं यहाँ APNA VENDOR के सवालों में मदद कर सकता हूँ। दूसरे विषयों के सवालों के लिए ऊपर डिवाइस वाला AI शुरू करें; इसके लिए WebGPU और एक बार 352 MB डाउनलोड चाहिए।',
     pricing:'वेंडर प्रोफ़ाइल पर कीमतें नहीं दिखाई जातीं। वेंडर का सामान्य पंजीकरण मुफ़्त है। सेवा शुल्क पूछने के लिए प्रदाता से सीधे संपर्क करें।',
+    aiStart:'डिवाइस पर AI शुरू करें · 352 MB डाउनलोड',
+    aiLoading:'AI मॉडल डाउनलोड और तैयार हो रहा है…',
+    aiReady:'डिवाइस पर AI तैयार है। आपके सवाल इसी डिवाइस पर रहेंगे।',
+    aiUnsupported:'इस डिवाइस में ज़रूरी WebGPU सुविधा नहीं है। सामान्य सवालों के जवाब फिर भी उपलब्ध हैं।',
+    aiError:'डिवाइस पर AI मॉडल लोड नहीं हो सका। इंटरनेट और डिवाइस मेमोरी जांचकर फिर कोशिश करें।',
+    aiNote:'मॉडल Hugging Face से एक बार डाउनलोड होकर ब्राउज़र में सेव होता है। WebGPU और लगभग 1.4 GB ग्राफ़िक्स मेमोरी चाहिए; सवाल इसी डिवाइस पर रहते हैं।',
     error:'अभी असिस्टेंट से संपर्क नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।',
   },
   pa: {
@@ -1053,6 +1065,9 @@ function App() {
   const [assistantInput, setAssistantInput] = useState('')
   const [assistantMessages, setAssistantMessages] = useState([])
   const [assistantLoading, setAssistantLoading] = useState(false)
+  const [localAiEngine, setLocalAiEngine] = useState(null)
+  const [localAiStatus, setLocalAiStatus] = useState('idle')
+  const [localAiProgress, setLocalAiProgress] = useState('')
   const [adminUser, setAdminUser] = useState(null)
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
@@ -1414,6 +1429,70 @@ function App() {
     if (intent === 'about') return t('storyText')
     return null
   }
+  const startLocalAi = async () => {
+    if (localAiEngine || localAiStatus === 'loading') return
+    setLocalAiStatus('loading')
+    setLocalAiProgress(assistantText.aiLoading || assistantCopy.en.aiLoading)
+    setAssistantLoading(true)
+    try {
+      if (!navigator.gpu || !await navigator.gpu.requestAdapter()) {
+        setLocalAiStatus('unsupported')
+        setLocalAiProgress(assistantText.aiUnsupported || assistantCopy.en.aiUnsupported)
+        return
+      }
+      const {CreateMLCEngine} = await import('@mlc-ai/web-llm')
+      const engine = await CreateMLCEngine('Qwen3-0.6B-q4f16_1-MLC', {
+        initProgressCallback: progress => {
+          const fraction = progress?.progress
+          const percent = Number.isFinite(fraction) ? ` ${Math.round(fraction * 100)}%` : ''
+          setLocalAiProgress(`${progress?.text || assistantCopy.en.aiLoading}${percent}`)
+        },
+      })
+      setLocalAiEngine(engine)
+      setLocalAiStatus('ready')
+      setLocalAiProgress(assistantText.aiReady || assistantCopy.en.aiReady)
+    } catch (error) {
+      console.error('Unable to start on-device AI', error)
+      setLocalAiStatus('error')
+      setLocalAiProgress(assistantText.aiError || assistantCopy.en.aiError)
+    } finally {
+      setAssistantLoading(false)
+    }
+  }
+  const generateOnDeviceAnswer = async message => {
+    const languageName = appLanguages.find(([code]) => code === language)?.[1] || 'English'
+    const recentMessages = assistantMessages.slice(-6).map(item => ({role:item.role,content:item.text.slice(-1000)}))
+    const stream = await localAiEngine.chat.completions.create({
+      messages:[
+        {role:'system',content:`You are APNA VENDOR's friendly, concise multilingual assistant. Reply in ${languageName}. Answer general questions helpfully. For APNA VENDOR facts, use only these facts: it connects people with local services and is launching in Gurgaon, Haryana; basic vendor registration is free; new vendor profiles require consent and admin review; contact details are shown only with vendor permission; reviews are customer-submitted; do not call a listing verified unless reviewed by the team; vendor profiles do not show prices; the founders are Ashu Chahal and Shrishti Sharma, both Founders, with no supplied biographies. Do not invent live vendors, contacts, addresses, availability, ratings, policies, or bookings. If unsure, say so.`},
+        ...recentMessages,
+        {role:'user',content:message},
+      ],
+      temperature:0.7,
+      max_tokens:400,
+      stream:true,
+    })
+    let answer = ''
+    for await (const chunk of stream) {
+      const token = chunk.choices?.[0]?.delta?.content || ''
+      if (!token) continue
+      answer += token
+      setAssistantMessages(current => {
+        const last = current[current.length - 1]
+        if (last?.role === 'assistant' && last.streaming) {
+          return [...current.slice(0, -1), {...last,text:answer}]
+        }
+        return [...current, {role:'assistant',text:answer,streaming:true}]
+      })
+    }
+    if (!answer.trim()) throw new Error('On-device model returned no answer')
+    setAssistantMessages(current => {
+      const last = current[current.length - 1]
+      return last?.role === 'assistant' && last.streaming
+        ? [...current.slice(0, -1), {role:'assistant',text:answer}]
+        : [...current, {role:'assistant',text:answer}]
+    })
+  }
   const sendAssistantMessage = async event => {
     event.preventDefault()
     const message = assistantInput.trim()
@@ -1423,6 +1502,23 @@ function App() {
     const localAnswer = answerApnaQuestionLocally(message) || answerVendorQuestionLocally(message)
     if (localAnswer) {
       setAssistantMessages(current => [...current, {role:'assistant',text:localAnswer,localOnly:true}])
+      return
+    }
+
+    if (localAiEngine) {
+      setAssistantLoading(true)
+      try {
+        await generateOnDeviceAnswer(message)
+      } catch (error) {
+        console.error('Unable to generate an on-device assistant answer', error)
+        setAssistantMessages(current => {
+          const last = current[current.length - 1]
+          const priorMessages = last?.role === 'assistant' && last.streaming ? current.slice(0, -1) : current
+          return [...priorMessages, {role:'assistant',text:assistantText.error}]
+        })
+      } finally {
+        setAssistantLoading(false)
+      }
       return
     }
 
@@ -1601,6 +1697,9 @@ function App() {
       <header className="assistant-header"><span className="assistant-avatar"><Bot size={19}/></span><div><b>{assistantText.title}</b><small>APNA VENDOR · {t('location')}</small></div><button onClick={()=>setAssistantOpen(false)} aria-label={assistantText.close}><X size={18}/></button></header>
       <div className="assistant-messages" aria-live="polite">
         <p className="assistant-privacy">{assistantText.privacy}</p>
+        {localAiStatus==='ready'
+          ? <p className="assistant-model-status">{localAiProgress}</p>
+          : <div className="assistant-model-setup"><button type="button" className="assistant-model-button" onClick={startLocalAi} disabled={assistantLoading||localAiStatus==='unsupported'}><Sparkles size={14}/>{localAiStatus==='loading'?(assistantText.aiLoading||assistantCopy.en.aiLoading):(assistantText.aiStart||assistantCopy.en.aiStart)}</button><small>{localAiProgress||(assistantText.aiNote||assistantCopy.en.aiNote)}</small></div>}
         {assistantMessages.length===0&&<article className="assistant-bubble assistant-reply">{assistantText.greeting}</article>}
         {assistantMessages.map((item,index)=><article className={`assistant-bubble ${item.role==='user'?'assistant-user':'assistant-reply'}`} key={`${item.role}-${index}`}>{item.text}{item.role==='assistant'&&<button className="assistant-listen" onClick={()=>speakText(item.text)} aria-label={t('listen')}><Volume2 size={13}/>{t('listen')}</button>}</article>)}
         {assistantLoading&&<article className="assistant-bubble assistant-reply assistant-thinking">{assistantText.thinking}</article>}
