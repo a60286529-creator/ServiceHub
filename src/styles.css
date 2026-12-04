@@ -435,6 +435,7 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
 .assistant-privacy { margin: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: var(--surface-soft); font-size: 10px; line-height: 1.5; }
 .assistant-bubble { max-width: 90%; width: fit-content; padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .assistant-reply { align-self: flex-start; border: 1px solid var(--line); border-bottom-left-radius: 5px; background: var(--surface-soft); color: var(--ink); }
+.assistant-user { align-self: flex-end; border: 0; border-bottom-right-radius: 5px; color: white; background: linear-gradient(110deg, var(--purple), var(--blue)); }
 .assistant-listen { display: flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 0 0; border: 0; color: var(--purple); background: transparent; font-size: 9px; font-weight: 800; }
 .assistant-thinking { color: var(--muted); font-style: italic; }
 .assistant-form { display: flex; gap: 8px; padding: 11px; border-top: 1px solid var(--line); background: var(--surface); }
