@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, AudioLines, BadgeCheck, Check, ChevronDown, Clock3,
-  Heart, Languages, Menu, Mic, MicOff, Moon, Pause, Play, Search, ShieldCheck, Sparkles, Sun,
-  Volume2, X, MapPin, Phone, Plus, Pencil, Trash2, Store, Users, Wrench, Bot, Send,
+  Heart, Languages, Menu, Moon, Pause, Play, Search, ShieldCheck, Sparkles, Sun,
+  Volume2, X, MapPin, Phone, Plus, Pencil, Trash2, Store, Users, Wrench,
   MessageCircle, EyeOff
 } from 'lucide-react'
 import {
   categoryFromRow, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
 } from './lib/supabase'
-import {classifyLocalAssistantQuestion} from './lib/localAssistant'
 
 const categories = [
   ['shoe-restoration', 'Shoe restoration', '👞', 'Sole repair, polishing & care'],
@@ -45,162 +44,6 @@ const appLanguages = [
   ['gu', 'ગુજરાતી'], ['bn', 'বাংলা'], ['mr', 'मराठी'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'],
 ]
 const speechLocales = {en:'en-IN',hi:'hi-IN',pa:'pa-IN',ur:'ur-IN',gu:'gu-IN',bn:'bn-IN',mr:'mr-IN',ta:'ta-IN',te:'te-IN'}
-const assistantCopy = {
-  en: {
-    title:'APNA Assistant', greeting:'Hello! I can help customers and service providers with APNA VENDOR, services, registration and general questions.',
-    placeholder:'Ask a question…', send:'Send', close:'Close assistant',
-    privacy:'Common answers and vendor lookups stay on this device. If a cloud AI service is connected, other questions are sent to it. Do not share private details.',
-    fallback:'I can help with APNA VENDOR questions here. To ask open-ended questions, start the on-device AI above; it needs WebGPU and a one-time 352 MB download.',
-    pricing:'Vendor profiles do not show prices. Basic vendor registration is free. Please contact a provider directly to ask about their service charges.',
-    aiStart:'Start on-device AI · 352 MB download',
-    aiLoad:'Load on-device AI',
-    aiRetry:'Try again',
-    aiLoading:'Preparing your on-device assistant…',
-    aiLoadProgress:'Loading the saved on-device model…',
-    aiReady:'On-device AI is ready. Your questions stay on this device.',
-    aiUnsupported:'This device does not support the required WebGPU features. Built-in answers are still available.',
-    aiError:'Could not load the on-device model. Check your connection and available device memory, then try again.',
-    aiNote:'The model downloads from Hugging Face once, then is cached. Requires WebGPU and about 1.4 GB of graphics memory; prompts stay on this device.',
-    error:'I could not reach the assistant right now. Please try again shortly.',
-    voiceStart:'Start voice conversation', voiceStop:'End voice conversation',
-    voiceListening:'Listening…', voiceResponding:'Responding…', voiceSpeaking:'Speaking…',
-    voiceUnsupported:'Voice input is unavailable in this browser.',
-    voiceNoSpeech:'No speech was detected. Try again.',
-    voicePermission:'Microphone permission was denied. Allow microphone access and try again.',
-    voiceError:'Voice recognition failed. Please try again.',
-    voicePrivacy:'Voice input uses your browser’s speech recognition. Audio may be processed by your browser provider.',
-  },
-  hi: {
-    title:'अपना असिस्टेंट', greeting:'नमस्ते! मैं अपना वेंडर, सेवाओं, पंजीकरण और सामान्य सवालों में ग्राहकों और सेवा प्रदाताओं की मदद कर सकता हूँ।',
-    placeholder:'अपना सवाल पूछें…', send:'भेजें', close:'असिस्टेंट बंद करें',
-    privacy:'आम जवाब और वेंडर खोज इसी डिवाइस पर होते हैं। अगर cloud AI सेवा जुड़ी है, तो दूसरे सवाल उसे भेजे जाते हैं। निजी जानकारी साझा न करें।',
-    fallback:'मैं यहाँ APNA VENDOR के सवालों में मदद कर सकता हूँ। दूसरे विषयों के सवालों के लिए ऊपर डिवाइस वाला AI शुरू करें; इसके लिए WebGPU और एक बार 352 MB डाउनलोड चाहिए।',
-    pricing:'वेंडर प्रोफ़ाइल पर कीमतें नहीं दिखाई जातीं। वेंडर का सामान्य पंजीकरण मुफ़्त है। सेवा शुल्क पूछने के लिए प्रदाता से सीधे संपर्क करें।',
-    aiStart:'डिवाइस पर AI शुरू करें · 352 MB डाउनलोड',
-    aiLoad:'डिवाइस पर AI लोड करें',
-    aiRetry:'फिर कोशिश करें',
-    aiLoading:'डिवाइस पर AI तैयार हो रहा है…',
-    aiLoadProgress:'डिवाइस में सेव मॉडल लोड हो रहा है…',
-    aiReady:'डिवाइस पर AI तैयार है। आपके सवाल इसी डिवाइस पर रहेंगे।',
-    aiUnsupported:'इस डिवाइस में ज़रूरी WebGPU सुविधा नहीं है। सामान्य सवालों के जवाब फिर भी उपलब्ध हैं।',
-    aiError:'डिवाइस पर AI मॉडल लोड नहीं हो सका। इंटरनेट और डिवाइस मेमोरी जांचकर फिर कोशिश करें।',
-    aiNote:'मॉडल Hugging Face से एक बार डाउनलोड होकर ब्राउज़र में सेव होता है। WebGPU और लगभग 1.4 GB ग्राफ़िक्स मेमोरी चाहिए; सवाल इसी डिवाइस पर रहते हैं।',
-    error:'अभी असिस्टेंट से संपर्क नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।',
-    voiceStart:'आवाज़ में बात शुरू करें', voiceStop:'आवाज़ में बातचीत बंद करें',
-    voiceListening:'सुन रहा हूँ…', voiceResponding:'जवाब तैयार है…', voiceSpeaking:'जवाब बोल रहा हूँ…',
-    voiceUnsupported:'इस ब्राउज़र में आवाज़ से सवाल करना उपलब्ध नहीं है।',
-    voiceNoSpeech:'आवाज़ सुनाई नहीं दी। फिर कोशिश करें।',
-    voicePermission:'माइक्रोफ़ोन की अनुमति नहीं मिली। ब्राउज़र सेटिंग में अनुमति दें।',
-    voiceError:'आवाज़ पहचान नहीं हो पाई। फिर कोशिश करें।',
-    voicePrivacy:'आवाज़ पहचान ब्राउज़र की सेवा से होती है; ऑडियो ब्राउज़र प्रदाता द्वारा प्रोसेस किया जा सकता है।',
-  },
-  pa: {
-    title:'ਅਪਨਾ ਅਸਿਸਟੈਂਟ', greeting:'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਅਪਨਾ ਵੈਂਡਰ, ਸੇਵਾਵਾਂ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਤੇ ਆਮ ਸਵਾਲਾਂ ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ।',
-    placeholder:'ਆਪਣਾ ਸਵਾਲ ਪੁੱਛੋ…', send:'ਭੇਜੋ', close:'ਅਸਿਸਟੈਂਟ ਬੰਦ ਕਰੋ',
-    privacy:'ਆਮ ਜਵਾਬ ਅਤੇ ਵੈਂਡਰ ਖੋਜ ਇਸੇ ਡਿਵਾਈਸ ਉੱਤੇ ਹੁੰਦੇ ਹਨ। ਜੇ cloud AI ਜੁੜਿਆ ਹੋਵੇ, ਤਾਂ ਹੋਰ ਸਵਾਲ ਉਸਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ। ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਨਾ ਭੇਜੋ।',
-    fallback:'ਮੈਂ ਵੈਂਡਰ ਖੋਜ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ, ਕੀਮਤਾਂ, ਸੰਪਰਕ ਦੀ ਨਿੱਜਤਾ, ਸਮੀਖਿਆਵਾਂ ਅਤੇ APNA VENDOR ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਸਵਾਲ ਪੁੱਛੋ।',
-    pricing:'ਵੈਂਡਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ’ਤੇ ਕੀਮਤਾਂ ਨਹੀਂ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ। ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ। ਸੇਵਾ ਦੀ ਕੀਮਤ ਲਈ ਪ੍ਰਦਾਤਾ ਨਾਲ ਸਿੱਧਾ ਸੰਪਰਕ ਕਰੋ।',
-    error:'ਹੁਣੇ ਅਸਿਸਟੈਂਟ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-    voiceStart:'ਆਵਾਜ਼ ਵਿੱਚ ਗੱਲ ਸ਼ੁਰੂ ਕਰੋ', voiceStop:'ਆਵਾਜ਼ ਵਿੱਚ ਗੱਲਬਾਤ ਬੰਦ ਕਰੋ',
-    voiceListening:'ਸੁਣ ਰਿਹਾ ਹਾਂ…', voiceResponding:'ਜਵਾਬ ਦੇ ਰਿਹਾ ਹਾਂ…', voiceSpeaking:'ਜਵਾਬ ਬੋਲ ਰਿਹਾ ਹਾਂ…',
-    voiceUnsupported:'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਵਾਜ਼ ਰਾਹੀਂ ਸਵਾਲ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।',
-    voiceNoSpeech:'ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-    voicePermission:'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ। ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ।',
-    voiceError:'ਆਵਾਜ਼ ਪਛਾਣ ਨਹੀਂ ਹੋ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-    voicePrivacy:'ਆਵਾਜ਼ ਪਛਾਣ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਰਾਹੀਂ ਹੁੰਦੀ ਹੈ। ਆਡੀਓ ਬ੍ਰਾਊਜ਼ਰ ਪ੍ਰਦਾਤਾ ਵੱਲੋਂ ਪ੍ਰੋਸੈਸ ਹੋ ਸਕਦਾ ਹੈ।',
-  },
-  ur: {
-    title:'اپنا اسسٹنٹ', greeting:'السلام علیکم! میں اپنا وینڈر، خدمات، رجسٹریشن اور عام سوالات میں مدد کر سکتا ہوں۔',
-    placeholder:'اپنا سوال پوچھیں…', send:'بھیجیں', close:'اسسٹنٹ بند کریں',
-    privacy:'عام جوابات اور وینڈر کی تلاش اسی ڈیوائس پر ہوتی ہے۔ اگر cloud AI منسلک ہو تو دوسرے سوالات اسے بھیجے جاتے ہیں۔ نجی معلومات شیئر نہ کریں۔',
-    fallback:'میں وینڈر کی تلاش، رجسٹریشن، قیمتوں، رابطے کی رازداری، جائزوں اور APNA VENDOR کے بارے میں مدد کر سکتا ہوں۔ ان میں سے کوئی سوال پوچھیں۔',
-    pricing:'وینڈر پروفائلز پر قیمتیں نہیں دکھائی جاتیں۔ بنیادی رجسٹریشن مفت ہے۔ سروس کی قیمت پوچھنے کے لیے فراہم کنندہ سے براہ راست رابطہ کریں۔',
-    error:'ابھی اسسٹنٹ سے رابطہ نہیں ہو سکا۔ براہ کرم کچھ دیر بعد کوشش کریں۔',
-    voiceStart:'آواز میں گفتگو شروع کریں', voiceStop:'آواز میں گفتگو بند کریں',
-    voiceListening:'سن رہا ہوں…', voiceResponding:'جواب دے رہا ہوں…', voiceSpeaking:'جواب بول رہا ہوں…',
-    voiceUnsupported:'اس براؤزر میں آواز کے ذریعے سوال دستیاب نہیں ہے۔',
-    voiceNoSpeech:'کوئی آواز نہیں سنی گئی۔ دوبارہ کوشش کریں۔',
-    voicePermission:'مائیکروفون کی اجازت نہیں ملی۔ براؤزر کی ترتیبات میں اجازت دیں۔',
-    voiceError:'آواز پہچانی نہیں جا سکی۔ دوبارہ کوشش کریں۔',
-    voicePrivacy:'آواز کی شناخت براؤزر کے ذریعے ہوتی ہے۔ آڈیو براؤزر فراہم کنندہ کے ذریعے پراسیس ہو سکتی ہے۔',
-  },
-  gu: {
-    title:'અપના સહાયક', greeting:'નમસ્તે! હું અપના વેન્ડર, સેવાઓ, નોંધણી અને સામાન્ય પ્રશ્નોમાં મદદ કરી શકું છું.',
-    placeholder:'તમારો પ્રશ્ન પૂછો…', send:'મોકલો', close:'સહાયક બંધ કરો',
-    privacy:'સામાન્ય જવાબો અને વેન્ડરની શોધ આ જ ઉપકરણ પર થાય છે. જો cloud AI જોડાયેલું હોય, તો બીજા પ્રશ્નો તેને મોકલાય છે. ખાનગી વિગતો શેર કરશો નહીં.',
-    fallback:'હું વેન્ડર શોધ, નોંધણી, કિંમતો, સંપર્કની ગોપનીયતા, સમીક્ષાઓ અને APNA VENDOR કેવી રીતે કામ કરે છે તેમાં મદદ કરી શકું છું. આમાંથી કંઈ પૂછો.',
-    pricing:'વેન્ડર પ્રોફાઇલમાં કિંમતો દેખાડવામાં આવતી નથી. મૂળભૂત નોંધણી મફત છે. સેવા શુલ્ક માટે પ્રદાતાનો સીધો સંપર્ક કરો.',
-    error:'હમણાં સહાયક સુધી પહોંચી શકાયું નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.',
-    voiceStart:'અવાજમાં વાત શરૂ કરો', voiceStop:'અવાજમાં વાત બંધ કરો',
-    voiceListening:'સાંભળું છું…', voiceResponding:'જવાબ આપી રહ્યો છું…', voiceSpeaking:'જવાબ બોલી રહ્યો છું…',
-    voiceUnsupported:'આ બ્રાઉઝરમાં અવાજ દ્વારા પ્રશ્ન પૂછવાની સુવિધા ઉપલબ્ધ નથી.',
-    voiceNoSpeech:'અવાજ સંભળાયો નથી. ફરી પ્રયાસ કરો.',
-    voicePermission:'માઇક્રોફોનની પરવાનગી મળી નથી. બ્રાઉઝર સેટિંગ્સમાં પરવાનગી આપો.',
-    voiceError:'અવાજ ઓળખી શકાયો નથી. ફરી પ્રયાસ કરો.',
-    voicePrivacy:'અવાજ ઓળખવા માટે બ્રાઉઝરની સુવિધા વપરાય છે. ઑડિયો બ્રાઉઝર પ્રદાતા દ્વારા પ્રક્રિયા થઈ શકે છે.',
-  },
-  bn: {
-    title:'আপনা সহায়ক', greeting:'নমস্কার! আপনা ভেন্ডর, পরিষেবা, নিবন্ধন এবং সাধারণ প্রশ্নে আমি সাহায্য করতে পারি।',
-    placeholder:'আপনার প্রশ্ন লিখুন…', send:'পাঠান', close:'সহায়ক বন্ধ করুন',
-    privacy:'সাধারণ উত্তর ও ভেন্ডর খোঁজা এই ডিভাইসেই হয়। cloud AI যুক্ত থাকলে অন্য প্রশ্ন সেখানে পাঠানো হয়। ব্যক্তিগত তথ্য দেবেন না।',
-    fallback:'আমি ভেন্ডর খোঁজা, নিবন্ধন, দাম, যোগাযোগের গোপনীয়তা, পর্যালোচনা এবং APNA VENDOR কীভাবে কাজ করে সে বিষয়ে সাহায্য করতে পারি। এর মধ্যে কিছু জিজ্ঞাসা করুন।',
-    pricing:'ভেন্ডর প্রোফাইলে দাম দেখানো হয় না। মৌলিক নিবন্ধন বিনামূল্যে। পরিষেবার খরচ জানতে সরাসরি প্রদানকারীর সঙ্গে যোগাযোগ করুন।',
-    error:'এই মুহূর্তে সহায়কের সঙ্গে যোগাযোগ করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
-    voiceStart:'কথা বলা শুরু করুন', voiceStop:'কথা বলা বন্ধ করুন',
-    voiceListening:'শুনছি…', voiceResponding:'উত্তর দিচ্ছি…', voiceSpeaking:'উত্তর বলছি…',
-    voiceUnsupported:'এই ব্রাউজারে কণ্ঠে প্রশ্ন করার সুবিধা নেই।',
-    voiceNoSpeech:'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।',
-    voicePermission:'মাইক্রোফোনের অনুমতি পাওয়া যায়নি। ব্রাউজার সেটিংসে অনুমতি দিন।',
-    voiceError:'কথা শনাক্ত করা যায়নি। আবার চেষ্টা করুন।',
-    voicePrivacy:'কণ্ঠ শনাক্ত করতে ব্রাউজারের পরিষেবা ব্যবহৃত হয়। অডিও ব্রাউজার প্রদানকারীর মাধ্যমে প্রক্রিয়াকৃত হতে পারে।',
-  },
-  mr: {
-    title:'अपना सहाय्यक', greeting:'नमस्कार! अपना व्हेंडर, सेवा, नोंदणी आणि सामान्य प्रश्नांमध्ये मी मदत करू शकतो.',
-    placeholder:'तुमचा प्रश्न विचारा…', send:'पाठवा', close:'सहाय्यक बंद करा',
-    privacy:'सामान्य उत्तरे आणि व्हेंडर शोध याच डिव्हाइसवर होतो. cloud AI जोडले असल्यास इतर प्रश्न तिथे पाठवले जातात. खासगी माहिती शेअर करू नका.',
-    fallback:'व्हेंडर शोध, नोंदणी, किंमत, संपर्काची गोपनीयता, अभिप्राय आणि APNA VENDOR कसे कार्य करते याबद्दल मी मदत करू शकतो. यापैकी काही विचारा.',
-    pricing:'व्हेंडर प्रोफाइलवर किंमती दाखवल्या जात नाहीत. मूलभूत नोंदणी विनामूल्य आहे. सेवा शुल्कासाठी प्रदात्याशी थेट संपर्क साधा.',
-    error:'आत्ता सहाय्यकाशी संपर्क होऊ शकला नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
-    voiceStart:'आवाजातील संभाषण सुरू करा', voiceStop:'आवाजातील संभाषण थांबवा',
-    voiceListening:'ऐकत आहे…', voiceResponding:'उत्तर देत आहे…', voiceSpeaking:'उत्तर बोलत आहे…',
-    voiceUnsupported:'या ब्राउझरमध्ये आवाजाद्वारे प्रश्न विचारण्याची सुविधा उपलब्ध नाही.',
-    voiceNoSpeech:'आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.',
-    voicePermission:'मायक्रोफोनची परवानगी मिळाली नाही. ब्राउझर सेटिंग्जमध्ये परवानगी द्या.',
-    voiceError:'आवाज ओळखता आला नाही. पुन्हा प्रयत्न करा.',
-    voicePrivacy:'आवाज ओळखण्यासाठी ब्राउझरची सेवा वापरली जाते. ऑडिओ ब्राउझर प्रदात्याकडून प्रक्रिया केला जाऊ शकतो.',
-  },
-  ta: {
-    title:'அப்னா உதவியாளர்', greeting:'வணக்கம்! அப்னா வெண்டர், சேவைகள், பதிவு மற்றும் பொதுவான கேள்விகளில் உதவுகிறேன்.',
-    placeholder:'உங்கள் கேள்வியைக் கேளுங்கள்…', send:'அனுப்பு', close:'உதவியாளரை மூடு',
-    privacy:'பொதுவான பதில்களும் வெண்டர் தேடலும் இந்தச் சாதனத்திலேயே நடக்கும். cloud AI இணைக்கப்பட்டிருந்தால் மற்ற கேள்விகள் அதற்கு அனுப்பப்படும். தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம்.',
-    fallback:'வெண்டர் தேடல், பதிவு, விலை, தொடர்பு தனியுரிமை, மதிப்புரைகள் மற்றும் APNA VENDOR எப்படிச் செயல்படுகிறது என்பதில் உதவ முடியும். இவற்றில் ஒன்றைக் கேளுங்கள்.',
-    pricing:'வெண்டர் சுயவிவரங்களில் விலைகள் காட்டப்படுவதில்லை. அடிப்படைப் பதிவு இலவசம். சேவைக் கட்டணத்தைக் கேட்க வழங்குநரை நேரடியாகத் தொடர்புகொள்ளவும்.',
-    error:'தற்போது உதவியாளரை அணுக முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
-    voiceStart:'குரல் உரையாடலைத் தொடங்கு', voiceStop:'குரல் உரையாடலை நிறுத்து',
-    voiceListening:'கேட்கிறேன்…', voiceResponding:'பதிலளிக்கிறேன்…', voiceSpeaking:'பதிலைச் சொல்கிறேன்…',
-    voiceUnsupported:'இந்த உலாவியில் குரல் மூலம் கேள்வி கேட்கும் வசதி இல்லை.',
-    voiceNoSpeech:'குரல் எதுவும் கேட்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
-    voicePermission:'மைக்ரோஃபோன் அனுமதி இல்லை. உலாவி அமைப்புகளில் அனுமதிக்கவும்.',
-    voiceError:'குரலை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
-    voicePrivacy:'குரல் அடையாளம் காண உலாவியின் சேவை பயன்படுகிறது. ஒலி உலாவி வழங்குநரால் செயலாக்கப்படலாம்.',
-  },
-  te: {
-    title:'అప్నా సహాయకుడు', greeting:'నమస్కారం! అప్నా వెండర్, సేవలు, నమోదు మరియు సాధారణ ప్రశ్నలలో నేను సహాయపడగలను.',
-    placeholder:'మీ ప్రశ్న అడగండి…', send:'పంపండి', close:'సహాయకుడిని మూసివేయండి',
-    privacy:'సాధారణ సమాధానాలు, వెండర్ శోధన ఈ పరికరంలోనే జరుగుతాయి. cloud AI కనెక్ట్ అయితే ఇతర ప్రశ్నలు దానికి పంపబడతాయి. వ్యక్తిగత వివరాలు పంపవద్దు.',
-    fallback:'వెండర్ శోధన, నమోదు, ధరలు, సంప్రదింపు గోప్యత, సమీక్షలు మరియు APNA VENDOR ఎలా పనిచేస్తుందో సహాయం చేయగలను. వీటిలో ఏదైనా అడగండి.',
-    pricing:'వెండర్ ప్రొఫైళ్లలో ధరలు చూపించము. ప్రాథమిక నమోదు ఉచితం. సేవా ఛార్జీల కోసం ప్రదాతను నేరుగా సంప్రదించండి.',
-    error:'ప్రస్తుతం సహాయకుడిని చేరుకోలేకపోయాం. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
-    voiceStart:'వాయిస్ సంభాషణ ప్రారంభించండి', voiceStop:'వాయిస్ సంభాషణ ఆపండి',
-    voiceListening:'వింటున్నాను…', voiceResponding:'సమాధానం ఇస్తున్నాను…', voiceSpeaking:'సమాధానం చెబుతున్నాను…',
-    voiceUnsupported:'ఈ బ్రౌజర్‌లో వాయిస్ ద్వారా ప్రశ్నించే సదుపాయం లేదు.',
-    voiceNoSpeech:'మాట వినిపించలేదు. మళ్లీ ప్రయత్నించండి.',
-    voicePermission:'మైక్రోఫోన్ అనుమతి రాలేదు. బ్రౌజర్ సెట్టింగ్‌లలో అనుమతించండి.',
-    voiceError:'మాటను గుర్తించలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
-    voicePrivacy:'వాయిస్ గుర్తింపుకు బ్రౌజర్ సేవ ఉపయోగించబడుతుంది. ఆడియోను బ్రౌజర్ ప్రొవైడర్ ప్రాసెస్ చేయవచ్చు.',
-  },
-}
-
 const categoryHi = {
   'shoe-restoration':'जूते की मरम्मत','bag-repair':'बैग की मरम्मत','luggage-repair':'सामान की मरम्मत',
   'sewing-machine':'सिलाई मशीन की मरम्मत','furniture-restoration':'फर्नीचर की मरम्मत',
@@ -229,8 +72,8 @@ const words = {
   en: {
     tagline:'Connecting People with Local Services.', location:'Gurgaon, Haryana',
     find:'Browse services', register:'Register as a vendor', how:'How it works',
-    story:'Our story', why:'Why Apna Vendor', reviews:'Customer reviews',
-    faq:'FAQs', founders:'Meet the people behind Apna Vendor',
+    story:'Our story', why:'Why ServiceHub', reviews:'Customer reviews',
+    faq:'Q&A', founders:'Meet the people behind ServiceHub',
     heroText:'Connecting People with Local Services. Find trusted cobblers, tailors, electricians, plumbers and many more local service providers around you in Gurgaon. See their address, timings and contact in one place.',
     searchPlaceholder:'What do you need help with?', search:'Search', categories:'Explore services',
     categoriesText:'Small fixes, home care and everyday essentials—all in one place.',
@@ -244,7 +87,7 @@ const words = {
     noResultsText:'Try another service or locality, or clear your search.',
     whyTitle:'Local discovery, made more human.', whyText:'Independent service providers are part of what makes a neighbourhood work. We make them easier to find, with clear details and no hidden fees.',
     howTitle:'A simpler way to get things done', step1:'Tell us what you need', step1Text:'Search by service or browse the categories.', step2:'Choose a local provider', step2Text:'Compare service details, area and availability.', step3:'Connect with confidence', step3Text:'Contact is shown only when the vendor has opted in.',
-    storyTitle:'A neighbourhood-first idea', storyText:'APNA VENDOR is being built to help people discover the skilled, independent service providers around them—especially the ones who may not have an online presence. We are starting in Gurgaon, Haryana, and growing carefully with consent, clear information and community feedback.',
+    storyTitle:'A neighbourhood-first idea', storyText:'ServiceHub is being built to help people discover the skilled, independent service providers around them—especially the ones who may not have an online presence. We are starting in Gurgaon, Haryana, and growing carefully with consent, clear information and community feedback.',
     mission:'Our mission', missionText:'To make discovering local service providers easier and more accessible.',
     vision:'Our vision', visionText:'A trusted place to discover and connect with service providers in your local area.',
     reviewsTitle:'Real feedback, from real customers', reviewsText:'Ratings appear only after a customer submits feedback. No customer testimonials are pre-written.',
@@ -257,9 +100,13 @@ const words = {
     faq4:'Is vendor registration free?', faq4a:'Yes. Basic registration is free. Any future optional featured visibility will be clearly labelled.',
     faq5:'How are reviews and verification handled?', faq5a:'Reviews are submitted by users and are not pre-filled. A listing is never marked verified unless a team member has reviewed its information.',
     faq6:'Which languages can I use?', faq6a:'Choose from English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil or Telugu.',
+    faq7:'What happens after I submit a vendor registration?', faq7a:'Your details stay pending while the team reviews your submission. A listing is published only after approval and your publishing consent.',
+    faq8:'Can I book or pay through ServiceHub?', faq8a:'ServiceHub helps you discover and contact providers. Arrange bookings and payments directly with the provider.',
+    faq9:'How do I report incorrect listing information?', faq9a:'Open the provider profile and select “Report listing”. The team will review the report and update the listing if needed.',
+    faq10:'Is a provider’s availability guaranteed?', faq10a:'Availability can change. Confirm timing and service details directly with the provider before arranging a visit.',
     free:'Free basic registration', freeText:'Get your local service listed at no charge. Future local advertising and business collaborations may support the platform.',
     footer:'Connecting People with Local Services.', about:'About us', services:'Our services', contactUs:'Contact us',
-    privacy:'Privacy Policy', terms:'Terms and Conditions', copyright:'© 2026 APNA VENDOR. All Rights Reserved.',
+    privacy:'Privacy Policy', terms:'Terms and Conditions', copyright:'© 2026 ServiceHub. All Rights Reserved.',
     light:'Light mode', dark:'Dark mode', listen:'Listen', pause:'Pause', resume:'Resume', stop:'Stop reading',
     language:'Language', english:'English', hindi:'हिन्दी', vendorForm:'Vendor registration',
     vendorName:'Your name / business name', category:'Service category', locality:'Locality in Gurgaon',
@@ -282,7 +129,7 @@ const words = {
     selectVendor:'Select a vendor', feedbackPrompt:'Choose a listing to review',
     noRegisteredForReview:'Customer feedback can be submitted after a genuine vendor has registered.',
     contactSoon:'Contact details coming soon', socialSoon:'Social profiles coming soon',
-    privacyText:'Vendor registrations and preferences stay in this browser. Common assistant replies and vendor lookups are processed locally. If a secure AI service is configured, other questions may be sent to that service; avoid sharing private information.',
+    privacyText:'Vendor registrations and preferences stay in this browser. Avoid submitting sensitive personal information in public reviews or reports.',
     termsText:'Example profiles are illustrative, not real registered providers. Confirm a provider’s details before arranging a service.',
     reports:'Customer reports', feedbackManagement:'Customer review management', noReports:'No customer reports have been filed.',
     removeReview:'Remove review',
@@ -290,8 +137,8 @@ const words = {
   hi: {
     tagline:'स्थानीय सेवाओं से लोगों को जोड़ना।', location:'गुरुग्राम, हरियाणा',
     find:'सेवाएं देखें', register:'सेवा प्रदाता के रूप में जुड़ें', how:'कैसे काम करता है',
-    story:'हमारी कहानी', why:'अपना वेंडर क्यों', reviews:'ग्राहक समीक्षाएं',
-    faq:'सामान्य प्रश्न', founders:'अपना वेंडर के पीछे के लोग',
+    story:'हमारी कहानी', why:'ServiceHub क्यों', reviews:'ग्राहक समीक्षाएं',
+    faq:'सवाल-जवाब', founders:'ServiceHub के पीछे के लोग',
     heroText:'स्थानीय सेवाओं से लोगों को जोड़ना। गुरुग्राम में भरोसेमंद मोची, दर्ज़ी, इलेक्ट्रीशियन, प्लंबर और कई अन्य स्थानीय सेवा प्रदाताओं को खोजें। उनका पता, समय और संपर्क जानकारी एक ही जगह देखें।',
     searchPlaceholder:'आपको किस सेवा की ज़रूरत है?', search:'खोजें', categories:'सेवाएं देखें',
     categoriesText:'छोटी मरम्मत से लेकर घर की देखभाल तक—सब एक जगह।',
@@ -304,7 +151,7 @@ const words = {
     noResultsText:'दूसरी सेवा या इलाका खोजें, या फ़िल्टर हटाएं।',
     whyTitle:'स्थानीय सेवाएं, अब और करीब।', whyText:'स्वतंत्र सेवा प्रदाता हमारे पड़ोस को बेहतर बनाते हैं। हम उन्हें स्पष्ट जानकारी और बिना छिपे शुल्क के आसानी से खोजने में मदद करते हैं।',
     howTitle:'काम पूरा करने का आसान तरीका', step1:'अपनी ज़रूरत बताएं', step1Text:'सेवा खोजें या श्रेणियां देखें।', step2:'स्थानीय सेवा चुनें', step2Text:'सेवा, इलाका और उपलब्धता देखें।', step3:'विश्वास से संपर्क करें', step3Text:'संपर्क केवल सेवा प्रदाता की अनुमति से दिखेगा।',
-    storyTitle:'पड़ोस से शुरू हुई सोच', storyText:'APNA VENDOR लोगों को आसपास के कुशल स्वतंत्र सेवा प्रदाताओं को खोजने में मदद करने के लिए बनाया जा रहा है—खासकर उन लोगों को जिनकी ऑनलाइन मौजूदगी नहीं है। शुरुआत गुरुग्राम, हरियाणा से है। हम सहमति, स्पष्ट जानकारी और समुदाय की प्रतिक्रिया के साथ आगे बढ़ेंगे।',
+    storyTitle:'पड़ोस से शुरू हुई सोच', storyText:'ServiceHub लोगों को आसपास के कुशल स्वतंत्र सेवा प्रदाताओं को खोजने में मदद करने के लिए बनाया जा रहा है—खासकर उन लोगों को जिनकी ऑनलाइन मौजूदगी नहीं है। शुरुआत गुरुग्राम, हरियाणा से है। हम सहमति, स्पष्ट जानकारी और समुदाय की प्रतिक्रिया के साथ आगे बढ़ेंगे।',
     mission:'हमारा मिशन', missionText:'स्थानीय सेवा प्रदाताओं को खोजना आसान और सुलभ बनाना।',
     vision:'हमारी सोच', visionText:'स्थानीय सेवा प्रदाताओं को खोजने और उनसे जुड़ने का एक भरोसेमंद मंच।',
     reviewsTitle:'असली ग्राहकों की सच्ची प्रतिक्रिया', reviewsText:'रेटिंग ग्राहक की प्रतिक्रिया के बाद ही दिखती है। ग्राहक समीक्षाएं पहले से नहीं जोड़ी जातीं।',
@@ -317,10 +164,14 @@ const words = {
     faq4:'क्या पंजीकरण मुफ़्त है?', faq4a:'हां। सामान्य पंजीकरण मुफ़्त है। भविष्य में वैकल्पिक फीचर लिस्टिंग को स्पष्ट रूप से बताया जाएगा।',
     faq5:'समीक्षा और सत्यापन कैसे होते हैं?', faq5a:'समीक्षाएं उपयोगकर्ता भेजते हैं; पहले से कोई समीक्षा नहीं जोड़ी गई। टीम द्वारा जानकारी की समीक्षा के बिना किसी लिस्टिंग को सत्यापित नहीं कहा जाता।',
     faq6:'कौन सी भाषाएं उपलब्ध हैं?', faq6a:'अंग्रेज़ी, हिंदी, पंजाबी, उर्दू, गुजराती, बंगाली, मराठी, तमिल या तेलुगु चुनें।',
+    faq7:'सेवा प्रदाता का पंजीकरण भेजने के बाद क्या होता है?', faq7a:'टीम आपकी जानकारी की समीक्षा करती है। स्वीकृति और आपकी सहमति के बाद ही प्रोफ़ाइल प्रकाशित होती है।',
+    faq8:'क्या ServiceHub पर बुकिंग या भुगतान कर सकते हैं?', faq8a:'ServiceHub सेवा प्रदाताओं को खोजने और उनसे संपर्क करने में मदद करता है। बुकिंग और भुगतान सीधे प्रदाता से करें।',
+    faq9:'गलत जानकारी वाली लिस्टिंग की रिपोर्ट कैसे करें?', faq9a:'प्रदाता की प्रोफ़ाइल खोलकर “लिस्टिंग रिपोर्ट करें” चुनें। टीम रिपोर्ट की समीक्षा करेगी और ज़रूरत पड़ने पर जानकारी सुधारेगी।',
+    faq10:'क्या प्रदाता की उपलब्धता की गारंटी है?', faq10a:'उपलब्धता बदल सकती है। मिलने की योजना बनाने से पहले समय और सेवा की जानकारी प्रदाता से सीधे पक्की करें।',
     free:'मुफ़्त सामान्य पंजीकरण', freeText:'अपनी स्थानीय सेवा मुफ़्त में सूचीबद्ध करें। भविष्य में स्थानीय विज्ञापन और व्यावसायिक सहयोग से प्लेटफ़ॉर्म को समर्थन मिल सकता है।',
     footer:'स्थानीय सेवाओं से लोगों को जोड़ना।', about:'हमारे बारे में', services:'हमारी सेवाएं', contactUs:'संपर्क करें',
     demoDisclaimer:'केवल उदाहरण—वास्तविक पंजीकृत सेवा प्रदाता नहीं। दूरी मध्य गुरुग्राम से मोटा अनुमान है। संपर्क और ग्राहक समीक्षाएं गढ़ी नहीं गई हैं।',
-    privacy:'गोपनीयता नीति', terms:'नियम और शर्तें', copyright:'© 2026 APNA VENDOR. सर्वाधिकार सुरक्षित।',
+    privacy:'गोपनीयता नीति', terms:'नियम और शर्तें', copyright:'© 2026 ServiceHub. सर्वाधिकार सुरक्षित।',
     light:'लाइट मोड', dark:'डार्क मोड', listen:'सुनें', pause:'रोकें', resume:'जारी रखें', stop:'पढ़ना रोकें',
     language:'भाषा', english:'English', hindi:'हिन्दी', vendorForm:'सेवा प्रदाता पंजीकरण',
     vendorName:'आपका नाम / व्यवसाय का नाम', category:'सेवा श्रेणी', locality:'गुरुग्राम का इलाका',
@@ -338,7 +189,7 @@ const words = {
     selectVendor:'सेवा प्रदाता चुनें', feedbackPrompt:'समीक्षा के लिए लिस्टिंग चुनें',
     noRegisteredForReview:'वास्तविक सेवा प्रदाता के पंजीकरण के बाद ग्राहक प्रतिक्रिया भेजी जा सकेगी।',
     contactSoon:'संपर्क विवरण जल्द उपलब्ध होंगे', socialSoon:'सोशल प्रोफ़ाइल जल्द उपलब्ध होंगी',
-    privacyText:'सेवा प्रदाता का पंजीकरण और प्राथमिकताएं इसी ब्राउज़र में रहती हैं। आम जवाब और वेंडर खोज इसी डिवाइस पर होते हैं। सुरक्षित AI सेवा जुड़ी हो तो दूसरे सवाल वहां भेजे जा सकते हैं; निजी जानकारी साझा न करें।',
+    privacyText:'सेवा प्रदाता का पंजीकरण और प्राथमिकताएं इसी ब्राउज़र में रहती हैं। सार्वजनिक समीक्षा या रिपोर्ट में संवेदनशील निजी जानकारी न भेजें।',
     termsText:'नमूना प्रोफ़ाइल काल्पनिक उदाहरण हैं, वास्तविक पंजीकृत सेवा प्रदाता नहीं। सेवा तय करने से पहले प्रदाता की जानकारी की पुष्टि करें।',
     reports:'ग्राहक रिपोर्ट', feedbackManagement:'ग्राहक समीक्षाओं का प्रबंधन', noReports:'अभी कोई ग्राहक रिपोर्ट नहीं है।',
     removeReview:'समीक्षा हटाएं', markFeatured:'विशेष लिस्टिंग',
@@ -349,7 +200,7 @@ const additionalWords = {
   pa: {
     tagline:'ਲੋਕਾਂ ਨੂੰ ਸਥਾਨਕ ਸੇਵਾਵਾਂ ਨਾਲ ਜੋੜਨਾ।', location:'ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ',
     find:'ਸੇਵਾਵਾਂ ਵੇਖੋ', register:'ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਵਜੋਂ ਰਜਿਸਟਰ ਕਰੋ', how:'ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ',
-    story:'ਸਾਡੀ ਕਹਾਣੀ', why:'ਅਪਨਾ ਵੈਂਡਰ ਕਿਉਂ', reviews:'ਗਾਹਕਾਂ ਦੀਆਂ ਸਮੀਖਿਆਵਾਂ', faq:'ਆਮ ਸਵਾਲ',
+    story:'ਸਾਡੀ ਕਹਾਣੀ', why:'ServiceHub ਕਿਉਂ', reviews:'ਗਾਹਕਾਂ ਦੀਆਂ ਸਮੀਖਿਆਵਾਂ', faq:'ਸਵਾਲ-ਜਵਾਬ',
     heroText:'ਲੋਕਾਂ ਨੂੰ ਸਥਾਨਕ ਸੇਵਾਵਾਂ ਨਾਲ ਜੋੜਨਾ। ਗੁਰੂਗ੍ਰਾਮ ਵਿੱਚ ਭਰੋਸੇਯੋਗ ਮੋਚੀ, ਦਰਜ਼ੀ, ਇਲੈਕਟ੍ਰੀਸ਼ੀਅਨ, ਪਲੰਬਰ ਅਤੇ ਹੋਰ ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਲੱਭੋ। ਉਨ੍ਹਾਂ ਦਾ ਪਤਾ, ਸਮਾਂ ਅਤੇ ਸੰਪਰਕ ਜਾਣਕਾਰੀ ਇੱਕ ਥਾਂ ਵੇਖੋ।',
     searchPlaceholder:'ਤੁਹਾਨੂੰ ਕਿਹੜੀ ਸੇਵਾ ਚਾਹੀਦੀ ਹੈ?', categories:'ਸੇਵਾਵਾਂ ਵੇਖੋ',
     categoriesText:'ਛੋਟੀ ਮੁਰੰਮਤ ਤੋਂ ਘਰ ਦੀ ਦੇਖਭਾਲ ਤੱਕ—ਸਭ ਕੁਝ ਇੱਕ ਥਾਂ।',
@@ -372,7 +223,7 @@ const additionalWords = {
   ur: {
     tagline:'لوگوں کو مقامی خدمات سے جوڑنا۔', location:'گڑگاؤں، ہریانہ',
     find:'خدمات دیکھیں', register:'سروس فراہم کنندہ کے طور پر رجسٹر کریں', how:'یہ کیسے کام کرتا ہے',
-    story:'ہماری کہانی', why:'اپنا وینڈر کیوں', reviews:'گاہکوں کے جائزے', faq:'اکثر پوچھے گئے سوالات',
+    story:'ہماری کہانی', why:'ServiceHub کیوں', reviews:'گاہکوں کے جائزے', faq:'سوال و جواب',
     heroText:'لوگوں کو مقامی خدمات سے جوڑنا۔ گڑگاؤں میں قابلِ اعتماد موچی، درزی، الیکٹریشن، پلمبر اور بہت سے دوسرے مقامی خدمت فراہم کنندگان تلاش کریں۔ ان کا پتہ، اوقات اور رابطے کی معلومات ایک جگہ دیکھیں۔',
     searchPlaceholder:'آپ کو کس سروس کی ضرورت ہے؟', categories:'سروسز دیکھیں',
     categoriesText:'چھوٹی مرمت سے گھر کی دیکھ بھال تک—سب ایک جگہ۔',
@@ -570,7 +421,7 @@ const localizedHomeCopy = {
     clearFilters:'ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ', myFavourites:'ਮੇਰੇ ਮਨਪਸੰਦ',
     businessEyebrow:'ਜ਼ਿੰਮੇਵਾਰੀ ਨਾਲ ਵਿਕਾਸ', featuredListings:'ਚੁਣੀਆਂ ਲਿਸਟਿੰਗਾਂ',
     optionalVisibility:'ਵਿਕਲਪਿਕ ਦਿੱਖ', localAds:'ਸਥਾਨਕ ਇਸ਼ਤਿਹਾਰ',
-    storyText:'APNA VENDOR ਲੋਕਾਂ ਨੂੰ ਆਪਣੇ ਨੇੜੇ ਦੇ ਹੁਨਰਮੰਦ, ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਲਈ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ, ਖ਼ਾਸ ਕਰਕੇ ਉਹਨਾਂ ਨੂੰ ਜਿਨ੍ਹਾਂ ਦੀ ਆਨਲਾਈਨ ਮੌਜੂਦਗੀ ਨਹੀਂ। ਸ਼ੁਰੂਆਤ ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ ਤੋਂ ਹੈ।',
+    storyText:'ServiceHub ਲੋਕਾਂ ਨੂੰ ਆਪਣੇ ਨੇੜੇ ਦੇ ਹੁਨਰਮੰਦ, ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਲਈ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ, ਖ਼ਾਸ ਕਰਕੇ ਉਹਨਾਂ ਨੂੰ ਜਿਨ੍ਹਾਂ ਦੀ ਆਨਲਾਈਨ ਮੌਜੂਦਗੀ ਨਹੀਂ। ਸ਼ੁਰੂਆਤ ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ ਤੋਂ ਹੈ।',
     missionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣਾ ਆਸਾਨ ਅਤੇ ਸੁਲਭ ਬਣਾਉਣਾ।',
     visionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਅਤੇ ਜੁੜਨ ਲਈ ਭਰੋਸੇਯੋਗ ਥਾਂ।',
     whyText:'ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਸਾਡੇ ਇਲਾਕਿਆਂ ਨੂੰ ਚਲਾਉਣ ਵਿੱਚ ਅਹਿਮ ਹਨ। ਅਸੀਂ ਸਪਸ਼ਟ ਜਾਣਕਾਰੀ ਨਾਲ ਉਨ੍ਹਾਂ ਨੂੰ ਲੱਭਣਾ ਆਸਾਨ ਬਣਾਉਂਦੇ ਹਾਂ।',
@@ -594,7 +445,7 @@ const localizedHomeCopy = {
     clearFilters:'فلٹر صاف کریں', myFavourites:'پسندیدہ',
     businessEyebrow:'ذمہ داری کے ساتھ ترقی', featuredListings:'نمایاں فہرستیں',
     optionalVisibility:'اختیاری نمایاں جگہ', localAds:'مقامی اشتہارات',
-    storyText:'APNA VENDOR لوگوں کو اپنے آس پاس کے ہنرمند، خود مختار خدمت فراہم کنندگان تلاش کرنے میں مدد دینے کے لیے بنایا جا رہا ہے، خاص طور پر وہ لوگ جن کی آن لائن موجودگی نہیں۔ آغاز گڑگاؤں، ہریانہ سے ہے۔',
+    storyText:'ServiceHub لوگوں کو اپنے آس پاس کے ہنرمند، خود مختار خدمت فراہم کنندگان تلاش کرنے میں مدد دینے کے لیے بنایا جا رہا ہے، خاص طور پر وہ لوگ جن کی آن لائن موجودگی نہیں۔ آغاز گڑگاؤں، ہریانہ سے ہے۔',
     missionText:'مقامی خدمت فراہم کنندگان کی تلاش کو آسان اور قابل رسائی بنانا۔',
     visionText:'مقامی خدمت فراہم کنندگان کو تلاش کرنے اور رابطہ کرنے کی قابل اعتماد جگہ۔',
     whyText:'آزاد خدمت فراہم کنندگان ہمارے محلوں کو بہتر بناتے ہیں۔ ہم واضح معلومات کے ساتھ انہیں تلاش کرنا آسان بناتے ہیں۔',
@@ -702,7 +553,7 @@ const localizedHomeCopy = {
 }
 const localizedSections = {
   pa: {
-    storyText:'APNA VENDOR ਲੋਕਾਂ ਨੂੰ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਹੁਨਰਮੰਦ, ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਲਈ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ, ਖ਼ਾਸ ਕਰਕੇ ਉਹਨਾਂ ਨੂੰ ਜਿਨ੍ਹਾਂ ਦੀ ਆਨਲਾਈਨ ਮੌਜੂਦਗੀ ਨਹੀਂ। ਸ਼ੁਰੂਆਤ ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ ਤੋਂ ਹੈ।',
+    storyText:'ServiceHub ਲੋਕਾਂ ਨੂੰ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਹੁਨਰਮੰਦ, ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਲਈ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ, ਖ਼ਾਸ ਕਰਕੇ ਉਹਨਾਂ ਨੂੰ ਜਿਨ੍ਹਾਂ ਦੀ ਆਨਲਾਈਨ ਮੌਜੂਦਗੀ ਨਹੀਂ। ਸ਼ੁਰੂਆਤ ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ ਤੋਂ ਹੈ।',
     missionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣਾ ਆਸਾਨ ਅਤੇ ਸੁਲਭ ਬਣਾਉਣਾ।', visionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਅਤੇ ਜੁੜਨ ਲਈ ਭਰੋਸੇਯੋਗ ਥਾਂ।',
     step1:'ਆਪਣੀ ਲੋੜ ਦੱਸੋ',step1Text:'ਸੇਵਾ ਲੱਭੋ ਜਾਂ ਸ਼੍ਰੇਣੀਆਂ ਵੇਖੋ।',step2:'ਸਥਾਨਕ ਸੇਵਾ ਚੁਣੋ',step2Text:'ਸੇਵਾ, ਇਲਾਕਾ ਅਤੇ ਉਪਲਬਧਤਾ ਵੇਖੋ।',step3:'ਭਰੋਸੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ',step3Text:'ਸੰਪਰਕ ਸਿਰਫ਼ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੀ ਇਜਾਜ਼ਤ ਨਾਲ ਦਿਖੇਗਾ।',
     reviewsText:'ਰੇਟਿੰਗ ਸਿਰਫ਼ ਗਾਹਕ ਵੱਲੋਂ ਸਮੀਖਿਆ ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਦਿਖਦੀ ਹੈ। ਪਹਿਲਾਂ ਤੋਂ ਕੋਈ ਸਮੀਖਿਆ ਨਹੀਂ ਜੋੜੀ ਗਈ।',
@@ -713,9 +564,13 @@ const localizedSections = {
     faq4:'ਕੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ?',faq4a:'ਹਾਂ, ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ। ਭਵਿੱਖ ਦੀ ਵਿਸ਼ੇਸ਼ ਦਿੱਖ ਵਿਕਲਪਿਕ ਰਹੇਗੀ।',
     faq5:'ਸਮੀਖਿਆ ਅਤੇ ਜਾਂਚ ਕਿਵੇਂ ਹੁੰਦੀ ਹੈ?',faq5a:'ਸਮੀਖਿਆਵਾਂ ਗਾਹਕ ਭੇਜਦੇ ਹਨ, ਪਹਿਲਾਂ ਤੋਂ ਨਹੀਂ ਜੋੜੀਆਂ ਜਾਂਦੀਆਂ। ਜਾਂਚ ਤੋਂ ਬਿਨਾਂ ਪ੍ਰੋਫ਼ਾਈਲ ਨੂੰ ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਕਿਹਾ ਜਾਂਦਾ।',
     faq6:'ਕਿਹੜੀਆਂ ਭਾਸ਼ਾਵਾਂ ਉਪਲਬਧ ਹਨ?',faq6a:'ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ, ਪੰਜਾਬੀ, ਉਰਦੂ, ਗੁਜਰਾਤੀ, ਬੰਗਾਲੀ, ਮਰਾਠੀ, ਤਮਿਲ ਜਾਂ ਤੇਲਗੂ ਚੁਣੋ।',
+    faq7:'ਵੈਂਡਰ ਵਜੋਂ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਕੀ ਹੁੰਦਾ ਹੈ?',faq7a:'ਟੀਮ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਜਾਂਚ ਕਰਦੀ ਹੈ। ਮਨਜ਼ੂਰੀ ਅਤੇ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਪ੍ਰੋਫ਼ਾਈਲ ਪ੍ਰਕਾਸ਼ਿਤ ਹੁੰਦੀ ਹੈ।',
+    faq8:'ਕੀ ServiceHub ਰਾਹੀਂ ਬੁਕਿੰਗ ਜਾਂ ਭੁਗਤਾਨ ਕਰ ਸਕਦੇ ਹਾਂ?',faq8a:'ServiceHub ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਲੱਭਣ ਅਤੇ ਸੰਪਰਕ ਕਰਨ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ। ਬੁਕਿੰਗ ਅਤੇ ਭੁਗਤਾਨ ਸਿੱਧੇ ਪ੍ਰਦਾਤਾ ਨਾਲ ਕਰੋ।',
+    faq9:'ਗਲਤ ਲਿਸਟਿੰਗ ਜਾਣਕਾਰੀ ਦੀ ਰਿਪੋਰਟ ਕਿਵੇਂ ਕਰਾਂ?',faq9a:'ਪ੍ਰੋਫ਼ਾਈਲ ਖੋਲ੍ਹੋ ਅਤੇ “Report listing” ਚੁਣੋ। ਟੀਮ ਰਿਪੋਰਟ ਦੀ ਜਾਂਚ ਕਰੇਗੀ।',
+    faq10:'ਕੀ ਪ੍ਰਦਾਤਾ ਦੀ ਉਪਲਬਧਤਾ ਦੀ ਗਾਰੰਟੀ ਹੈ?',faq10a:'ਉਪਲਬਧਤਾ ਬਦਲ ਸਕਦੀ ਹੈ। ਮਿਲਣ ਦਾ ਸਮਾਂ ਅਤੇ ਸੇਵਾ ਸਿੱਧੇ ਪ੍ਰਦਾਤਾ ਨਾਲ ਪੱਕੀ ਕਰੋ।',
   },
   ur: {
-    storyText:'APNA VENDOR لوگوں کو اپنے آس پاس کے ہنرمند، خود مختار خدمت فراہم کنندگان تلاش کرنے میں مدد دینے کے لیے بنایا جا رہا ہے، خاص طور پر وہ لوگ جن کی آن لائن موجودگی نہیں۔ آغاز گڑگاؤں، ہریانہ سے ہے۔',
+    storyText:'ServiceHub لوگوں کو اپنے آس پاس کے ہنرمند، خود مختار خدمت فراہم کنندگان تلاش کرنے میں مدد دینے کے لیے بنایا جا رہا ہے، خاص طور پر وہ لوگ جن کی آن لائن موجودگی نہیں۔ آغاز گڑگاؤں، ہریانہ سے ہے۔',
     missionText:'مقامی خدمت فراہم کنندگان کی تلاش کو آسان اور قابل رسائی بنانا۔',visionText:'مقامی خدمت فراہم کنندگان کو تلاش کرنے اور رابطہ کرنے کی قابل اعتماد جگہ۔',
     step1:'اپنی ضرورت بتائیں',step1Text:'سروس تلاش کریں یا اقسام دیکھیں۔',step2:'مقامی فراہم کنندہ چنیں',step2Text:'سروس، علاقہ اور دستیابی دیکھیں۔',step3:'اعتماد سے رابطہ کریں',step3Text:'رابطہ صرف فراہم کنندہ کی اجازت سے دکھایا جائے گا۔',
     reviewsText:'درجہ بندی صرف گاہک کی رائے جمع ہونے کے بعد دکھائی جاتی ہے۔ پہلے سے کوئی جائزہ شامل نہیں کیا گیا۔',
@@ -726,9 +581,13 @@ const localizedSections = {
     faq4:'کیا رجسٹریشن مفت ہے؟',faq4a:'جی ہاں، بنیادی رجسٹریشن مفت ہے۔ مستقبل کی نمایاں جگہ اختیاری ہوگی۔',
     faq5:'جائزے اور تصدیق کیسے ہوتی ہے؟',faq5a:'جائزے صارفین جمع کرتے ہیں؛ پہلے سے شامل نہیں ہوتے۔ جانچ کے بغیر کسی فہرست کو تصدیق شدہ نہیں کہا جاتا۔',
     faq6:'کون سی زبانیں دستیاب ہیں؟',faq6a:'انگریزی، ہندی، پنجابی، اردو، گجراتی، بنگالی، مراٹھی، تمل یا تیلگو منتخب کریں۔',
+    faq7:'وینڈر رجسٹریشن جمع کرانے کے بعد کیا ہوتا ہے؟',faq7a:'ٹیم آپ کی معلومات کا جائزہ لیتی ہے۔ منظوری اور آپ کی رضامندی کے بعد ہی پروفائل شائع ہوتی ہے۔',
+    faq8:'کیا ServiceHub کے ذریعے بکنگ یا ادائیگی ہو سکتی ہے؟',faq8a:'ServiceHub فراہم کنندگان کو تلاش اور ان سے رابطہ کرنے میں مدد دیتا ہے۔ بکنگ اور ادائیگی براہ راست فراہم کنندہ سے کریں۔',
+    faq9:'غلط فہرستی معلومات کی رپورٹ کیسے کریں؟',faq9a:'فراہم کنندہ کا پروفائل کھولیں اور “Report listing” منتخب کریں۔ ٹیم رپورٹ کا جائزہ لے گی۔',
+    faq10:'کیا فراہم کنندہ کی دستیابی یقینی ہے؟',faq10a:'دستیابی بدل سکتی ہے۔ وقت اور خدمت کی تفصیلات براہ راست فراہم کنندہ سے طے کریں۔',
   },
   gu: {
-    storyText:'APNA VENDOR લોકોને આસપાસના કુશળ સ્વતંત્ર સેવા પ્રદાતાઓ શોધવામાં મદદ કરવા માટે બનાવવામાં આવી રહ્યું છે, ખાસ કરીને જેમની ઓનલાઈન હાજરી નથી. શરૂઆત ગુરુગ્રામ, હરિયાણાથી છે.',
+    storyText:'ServiceHub લોકોને આસપાસના કુશળ સ્વતંત્ર સેવા પ્રદાતાઓ શોધવામાં મદદ કરવા માટે બનાવવામાં આવી રહ્યું છે, ખાસ કરીને જેમની ઓનલાઈન હાજરી નથી. શરૂઆત ગુરુગ્રામ, હરિયાણાથી છે.',
     missionText:'સ્થાનિક સેવા પ્રદાતાઓ શોધવાનું સરળ અને સુલભ બનાવવું.',visionText:'સ્થાનિક સેવા પ્રદાતાઓને શોધવા અને જોડાવા માટે વિશ્વસનીય સ્થળ.',
     step1:'તમારી જરૂરિયાત જણાવો',step1Text:'સેવા શોધો અથવા શ્રેણીઓ જુઓ.',step2:'સ્થાનિક સેવા પસંદ કરો',step2Text:'સેવા, વિસ્તાર અને ઉપલબ્ધતા જુઓ.',step3:'વિશ્વાસથી સંપર્ક કરો',step3Text:'સંપર્કની વિગતો પ્રદાતાની મંજૂરીથી જ દેખાશે.',
     reviewsText:'ગ્રાહક સમીક્ષા મોકલે પછી જ રેટિંગ દેખાય છે. કોઈ સમીક્ષા અગાઉથી ઉમેરાતી નથી.',
@@ -739,9 +598,13 @@ const localizedSections = {
     faq4:'નોંધણી મફત છે?',faq4a:'હા, મૂળભૂત નોંધણી મફત છે. ભવિષ્યમાં વિશેષ સ્થાન વૈકલ્પિક રહેશે.',
     faq5:'સમીક્ષા અને ચકાસણી કેવી રીતે થાય છે?',faq5a:'સમીક્ષાઓ વપરાશકર્તાઓ મોકલે છે; અગાઉથી ઉમેરાતી નથી. તપાસ વિના યાદીને ચકાસેલી કહેવાતી નથી.',
     faq6:'કઈ ભાષાઓ ઉપલબ્ધ છે?',faq6a:'અંગ્રેજી, હિન્દી, પંજાબી, ઉર્દૂ, ગુજરાતી, બંગાળી, મરાઠી, તમિલ અથવા તેલુગુ પસંદ કરો.',
+    faq7:'સેવા પ્રદાતા તરીકે નોંધણી મોકલ્યા પછી શું થાય છે?',faq7a:'ટીમ તમારી માહિતીની સમીક્ષા કરે છે. મંજૂરી અને તમારી સંમતિ પછી જ પ્રોફાઇલ પ્રકાશિત થાય છે.',
+    faq8:'શું ServiceHub પર બુકિંગ અથવા ચુકવણી કરી શકાય?',faq8a:'ServiceHub પ્રદાતાઓને શોધવા અને સંપર્ક કરવામાં મદદ કરે છે. બુકિંગ અને ચુકવણી સીધી પ્રદાતા સાથે કરો.',
+    faq9:'ખોટી લિસ્ટિંગની જાણ કેવી રીતે કરું?',faq9a:'પ્રોફાઇલ ખોલીને “Report listing” પસંદ કરો. ટીમ રિપોર્ટની સમીક્ષા કરશે.',
+    faq10:'શું પ્રદાતાની ઉપલબ્ધતાની ખાતરી છે?',faq10a:'ઉપલબ્ધતા બદલાઈ શકે છે. સમય અને સેવાની વિગતો પ્રદાતા સાથે સીધી નક્કી કરો.',
   },
   bn: {
-    storyText:'APNA VENDOR আশেপাশের দক্ষ স্বাধীন পরিষেবা প্রদানকারীদের খুঁজে পেতে মানুষকে সাহায্য করার জন্য তৈরি হচ্ছে, বিশেষত যাঁদের অনলাইন উপস্থিতি নেই। শুরু হচ্ছে হরিয়ানার গুরগাঁও থেকে।',
+    storyText:'ServiceHub আশেপাশের দক্ষ স্বাধীন পরিষেবা প্রদানকারীদের খুঁজে পেতে মানুষকে সাহায্য করার জন্য তৈরি হচ্ছে, বিশেষত যাঁদের অনলাইন উপস্থিতি নেই। শুরু হচ্ছে হরিয়ানার গুরগাঁও থেকে।',
     missionText:'স্থানীয় পরিষেবা প্রদানকারীদের খুঁজে পাওয়া সহজ ও সবার জন্য সহজলভ্য করা।',visionText:'স্থানীয় পরিষেবা প্রদানকারীদের খুঁজে পাওয়া ও যোগাযোগের একটি নির্ভরযোগ্য স্থান।',
     step1:'আপনার প্রয়োজন জানান',step1Text:'পরিষেবা খুঁজুন অথবা বিভাগ দেখুন।',step2:'স্থানীয় প্রদানকারী বাছুন',step2Text:'পরিষেবা, এলাকা ও উপলভ্যতা দেখুন।',step3:'নিশ্চিন্তে যোগাযোগ করুন',step3Text:'প্রদানকারীর অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।',
     reviewsText:'গ্রাহক মতামত জমা দেওয়ার পরেই রেটিং দেখা যায়। আগে থেকে কোনো পর্যালোচনা যোগ করা হয় না।',
@@ -752,9 +615,13 @@ const localizedSections = {
     faq4:'নিবন্ধন কি বিনামূল্যে?',faq4a:'হ্যাঁ, মৌলিক নিবন্ধন বিনামূল্যে। ভবিষ্যতের বিশেষ দৃশ্যমানতা ঐচ্ছিক।',
     faq5:'পর্যালোচনা ও যাচাই কীভাবে হয়?',faq5a:'ব্যবহারকারীরা পর্যালোচনা জমা দেন; আগে থেকে কিছু যোগ করা হয় না। যাচাই ছাড়া কোনো তালিকাকে যাচাইকৃত বলা হয় না।',
     faq6:'কোন ভাষাগুলি ব্যবহার করা যাবে?',faq6a:'ইংরেজি, হিন্দি, পাঞ্জাবি, উর্দু, গুজরাটি, বাংলা, মারাঠি, তামিল বা তেলুগু বেছে নিন।',
+    faq7:'পরিষেবা প্রদানকারী হিসেবে নিবন্ধন জমা দিলে এরপর কী হয়?',faq7a:'দল আপনার তথ্য পর্যালোচনা করে। অনুমোদন ও আপনার সম্মতির পরেই প্রোফাইল প্রকাশিত হয়।',
+    faq8:'ServiceHub-এ কি বুকিং বা পেমেন্ট করা যায়?',faq8a:'ServiceHub প্রদানকারী খুঁজে যোগাযোগ করতে সাহায্য করে। বুকিং ও পেমেন্ট সরাসরি প্রদানকারীর সঙ্গে করুন।',
+    faq9:'ভুল তালিকার তথ্য কীভাবে জানাব?',faq9a:'প্রোফাইল খুলে “Report listing” নির্বাচন করুন। দল রিপোর্টটি পর্যালোচনা করবে।',
+    faq10:'প্রদানকারীর পরিষেবা পাওয়া নিশ্চিত কি?',faq10a:'উপলভ্যতা বদলাতে পারে। সময় ও পরিষেবার বিবরণ সরাসরি প্রদানকারীর সঙ্গে নিশ্চিত করুন।',
   },
   mr: {
-    storyText:'APNA VENDOR लोकांना त्यांच्या परिसरातील कुशल स्वतंत्र सेवा प्रदाते शोधण्यात मदत करण्यासाठी तयार होत आहे, विशेषतः ज्यांची ऑनलाइन उपस्थिती नाही. सुरुवात गुरुग्राम, हरियाणा येथून आहे.',
+    storyText:'ServiceHub लोकांना त्यांच्या परिसरातील कुशल स्वतंत्र सेवा प्रदाते शोधण्यात मदत करण्यासाठी तयार होत आहे, विशेषतः ज्यांची ऑनलाइन उपस्थिती नाही. सुरुवात गुरुग्राम, हरियाणा येथून आहे.',
     missionText:'स्थानिक सेवा प्रदाते शोधणे सोपे आणि सर्वांसाठी सुलभ करणे.',visionText:'स्थानिक सेवा प्रदाते शोधण्यासाठी आणि संपर्क साधण्यासाठी विश्वासार्ह ठिकाण.',
     step1:'तुमची गरज सांगा',step1Text:'सेवा शोधा किंवा प्रकार पाहा.',step2:'स्थानिक सेवा निवडा',step2Text:'सेवा, परिसर आणि उपलब्धता पाहा.',step3:'विश्वासाने संपर्क करा',step3Text:'सेवा प्रदात्याच्या परवानगीनेच संपर्क तपशील दिसतात.',
     reviewsText:'ग्राहक अभिप्राय दिल्यानंतरच रेटिंग दिसते. आधीपासून कोणताही अभिप्राय जोडलेला नाही.',
@@ -765,9 +632,13 @@ const localizedSections = {
     faq4:'नोंदणी विनामूल्य आहे का?',faq4a:'होय, मूलभूत नोंदणी विनामूल्य आहे. भविष्यातील ठळक स्थान ऐच्छिक असेल.',
     faq5:'अभिप्राय आणि पडताळणी कशी होते?',faq5a:'अभिप्राय वापरकर्ते देतात; आधीपासून जोडलेला नसतो. तपासणीशिवाय नोंद पडताळलेली म्हणत नाही.',
     faq6:'कोणत्या भाषा उपलब्ध आहेत?',faq6a:'इंग्रजी, हिंदी, पंजाबी, उर्दू, गुजराती, बंगाली, मराठी, तमिळ किंवा तेलुगू निवडा.',
+    faq7:'सेवा प्रदात्याची नोंदणी पाठवल्यानंतर काय होते?',faq7a:'पथक तुमची माहिती तपासते. मंजुरी आणि तुमच्या संमतीनंतरच प्रोफाइल प्रकाशित होते.',
+    faq8:'ServiceHub वर बुकिंग किंवा पेमेंट करता येते का?',faq8a:'ServiceHub सेवा प्रदाते शोधण्यात आणि संपर्क करण्यात मदत करते. बुकिंग आणि पेमेंट थेट प्रदात्याशी करा.',
+    faq9:'चुकीच्या यादीची तक्रार कशी करावी?',faq9a:'प्रोफाइल उघडून “Report listing” निवडा. पथक तक्रारीची तपासणी करेल.',
+    faq10:'प्रदात्याची उपलब्धता निश्चित असते का?',faq10a:'उपलब्धता बदलू शकते. वेळ आणि सेवेची माहिती थेट प्रदात्याकडून निश्चित करा.',
   },
   ta: {
-    storyText:'APNA VENDOR, அருகிலுள்ள திறமையான சுயாதீன சேவை வழங்குநர்களைக் கண்டறிய மக்களுக்கு உதவ உருவாக்கப்படுகிறது; குறிப்பாக இணையத்தில் இல்லாதவர்களுக்கு. ஹரியானாவின் குருகிராமில் தொடங்குகிறோம்.',
+    storyText:'ServiceHub, அருகிலுள்ள திறமையான சுயாதீன சேவை வழங்குநர்களைக் கண்டறிய மக்களுக்கு உதவ உருவாக்கப்படுகிறது; குறிப்பாக இணையத்தில் இல்லாதவர்களுக்கு. ஹரியானாவின் குருகிராமில் தொடங்குகிறோம்.',
     missionText:'உள்ளூர் சேவை வழங்குநர்களைக் கண்டறிவதை எளிதாகவும் அணுகக்கூடியதாகவும் மாற்றுதல்.',visionText:'உள்ளூர் சேவை வழங்குநர்களைக் கண்டறிந்து தொடர்புகொள்ள நம்பகமான இடம்.',
     step1:'உங்கள் தேவையைச் சொல்லுங்கள்',step1Text:'சேவையைத் தேடுங்கள் அல்லது வகைகளைப் பாருங்கள்.',step2:'உள்ளூர் சேவையைத் தேர்ந்தெடுங்கள்',step2Text:'சேவை, பகுதி மற்றும் கிடைக்கும் நிலையைப் பாருங்கள்.',step3:'நம்பிக்கையுடன் தொடர்புகொள்ளுங்கள்',step3Text:'வழங்குநரின் அனுமதி இருந்தால் மட்டுமே தொடர்பு விவரங்கள் காட்டப்படும்.',
     reviewsText:'வாடிக்கையாளர் கருத்து சமர்ப்பித்த பிறகே மதிப்பீடு தோன்றும். முன்கூட்டியே கருத்துகள் சேர்க்கப்படுவதில்லை.',
@@ -778,9 +649,13 @@ const localizedSections = {
     faq4:'பதிவு இலவசமா?',faq4a:'ஆம், அடிப்படைப் பதிவு இலவசம். எதிர்காலச் சிறப்புத் தெரிவு விருப்பமானதாக இருக்கும்.',
     faq5:'கருத்துகளும் சரிபார்ப்பும் எப்படிச் செயல்படும்?',faq5a:'பயனர்கள் கருத்துகளைச் சமர்ப்பிக்கிறார்கள்; முன்கூட்டியே சேர்க்கப்படுவதில்லை. சரிபார்க்காமல் பட்டியல் உறுதிப்படுத்தப்பட்டதாகக் காட்டப்படாது.',
     faq6:'எந்த மொழிகளைப் பயன்படுத்தலாம்?',faq6a:'ஆங்கிலம், இந்தி, பஞ்சாபி, உருது, குஜராத்தி, பெங்காலி, மராத்தி, தமிழ் அல்லது தெலுங்கைத் தேர்ந்தெடுக்கவும்.',
+    faq7:'சேவை வழங்குநர் பதிவைச் சமர்ப்பித்த பிறகு என்ன நடக்கும்?',faq7a:'குழு உங்கள் தகவலைச் சரிபார்க்கும். ஒப்புதல் மற்றும் உங்கள் சம்மதத்திற்குப் பிறகே சுயவிவரம் வெளியிடப்படும்.',
+    faq8:'ServiceHub மூலம் முன்பதிவு அல்லது பணம் செலுத்த முடியுமா?',faq8a:'சேவை வழங்குநர்களைக் கண்டறிந்து தொடர்புகொள்ள ServiceHub உதவுகிறது. முன்பதிவையும் கட்டணத்தையும் வழங்குநருடன் நேரடியாக ஏற்பாடு செய்யுங்கள்.',
+    faq9:'தவறான பட்டியல் தகவலை எப்படிப் புகாரளிப்பது?',faq9a:'சுயவிவரத்தைத் திறந்து “Report listing” என்பதைத் தேர்ந்தெடுக்கவும். குழு புகாரை மதிப்பாய்வு செய்யும்.',
+    faq10:'வழங்குநரின் கிடைக்கும் நேரம் உறுதியானதா?',faq10a:'கிடைக்கும் நிலை மாறலாம். நேரத்தையும் சேவை விவரங்களையும் வழங்குநரிடம் நேரடியாக உறுதிப்படுத்துங்கள்.',
   },
   te: {
-    storyText:'APNA VENDOR, ముఖ్యంగా ఆన్‌లైన్‌లో లేని నైపుణ్యం కలిగిన స్వతంత్ర స్థానిక సేవా ప్రదాతలను ప్రజలు కనుగొనడంలో సహాయపడేందుకు రూపొందుతోంది. హర్యానాలోని గురుగ్రామ్‌లో ప్రారంభిస్తున్నాం.',
+    storyText:'ServiceHub, ముఖ్యంగా ఆన్‌లైన్‌లో లేని నైపుణ్యం కలిగిన స్వతంత్ర స్థానిక సేవా ప్రదాతలను ప్రజలు కనుగొనడంలో సహాయపడేందుకు రూపొందుతోంది. హర్యానాలోని గురుగ్రామ్‌లో ప్రారంభిస్తున్నాం.',
     missionText:'స్థానిక సేవా ప్రదాతలను కనుగొనడం సులభంగా, అందరికీ అందుబాటులో ఉండేలా చేయడం.',visionText:'స్థానిక సేవా ప్రదాతలను కనుగొని సంప్రదించడానికి విశ్వసనీయమైన వేదిక.',
     step1:'మీ అవసరాన్ని తెలియజేయండి',step1Text:'సేవను వెతకండి లేదా విభాగాలను చూడండి.',step2:'స్థానిక ప్రదాతను ఎంచుకోండి',step2Text:'సేవ, ప్రాంతం మరియు లభ్యతను చూడండి.',step3:'నమ్మకంగా సంప్రదించండి',step3Text:'ప్రదాత స్పష్టంగా అనుమతించినప్పుడే సంప్రదింపు వివరాలు కనిపిస్తాయి.',
     reviewsText:'వినియోగదారు అభిప్రాయం సమర్పించిన తర్వాతే రేటింగ్ కనిపిస్తుంది. ముందుగా సమీక్షలు జోడించబడవు.',
@@ -791,6 +666,10 @@ const localizedSections = {
     faq4:'నమోదు ఉచితమా?',faq4a:'అవును, ప్రాథమిక నమోదు ఉచితం. భవిష్యత్ ప్రత్యేక ప్రాధాన్యత ఐచ్ఛికం.',
     faq5:'సమీక్షలు మరియు ధృవీకరణ ఎలా పనిచేస్తాయి?',faq5a:'వినియోగదారులు సమీక్షలు సమర్పిస్తారు; ముందుగా ఏవీ జోడించబడవు. తనిఖీ లేకుండా జాబితాను ధృవీకరించినట్లు చూపించము.',
     faq6:'ఏ భాషలు అందుబాటులో ఉన్నాయి?',faq6a:'ఇంగ్లీష్, హిందీ, పంజాబీ, ఉర్దూ, గుజరాతీ, బెంగాలీ, మరాఠీ, తమిళం లేదా తెలుగు ఎంచుకోండి.',
+    faq7:'సేవా ప్రదాతగా నమోదు సమర్పించిన తర్వాత ఏమవుతుంది?',faq7a:'బృందం మీ వివరాలను సమీక్షిస్తుంది. ఆమోదం మరియు మీ సమ్మతి తర్వాతే ప్రొఫైల్ ప్రచురించబడుతుంది.',
+    faq8:'ServiceHub ద్వారా బుకింగ్ లేదా చెల్లింపు చేయవచ్చా?',faq8a:'సేవా ప్రదాతలను కనుగొని సంప్రదించడంలో ServiceHub సహాయపడుతుంది. బుకింగ్ మరియు చెల్లింపులను నేరుగా ప్రదాతతో ఏర్పాటు చేసుకోండి.',
+    faq9:'తప్పు జాబితా వివరాలను ఎలా నివేదించాలి?',faq9a:'ప్రొఫైల్ తెరిచి “Report listing” ఎంచుకోండి. బృందం నివేదికను సమీక్షిస్తుంది.',
+    faq10:'ప్రదాత అందుబాటు ఖచ్చితంగా ఉంటుందా?',faq10a:'అందుబాటు మారవచ్చు. సమయం మరియు సేవ వివరాలను ప్రదాతతో నేరుగా నిర్ధారించుకోండి.',
   },
 }
 const localizedControls = {
@@ -1102,8 +981,8 @@ const loadVendors = () => {
   return migrated
 }
 
-function Logo({subline = 'LOCAL, MADE SIMPLE', homeLabel = 'Apna Vendor home'} = {}) {
-  return <a className="brand" href="#home" aria-label={homeLabel}><span className="brand-symbol"><Store size={21}/></span><span><b>APNA VENDOR</b><small>{subline}</small></span></a>
+function Logo({subline = 'LOCAL, MADE SIMPLE', homeLabel = 'ServiceHub home'} = {}) {
+  return <a className="brand" href="#home" aria-label={homeLabel}><span className="brand-symbol"><Store size={21}/></span><span><b>ServiceHub</b><small>{subline}</small></span></a>
 }
 
 function ListenButton({label, onClick, className = ''}) {
@@ -1130,20 +1009,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [vendorForm, setVendorForm] = useState(null)
-  const [assistantOpen, setAssistantOpen] = useState(false)
-  const [assistantInput, setAssistantInput] = useState('')
-  const [assistantMessages, setAssistantMessages] = useState([])
-  const [assistantLoading, setAssistantLoading] = useState(false)
-  const [assistantVoiceListening, setAssistantVoiceListening] = useState(false)
-  const [assistantVoiceActive, setAssistantVoiceActive] = useState(false)
-  const [assistantVoicePhase, setAssistantVoicePhase] = useState('idle')
-  const [assistantVoiceError, setAssistantVoiceError] = useState('')
   const [speechPaused, setSpeechPaused] = useState(false)
-  const [localAiEngine, setLocalAiEngine] = useState(null)
-  const [localAiStatus, setLocalAiStatus] = useState('idle')
-  const [localAiProgress, setLocalAiProgress] = useState('')
-  const [localAiConsent, setLocalAiConsent] = useState(() => localStorage.getItem('apna-local-ai-consent') === 'true')
-  const [localAiCached, setLocalAiCached] = useState(() => localStorage.getItem('apna-local-ai-cached') === 'true')
   const [adminUser, setAdminUser] = useState(null)
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
@@ -1151,21 +1017,7 @@ function App() {
   const [backendError, setBackendError] = useState('')
   const [dataRevision, setDataRevision] = useState(0)
   const [adminBusy, setAdminBusy] = useState(false)
-  const assistantEndRef = useRef(null)
-  const localAiInitRef = useRef(false)
-  const localAiAutoAttemptedRef = useRef(false)
-  const speechSessionRef = useRef(0)
-  const assistantFormRef = useRef(null)
-  const voiceRecognitionRef = useRef(null)
-  const voiceTranscriptRef = useRef('')
-  const voiceResponseRef = useRef(false)
-  const voiceSessionRef = useRef(false)
-  const voicePhaseRef = useRef('idle')
-  const voiceRestartTimerRef = useRef(null)
   const t = key => words[language]?.[key] || words.en[key] || key
-  const assistantText = assistantCopy[language] || assistantCopy.en
-  const assistantVoiceText = key => assistantText[key] || assistantCopy.en[key]
-  const assistantEndpoint = import.meta.env.VITE_ASSISTANT_API_URL || (window.location.hostname.endsWith('github.io') ? '' : '/api/assistant')
   const allCategories = [...categories, ...customCategories]
   const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
   const categoryName = id => {
@@ -1187,31 +1039,6 @@ function App() {
   useEffect(() => { localStorage.setItem('apna-favourites', JSON.stringify(favourites)) }, [favourites])
   useEffect(() => { if (!isSupabaseConfigured) localStorage.setItem('apna-reports', JSON.stringify(reports)) }, [reports])
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer) }, [notice])
-  useEffect(() => { assistantEndRef.current?.scrollIntoView({behavior:'smooth'}) }, [assistantMessages, assistantLoading, assistantOpen])
-  useEffect(() => {
-    if (assistantOpen) return
-    stopAssistantVoice()
-    setAssistantVoiceError('')
-  }, [assistantOpen])
-  useEffect(() => () => {
-    voiceSessionRef.current = false
-    window.clearTimeout(voiceRestartTimerRef.current)
-    const recognition = voiceRecognitionRef.current
-    if (!recognition) return
-    recognition.onend = null
-    recognition.onerror = null
-    recognition.onresult = null
-    recognition.abort()
-  }, [])
-  useEffect(() => {
-    if (!assistantOpen || !localAiConsent || localAiEngine || localAiInitRef.current || localAiAutoAttemptedRef.current) return
-    localAiAutoAttemptedRef.current = true
-    if (localAiCached) {
-      localStorage.removeItem('apna-local-ai-cached')
-      setLocalAiCached(false)
-    }
-    void startLocalAi()
-  }, [assistantOpen, localAiConsent, localAiCached, localAiEngine])
   useEffect(() => {
     if (!supabase) return undefined
     let active = true
@@ -1310,19 +1137,10 @@ function App() {
   const announce = message => { setNotice(message); window.setTimeout(() => setNotice(''), 3200) }
   const scrollToListings = () => document.getElementById('listings')?.scrollIntoView({behavior:'smooth'})
   const toggleFavourite = id => setFavourites(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
-  const speakText = (text, {onStart, onComplete} = {}) => {
+  const speakText = text => {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       announce(t('speechUnavailable'))
-      onComplete?.()
       return
-    }
-    const speechSession = ++speechSessionRef.current
-    let completed = false
-    const finishSpeech = () => {
-      if (completed || speechSessionRef.current !== speechSession) return
-      completed = true
-      setSpeechPaused(false)
-      onComplete?.()
     }
     window.speechSynthesis.cancel()
     setSpeechPaused(false)
@@ -1331,136 +1149,13 @@ function App() {
       const utterance = new SpeechSynthesisUtterance(chunk.trim())
       utterance.lang = speechLocales[language] || speechLocales.en
       utterance.rate = 0.96
-      if (index === 0 && onStart) {
-        utterance.onstart = () => {
-          if (speechSessionRef.current === speechSession) onStart()
-        }
-      }
       if (index === chunks.length - 1) {
-        utterance.onend = finishSpeech
-        utterance.onerror = finishSpeech
+        utterance.onend = () => setSpeechPaused(false)
+        utterance.onerror = () => setSpeechPaused(false)
       }
       window.speechSynthesis.speak(utterance)
     })
   }
-  const stopAssistantVoice = ({cancelSpeech = true} = {}) => {
-    voiceSessionRef.current = false
-    window.clearTimeout(voiceRestartTimerRef.current)
-    voiceRestartTimerRef.current = null
-    const recognition = voiceRecognitionRef.current
-    voiceRecognitionRef.current = null
-    if (recognition) {
-      recognition.onstart = null
-      recognition.onresult = null
-      recognition.onerror = null
-      recognition.onend = null
-      recognition.abort()
-    }
-    voiceTranscriptRef.current = ''
-    voiceResponseRef.current = false
-    voicePhaseRef.current = 'idle'
-    setAssistantVoiceActive(false)
-    setAssistantVoiceListening(false)
-    setAssistantVoicePhase('idle')
-    if (cancelSpeech) {
-      speechSessionRef.current += 1
-      window.speechSynthesis?.cancel()
-      setSpeechPaused(false)
-    }
-  }
-  const startAssistantVoiceRecognition = () => {
-    if (!voiceSessionRef.current || !assistantOpen || assistantLoading || voiceRecognitionRef.current) return
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      setAssistantVoiceError(assistantVoiceText('voiceUnsupported'))
-      stopAssistantVoice({cancelSpeech:false})
-      return
-    }
-    const recognition = new SpeechRecognition()
-    recognition.lang = speechLocales[language] || speechLocales.en
-    recognition.continuous = false
-    recognition.interimResults = false
-    recognition.onstart = () => {
-      if (!voiceSessionRef.current) return
-      voicePhaseRef.current = 'listening'
-      setAssistantVoiceListening(true)
-      setAssistantVoicePhase('listening')
-    }
-    recognition.onresult = event => {
-      const transcript = Array.from(event.results || [])
-        .map(result => result[0]?.transcript || '')
-        .join(' ')
-        .trim()
-        .slice(0, 2000)
-      if (!transcript) return
-      voiceTranscriptRef.current = transcript
-      voiceResponseRef.current = true
-      voicePhaseRef.current = 'responding'
-      setAssistantVoicePhase('responding')
-      assistantFormRef.current?.requestSubmit()
-    }
-    recognition.onerror = event => {
-      voiceResponseRef.current = false
-      setAssistantVoiceError(
-        event.error === 'not-allowed' || event.error === 'service-not-allowed'
-          ? assistantVoiceText('voicePermission')
-          : event.error === 'no-speech'
-            ? assistantVoiceText('voiceNoSpeech')
-            : assistantVoiceText('voiceError'),
-      )
-      voiceSessionRef.current = false
-      voicePhaseRef.current = 'idle'
-      setAssistantVoiceActive(false)
-      setAssistantVoiceListening(false)
-      setAssistantVoicePhase('idle')
-    }
-    recognition.onend = () => {
-      if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null
-      setAssistantVoiceListening(false)
-      if (voiceSessionRef.current && voicePhaseRef.current === 'listening') {
-        voiceSessionRef.current = false
-        voicePhaseRef.current = 'idle'
-        setAssistantVoiceActive(false)
-        setAssistantVoicePhase('idle')
-        setAssistantVoiceError(assistantVoiceText('voiceNoSpeech'))
-      }
-    }
-    voiceRecognitionRef.current = recognition
-    try {
-      recognition.start()
-    } catch (error) {
-      console.error('Unable to start assistant voice input', error)
-      setAssistantVoiceError(assistantVoiceText('voiceError'))
-      stopAssistantVoice({cancelSpeech:false})
-    }
-  }
-  const speakAssistantReply = text => {
-    if (!voiceSessionRef.current) return
-    speakText(text, {
-      onStart:() => {
-        if (!voiceSessionRef.current) return
-        voicePhaseRef.current = 'speaking'
-        setAssistantVoicePhase('speaking')
-      },
-      onComplete:() => {
-        if (!voiceSessionRef.current) return
-        window.clearTimeout(voiceRestartTimerRef.current)
-        voiceRestartTimerRef.current = window.setTimeout(startAssistantVoiceRecognition, 350)
-      },
-    })
-  }
-  const updateAssistantStream = text => setAssistantMessages(current => {
-    const last = current[current.length - 1]
-    return last?.role === 'assistant' && last.streaming
-      ? [...current.slice(0, -1), {...last,text}]
-      : [...current, {role:'assistant',text,streaming:true}]
-  })
-  const finishAssistantStream = text => setAssistantMessages(current => {
-    const last = current[current.length - 1]
-    return last?.role === 'assistant' && last.streaming
-      ? [...current.slice(0, -1), {...last,text,streaming:false}]
-      : [...current, {role:'assistant',text}]
-  })
   const speakSection = id => {
     const section = document.getElementById(id)
     if (!section) return
@@ -1609,295 +1304,19 @@ function App() {
         vendor_id:String(vendor.id), vendor_name:vendor.name, reason:'Incorrect or outdated listing',
       })
       if (error) throw error
-      announce('Report sent to the APNA VENDOR team.')
+      announce('Report sent to the ServiceHub team.')
     } catch (error) {
       console.error('Unable to submit listing report', error)
       announce('The report could not be sent. Please try again.')
     }
   }
-  const answerVendorQuestionLocally = question => {
-    const normalized = question.toLocaleLowerCase()
-    const terms = normalized.match(/[\p{L}\p{N}]+/gu) || []
-    const stopWords = new Set(['the','and','for','with','from','near','me','find','show','want','need','help','today','please','vendor','vendors','provider','providers','service','services','available','availability','contact','phone','number','address','hours','timing','timings','open','my','what','where','who','how','can','you','does','this','that','are','is','in','on','to','of','a','an','do'])
-    const searchableVendors = vendors.map(v => {
-      const cat = allCategories.find(item => item[0] === v.categoryId)
-      const fields = [v.name, v.categoryId, categoryName(v.categoryId), cat?.[1], v.locality, v.address, v.description].filter(Boolean).map(value => value.toLocaleLowerCase())
-      const score = terms.filter(term => term.length > 2 && !stopWords.has(term) && fields.some(field => field.includes(term))).length
-      return {vendor:v, score}
-    })
-    const matchedCategories = allCategories.filter(item => normalized.includes(categoryName(item[0]).toLocaleLowerCase())
-      || normalized.includes(item[0].replace(/-/g,' '))
-      || (item[0] === 'ac-maintenance' && /\bac\b/i.test(question)))
-    const matchedAreas = areas.filter(locality => normalized.includes(locality.toLocaleLowerCase()))
-    const matchedVendors = searchableVendors.filter(({vendor}) => normalized.includes(vendor.name.toLocaleLowerCase()))
-    const hasSpecificMatch = matchedCategories.length > 0 || matchedAreas.length > 0 || matchedVendors.length > 0
-    const listingIntent = /\b(nearby|near me|available today|phone|address|hours|timing|contact)\b/i.test(question)
-      || /\b(find|show|list|search|call)\b.*\b(vendor|provider|service)\b/i.test(question)
-      || /\bavailable\b.*\b(vendor|provider|service)\b/i.test(question)
-    const vendorIntent = hasSpecificMatch || listingIntent
-    if (!vendorIntent) return null
-
-    let candidates = hasSpecificMatch
-      ? searchableVendors.filter(({vendor}) =>
-        (!matchedCategories.length || matchedCategories.some(item => item[0] === vendor.categoryId))
-        && (!matchedAreas.length || matchedAreas.includes(vendor.locality))
-        && (!matchedVendors.length || matchedVendors.some(item => item.vendor.id === vendor.id)))
-      : searchableVendors.filter(item => item.score > 0)
-    if (!candidates.length && !hasSpecificMatch) candidates = searchableVendors
-    let matches = candidates.map(item => item.vendor)
-    if (/\b(available|open|today)\b/i.test(question)) matches = matches.filter(v => v.available)
-    if (area !== 'all') matches = matches.sort((a,b) => Number(b.locality === area) - Number(a.locality === area))
-    matches = matches.slice(0,3)
-    if (!matches.length) return `${t('noResults')}. ${t('noResultsText')}`
-    const details = matches.map(v => [
-      `${v.name} — ${categoryName(v.categoryId)}`,
-      v.address || v.locality,
-      `${t('hours')}: ${v.hours || '—'}`,
-      v.available ? t('available') : t('unavailable'),
-      v.distance ? `${t('approx')}: ~${v.distance}` : '',
-      v.contactConsent && v.contact ? `${t('contact')}: ${v.contact}` : '',
-      v.demo ? t('sampleDisclosure') : '',
-    ].filter(Boolean).join(' · '))
-    return details.join('\n\n')
-  }
-  const answerApnaQuestionLocally = question => {
-    const intent = classifyLocalAssistantQuestion(question)
-    if (!intent) return null
-    if (intent === 'registration') {
-      return language === 'en' || language === 'hi'
-        ? `${t('registerIntro')}\n\n${t('faq4a')}`
-        : t('faq4a')
-    }
-    if (intent === 'pricing') return assistantText.pricing
-    if (intent === 'reviews') return t('faq5a')
-    if (intent === 'sample') return t('faq1a')
-    if (intent === 'contact') return t('faq2a')
-    if (intent === 'languages') return t('faq6a')
-    if (intent === 'locality') return t('faq3a')
-    if (intent === 'about') return t('storyText')
-    return null
-  }
-  const startLocalAi = async ({rememberConsent = false} = {}) => {
-    if (localAiEngine || localAiInitRef.current) return
-    localAiInitRef.current = true
-    if (rememberConsent) {
-      localAiAutoAttemptedRef.current = true
-      localStorage.setItem('apna-local-ai-consent', 'true')
-      setLocalAiConsent(true)
-    }
-    setLocalAiStatus('loading')
-    setLocalAiProgress(localAiCached || localAiConsent
-      ? assistantVoiceText('aiLoadProgress')
-      : assistantText.aiLoading || assistantCopy.en.aiLoading)
-    setAssistantLoading(true)
-    try {
-      if (!navigator.gpu || !await navigator.gpu.requestAdapter()) {
-        setLocalAiStatus('unsupported')
-        setLocalAiProgress(assistantText.aiUnsupported || assistantCopy.en.aiUnsupported)
-        return
-      }
-      const {CreateMLCEngine} = await import('@mlc-ai/web-llm')
-      const engine = await CreateMLCEngine('Qwen3-0.6B-q4f16_1-MLC', {
-        initProgressCallback: progress => {
-          const fraction = progress?.progress
-          const percent = Number.isFinite(fraction) ? ` ${Math.round(fraction * 100)}%` : ''
-          setLocalAiProgress(`${localAiConsent?assistantVoiceText('aiLoadProgress'):assistantText.aiLoading||assistantCopy.en.aiLoading}${percent}`)
-        },
-      })
-      setLocalAiEngine(engine)
-      setLocalAiStatus('ready')
-      setLocalAiProgress(assistantText.aiReady || assistantCopy.en.aiReady)
-      localStorage.setItem('apna-local-ai-cached', 'true')
-      setLocalAiCached(true)
-    } catch (error) {
-      console.error('Unable to start on-device AI', error)
-      setLocalAiStatus('error')
-      setLocalAiProgress(assistantText.aiError || assistantCopy.en.aiError)
-      localStorage.removeItem('apna-local-ai-cached')
-      setLocalAiCached(false)
-    } finally {
-      localAiInitRef.current = false
-      setAssistantLoading(false)
-    }
-  }
-  const generateOnDeviceAnswer = async message => {
-    const languageName = appLanguages.find(([code]) => code === language)?.[1] || 'English'
-    const recentMessages = assistantMessages.slice(-4).map(item => ({role:item.role,content:item.text.slice(-500)}))
-    const stream = await localAiEngine.chat.completions.create({
-      messages:[
-        {role:'system',content:`You are APNA VENDOR's friendly, concise multilingual assistant. Reply in ${languageName}. Answer general questions helpfully. For APNA VENDOR facts, use only these facts: it connects people with local services and is launching in Gurgaon, Haryana; basic vendor registration is free; new vendor profiles require consent and admin review; contact details are shown only with vendor permission; reviews are customer-submitted; do not call a listing verified unless reviewed by the team; vendor profiles do not show prices; the founders are Ashu Chahal and Shrishti Sharma, both Founders, with no supplied biographies. Do not invent live vendors, contacts, addresses, availability, ratings, policies, or bookings. If unsure, say so.`},
-        ...recentMessages,
-        {role:'user',content:message},
-      ],
-      temperature:0.7,
-      max_tokens:240,
-      stream:true,
-    })
-    let answer = ''
-    let lastPaint = -Infinity
-    for await (const chunk of stream) {
-      const token = chunk.choices?.[0]?.delta?.content || ''
-      if (!token) continue
-      answer += token
-      const now = performance.now()
-      if (now - lastPaint >= 50) {
-        lastPaint = now
-        updateAssistantStream(answer)
-      }
-    }
-    if (!answer.trim()) throw new Error('On-device model returned no answer')
-    finishAssistantStream(answer)
-    return answer
-  }
-  const sendAssistantMessage = async event => {
-    event.preventDefault()
-    const voiceMessage = voiceTranscriptRef.current
-    const speakResponse = voiceResponseRef.current
-    const message = (voiceMessage || assistantInput).trim()
-    if (!message || assistantLoading) {
-      voiceTranscriptRef.current = ''
-      voiceResponseRef.current = false
-      return
-    }
-    if (!voiceMessage && voiceSessionRef.current) stopAssistantVoice()
-    voiceTranscriptRef.current = ''
-    voiceResponseRef.current = false
-    setAssistantInput('')
-    setAssistantMessages(current => [...current, {role:'user',text:message}])
-    const addAssistantReply = (text, localOnly = false) => {
-      setAssistantMessages(current => [...current, {role:'assistant',text,localOnly}])
-      if (speakResponse) speakAssistantReply(text)
-    }
-    const localAnswer = answerApnaQuestionLocally(message) || answerVendorQuestionLocally(message)
-    if (localAnswer) {
-      addAssistantReply(localAnswer, true)
-      return
-    }
-
-    if (localAiEngine) {
-      setAssistantLoading(true)
-      try {
-        const answer = await generateOnDeviceAnswer(message)
-        if (speakResponse) speakAssistantReply(answer)
-      } catch (error) {
-        console.error('Unable to generate an on-device assistant answer', error)
-        setAssistantMessages(current => {
-          const last = current[current.length - 1]
-          const priorMessages = last?.role === 'assistant' && last.streaming ? current.slice(0, -1) : current
-          return [...priorMessages, {role:'assistant',text:assistantText.error}]
-        })
-        if (speakResponse) speakAssistantReply(assistantText.error)
-      } finally {
-        setAssistantLoading(false)
-      }
-      return
-    }
-
-    if (!assistantEndpoint) {
-      addAssistantReply(assistantText.fallback, true)
-      return
-    }
-    const redactedMessage = message
-      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email removed]')
-      .replace(/\b(?:\+?\d[\d\s().-]{8,}\d)\b/g, '[phone number removed]')
-      .replace(/\b(?:AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{20,})\b/g, '[credential removed]')
-    setAssistantLoading(true)
-    let answer = ''
-    try {
-      const response = await fetch(assistantEndpoint, {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:redactedMessage,language}),
-      })
-      if (!response.ok) throw new Error('Assistant request failed')
-      if (response.headers.get('content-type')?.includes('text/event-stream') && response.body?.getReader) {
-        const reader = response.body.getReader()
-        const decoder = new TextDecoder()
-        let buffer = ''
-        let lastPaint = -Infinity
-        const consume = payload => {
-          if (!payload) return
-          const event = JSON.parse(payload)
-          if (event.error) throw new Error('Assistant stream failed')
-          if (typeof event.text === 'string') {
-            answer += event.text
-            const now = performance.now()
-            if (now - lastPaint >= 50) {
-              lastPaint = now
-              updateAssistantStream(answer)
-            }
-          }
-        }
-        while (true) {
-          const {done, value} = await reader.read()
-          if (done) break
-          buffer += decoder.decode(value, {stream:true})
-          buffer = buffer.replace(/\r\n/g, '\n')
-          let boundary = buffer.indexOf('\n\n')
-          while (boundary >= 0) {
-            const block = buffer.slice(0, boundary)
-            buffer = buffer.slice(boundary + 2)
-            const payload = block.split('\n')
-              .filter(line => line.startsWith('data:'))
-              .map(line => line.slice(5).trimStart())
-              .join('\n')
-            consume(payload)
-            boundary = buffer.indexOf('\n\n')
-          }
-        }
-        buffer += decoder.decode()
-        if (buffer.trim()) {
-          const payload = buffer.split('\n')
-            .filter(line => line.startsWith('data:'))
-            .map(line => line.slice(5).trimStart())
-            .join('\n')
-          consume(payload)
-        }
-      } else {
-        const result = await response.json().catch(() => ({}))
-        if (typeof result.answer === 'string') answer = result.answer
-      }
-      if (!answer.trim()) throw new Error('Assistant returned no answer')
-      finishAssistantStream(answer.trim())
-      if (speakResponse) speakAssistantReply(answer.trim())
-    } catch {
-      if (answer.trim()) finishAssistantStream(answer.trim())
-      addAssistantReply(assistantText.error)
-    } finally {
-      setAssistantLoading(false)
-    }
-  }
-
-  const toggleAssistantVoice = () => {
-    if (voiceSessionRef.current) {
-      stopAssistantVoice()
-      setAssistantVoiceError('')
-      return
-    }
-    if (assistantLoading) return
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      setAssistantVoiceError(assistantVoiceText('voiceUnsupported'))
-      return
-    }
-    speechSessionRef.current += 1
-    window.speechSynthesis?.cancel()
-    setSpeechPaused(false)
-    setAssistantVoiceError('')
-    voiceSessionRef.current = true
-    voicePhaseRef.current = 'listening'
-    setAssistantVoiceActive(true)
-    setAssistantVoicePhase('listening')
-    startAssistantVoiceRecognition()
-  }
-
   const speakPage = () => {
     const main = document.querySelector('main')
     if (!main) return
     const clone = main.cloneNode(true)
     clone.querySelectorAll('details').forEach(item => { item.open = true })
     clone.querySelectorAll('.read-aloud, input, select, textarea, .favorite-button, .details-link').forEach(item => item.remove())
-    speakText(`APNA VENDOR. ${t('tagline')} ${clone.innerText || ''}`)
+    speakText(`ServiceHub. ${t('tagline')} ${clone.innerText || ''}`)
   }
   const toggleSpeechPause = () => {
     const speech = window.speechSynthesis
@@ -1911,15 +1330,13 @@ function App() {
     }
   }
   const stopSpeaking = () => {
-    speechSessionRef.current += 1
     window.speechSynthesis?.cancel()
     setSpeechPaused(false)
-    stopAssistantVoice({cancelSpeech:false})
   }
 
   return <div className="app-shell">
     <header className="topbar">
-      <Logo subline={t('brandSubline')} homeLabel={`${t('home')} · APNA VENDOR`}/>
+      <Logo subline={t('brandSubline')} homeLabel={`${t('home')} · ServiceHub`}/>
       <form className="top-search" onSubmit={event => {event.preventDefault(); scrollToListings()}}>
         <input aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} value={query} onChange={event => setQuery(event.target.value)}/>
         {query && <button type="button" className="clear-top-search" aria-label="Clear search" onClick={() => setQuery('')}><X size={15}/></button>}
@@ -1929,6 +1346,7 @@ function App() {
       <nav className={`main-nav ${mobileMenu ? 'open' : ''}`}>
         <a href="#services" onClick={() => setMobileMenu(false)}>{t('services')}</a>
         <a href="#how" onClick={() => setMobileMenu(false)}>{t('how')}</a>
+        <a href="#faq" onClick={() => setMobileMenu(false)}>{t('faq')}</a>
         <a href="#story" onClick={() => setMobileMenu(false)}>{t('story')}</a>
       </nav>
       <div className="top-controls">
@@ -2004,11 +1422,11 @@ function App() {
       <section className="hero" id="home">
         <div className="hero-backdrop"></div><div className="hero-content">
           <span className="eyebrow"><span className="eyebrow-dot"></span>{t('location')}</span>
-          <h1>APNA VENDOR</h1><p>{t('heroText')}</p>
+          <h1>ServiceHub</h1><p>{t('heroText')}</p>
           <div className="hero-actions"><button className="button button-primary" onClick={scrollToListings}>{t('find')} <ArrowRight size={18}/></button><button className="button button-secondary" onClick={()=>openVendorForm()}><Plus size={18}/>{t('register')}</button><button className="button button-glass" onClick={speakPage}><Volume2 size={17}/>{t('listen')}</button></div>
           <div className="hero-assurance"><span>✓ {t('free')}</span><span>✓ {t('contactConsentShort')}</span></div>
         </div>
-        <div className="hero-visual"><div className="hero-image-frame"><div className="hero-photo-grid"><img src={`${import.meta.env.BASE_URL}images/vendor-photos/hero-local-service-team.png`} alt="Local service providers ready to help"/></div><div className="image-caption"><span className="caption-icon"><Wrench size={17}/></span><div><b>APNA VENDOR</b><small>{t('location')}</small></div><span className="caption-spark">✦</span></div></div><div className="floating-note note-top"><span>✦</span> {t('vendors')}</div><div className="floating-note note-bottom"><span className="note-dot"></span>{t('free')}</div></div>
+        <div className="hero-visual"><div className="hero-image-frame"><div className="hero-photo-grid"><img src={`${import.meta.env.BASE_URL}images/vendor-photos/hero-local-service-team.png`} alt="Local service providers ready to help"/></div><div className="image-caption"><span className="caption-icon"><Wrench size={17}/></span><div><b>ServiceHub</b><small>{t('location')}</small></div><span className="caption-spark">✦</span></div></div><div className="floating-note note-top"><span>✦</span> {t('vendors')}</div><div className="floating-note note-bottom"><span className="note-dot"></span>{t('free')}</div></div>
         <a className="scroll-cue" href="#services"><ArrowDown size={15}/></a>
       </section>
 
@@ -2043,38 +1461,19 @@ function App() {
 
       <section className="how-section section-container" id="how"><div className="section-heading centered"><span className="eyebrow">{t('how')}</span><h2>{t('howTitle')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('how')}/></div><div className="steps-grid">{[['01',Search,t('step1'),t('step1Text')],['02',Store,t('step2'),t('step2Text')],['03',MessageCircle,t('step3'),t('step3Text')]].map(([num,Icon,title,text])=><article className="step-card" key={num}><span className="step-number">{num}</span><span className="step-icon"><Icon size={22}/></span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
 
-      <section className="story-section" id="story"><div className="section-container story-grid"><div className="story-mark"><span className="story-ring ring-one"></span><span className="story-ring ring-two"></span><div className="story-logo"><Store size={43}/><b>APNA<br/>VENDOR</b></div></div><div className="story-copy"><span className="eyebrow">{t('story')}</span><h2>{t('storyTitle')}</h2><p>{t('storyText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('story')}/><div className="mission-vision"><article><b>{t('mission')}</b><p>{t('missionText')}</p></article><article><b>{t('vision')}</b><p>{t('visionText')}</p></article></div></div></div></section>
+      <section className="story-section" id="story"><div className="section-container story-grid"><div className="story-mark"><span className="story-ring ring-one"></span><span className="story-ring ring-two"></span><div className="story-logo"><Store size={43}/><b>Service<br/>Hub</b></div></div><div className="story-copy"><span className="eyebrow">{t('story')}</span><h2>{t('storyTitle')}</h2><p>{t('storyText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('story')}/><div className="mission-vision"><article><b>{t('mission')}</b><p>{t('missionText')}</p></article><article><b>{t('vision')}</b><p>{t('visionText')}</p></article></div></div></div></section>
 
       <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
+
+      <section className="faq-section section-container" id="faq">
+        <div className="section-heading centered"><span className="eyebrow">{t('faq')}</span><h2>{t('faqTitle')}</h2></div>
+        <div className="faq-list">{Array.from({length:10}, (_,index)=>index+1).map(number=><details className="faq-item" key={number}><summary>{t(`faq${number}`)}</summary><p>{t(`faq${number}a`)}</p></details>)}</div>
+      </section>
 
       <section className="business-section" id="business"><div className="section-container business-card"><div className="business-icon"><Sparkles size={23}/></div><div><span className="eyebrow">{t('businessEyebrow')}</span><h2>{t('free')}</h2><p>{t('freeText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('business')}/></div></div></section>
     </main>}
 
     <footer className="footer"><div className="footer-main section-container"><div className="footer-brand"><Logo/><p>{t('tagline')}</p><span className="footer-location"><MapPin size={14}/> {t('location')}</span><span className="footer-social">{t('socialSoon')}</span></div><div className="footer-links"><b>{t('about')}</b><a href="#story">{t('story')}</a><a href="#why">{t('why')}</a><a href="#founders">{t('foundersTitle')}</a></div><div className="footer-links"><b>{t('services')}</b><a href="#services">{t('categories')}</a><a href="#how">{t('how')}</a></div><div className="footer-links"><b>{t('contactUs')}</b><span>{t('contactSoon')}</span><a href="#privacy" onClick={e=>{e.preventDefault();document.getElementById('privacy').open=true;document.getElementById('privacy').scrollIntoView({behavior:'smooth'})}}>{t('privacy')}</a><a href="#terms" onClick={e=>{e.preventDefault();document.getElementById('terms').open=true;document.getElementById('terms').scrollIntoView({behavior:'smooth'})}}>{t('terms')}</a></div></div><div className="footer-bottom section-container"><span>{t('copyright')}</span><span>{t('tagline')}</span></div><div className="footer-legal section-container"><details id="privacy"><summary>{t('privacy')}</summary><p>{t('privacyText')}</p></details><details id="terms"><summary>{t('terms')}</summary><p>{t('termsText')}</p></details></div></footer>
-
-    {assistantOpen&&<section className="assistant-panel" role="dialog" aria-modal="false" aria-label={assistantText.title}>
-      <header className="assistant-header"><span className="assistant-avatar"><Bot size={19}/></span><div><b>{assistantText.title}</b><small>APNA VENDOR · {t('location')}</small></div><button onClick={()=>setAssistantOpen(false)} aria-label={assistantText.close}><X size={18}/></button></header>
-      <div className="assistant-messages" aria-live="polite">
-        <p className="assistant-privacy">{assistantText.privacy}</p>
-        {localAiStatus==='ready'
-          ? <p className="assistant-model-status">{localAiProgress}</p>
-          : !localAiConsent
-            ? <div className="assistant-model-setup"><button type="button" className="assistant-model-button" onClick={()=>startLocalAi({rememberConsent:true})} disabled={assistantLoading||localAiStatus==='unsupported'}><Sparkles size={14}/>{assistantText.aiStart||assistantCopy.en.aiStart}</button><small>{assistantText.aiNote||assistantCopy.en.aiNote}</small></div>
-            : <p className="assistant-model-status" role="status"><span>{localAiProgress||(localAiStatus==='error'?assistantText.aiError||assistantCopy.en.aiError:localAiCached?assistantVoiceText('aiLoadProgress'):assistantText.aiLoading||assistantCopy.en.aiLoading)}</span>{localAiStatus==='error'&&<button type="button" className="assistant-model-retry" onClick={()=>{localAiAutoAttemptedRef.current=true;startLocalAi()}}>{assistantVoiceText('aiRetry')}</button>}</p>}
-        {assistantMessages.length===0&&<article className="assistant-bubble assistant-reply">{assistantText.greeting}</article>}
-        {assistantMessages.map((item,index)=><article className={`assistant-bubble ${item.role==='user'?'assistant-user':'assistant-reply'}`} key={`${item.role}-${index}`}>{item.text}{item.role==='assistant'&&<button className="assistant-listen" onClick={()=>speakText(item.text)} aria-label={t('listen')}><Volume2 size={13}/>{t('listen')}</button>}</article>)}
-        <div ref={assistantEndRef}/>
-      </div>
-      {assistantVoiceError&&<p className="assistant-voice-status" role="status">{assistantVoiceError}</p>}
-      {assistantVoiceActive&&<p className={`assistant-voice-state ${assistantVoicePhase}`} role="status" aria-live="polite"><span className="assistant-voice-indicator"/><span>{assistantVoiceText(assistantVoicePhase==='listening'?'voiceListening':assistantVoicePhase==='speaking'?'voiceSpeaking':'voiceResponding')}</span></p>}
-      <p className="assistant-voice-note">{assistantVoiceText('voicePrivacy')}</p>
-      <form ref={assistantFormRef} className="assistant-form" onSubmit={sendAssistantMessage}>
-        <input value={assistantInput} maxLength={2000} onChange={event=>setAssistantInput(event.target.value)} placeholder={assistantText.placeholder} aria-label={assistantText.placeholder} disabled={assistantLoading}/>
-        <button type="button" className={`assistant-voice ${assistantVoiceActive?'is-active':''} ${assistantVoiceActive&&assistantVoiceListening?'is-listening':''}`} onClick={toggleAssistantVoice} disabled={assistantLoading&& !assistantVoiceActive} title={assistantVoiceText(assistantVoiceActive?'voiceStop':'voiceStart')} aria-label={assistantVoiceText(assistantVoiceActive?'voiceStop':'voiceStart')}>{assistantVoiceActive?<MicOff size={17}/>:<Mic size={17}/>}</button>
-        <button type="submit" disabled={assistantLoading||!assistantInput.trim()} aria-label={assistantText.send}><Send size={17}/></button>
-      </form>
-    </section>}
-    <button className={`assistant-launcher ${assistantOpen?'is-open':''}`} onClick={()=>setAssistantOpen(open=>!open)} aria-label={assistantOpen?assistantText.close:assistantText.title} aria-expanded={assistantOpen}>{assistantOpen?<X size={22}/>:<MessageCircle size={23}/>}</button>
 
     {mode==='home'&&!selected&&<nav className="mobile-bottom-nav" aria-label={t('navMain')}>
       <a href="#home"><span>⌂</span><small>{t('home')}</small></a>

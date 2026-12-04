@@ -1,4 +1,4 @@
-name: Deploy Apna Vendor to GitHub Pages
+name: Deploy ServiceHub to GitHub Pages
 
 on:
   push:
@@ -30,7 +30,6 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_ASSISTANT_API_URL: ${{ vars.VITE_ASSISTANT_API_URL }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - name: Configure Pages

@@ -1,5 +1,5 @@
 {
-  "name": "apna-vendor",
+  "name": "servicehub",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "^0.2.89",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.1.17",
     "leaflet": "^1.9.4",
