@@ -1375,7 +1375,6 @@ function App() {
         <button className="icon-control stop-control" onClick={stopSpeaking} title={t('stop')} aria-label={t('stop')}><AudioLines size={17}/></button>
         <label className="language-control" title={t('language')}><Languages size={16}/><select aria-label={t('language')} value={language} onChange={e => setLanguage(e.target.value)}>{appLanguages.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select><ChevronDown size={13}/></label>
         <button className="icon-control theme-control" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={theme === 'light' ? t('dark') : t('light')} aria-label={theme === 'light' ? t('dark') : t('light')}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
-        <button className="admin-link" onClick={() => {setMode(mode === 'admin' ? 'home' : 'admin'); window.scrollTo({top:0,behavior:'smooth'})}}>{t('admin')}</button>
       </div>
     </header>
 
@@ -1404,39 +1403,6 @@ function App() {
           {!isSupabaseConfigured && <p className="backend-setup-note" role="status">{t('setupRequired')} {t('backendSetup')}</p>}
           <button className="button button-primary submit-button" type="submit" disabled={!isSupabaseConfigured || adminBusy}>{t('submitVendor')} <ArrowRight size={17}/></button>
         </form>
-      </div>
-    </main> : mode === 'admin' && !isSupabaseConfigured ? <main className="admin-page">
-      <div className="section-container admin-auth">
-        <div className="section-heading"><span className="eyebrow"><ShieldCheck size={14}/>{t('admin')}</span><h1>{t('adminTitle')}</h1></div>
-        <p className="backend-setup-note">{t('backendSetup')}</p>
-      </div>
-    </main> : mode === 'admin' && !authReady ? <main className="admin-page">
-      <div className="section-container admin-auth"><p>{t('authLoading')}</p></div>
-    </main> : mode === 'admin' && !isAdmin ? <main className="admin-page">
-      <div className="section-container admin-auth">
-        <div className="section-heading"><span className="eyebrow"><ShieldCheck size={14}/>{t('admin')}</span><h1>{t('adminLogin')}</h1><p>{t('adminOnly')}</p></div>
-        <form className="form-card" onSubmit={signInAdmin}>
-          <label>{t('email')}<input type="email" autoComplete="username" required value={adminEmail} onChange={event=>setAdminEmail(event.target.value)}/></label>
-          <label>{t('password')}<input type="password" autoComplete="current-password" required value={adminPassword} onChange={event=>setAdminPassword(event.target.value)}/></label>
-          <button className="button button-primary submit-button" disabled={adminBusy}>{t('signIn')} <ArrowRight size={17}/></button>
-        </form>
-      </div>
-    </main> : mode === 'admin' ? <main className="admin-page">
-      <div className="section-container">
-        <div className="section-heading"><span className="eyebrow"><ShieldCheck size={14}/> {t('admin')}</span><h1>{t('adminTitle')}</h1><p>{t('adminText')}</p></div>
-        <div className="admin-stats"><div><Store/><b>{vendors.filter(v=>!v.demo).length}</b><span>{t('vendorCount')}</span></div><div><Users/><b>{vendors.filter(v=>v.status==='pending').length}</b><span>{t('pendingApplications')}</span></div><button className="button button-primary" onClick={() => openVendorForm()}><Plus size={17}/>{t('addVendor')}</button><button className="button button-secondary" onClick={()=>setDataRevision(revision=>revision+1)}>{t('refresh')}</button><button className="button button-secondary" onClick={signOutAdmin}>{t('signOut')}</button></div>
-        <div className="admin-list">{vendors.filter(v=>!v.demo).length === 0 && <p className="empty-admin">{t('noneAdded')}</p>}
-          {vendors.filter(v=>!v.demo).map(v=><article className="admin-row" key={v.id}>
-            <div className="admin-vendor-icon">{v.photo?<img src={v.photo} alt=""/>:allCategories.find(c=>c[0]===v.categoryId)?.[2]}</div>
-            <div className="admin-vendor-main"><b>{v.name}</b><span>{categoryName(v.categoryId)} · {v.locality}</span><small>{v.status==='pending' ? t('pendingLabel') : v.verified ? t('reviewed') : t('reviewPending')}</small></div>
-            <button className="admin-toggle" disabled={adminBusy || v.status!=='approved'} onClick={()=>toggleAvailability(v.id)}>{v.available ? t('available') : t('unavailable')}</button>
-            <button className="icon-control" title={t('edit')} onClick={()=>openVendorForm(v)}><Pencil size={16}/></button>
-            <button className="icon-control danger" title={t('delete')} disabled={adminBusy} onClick={()=>deleteVendor(v.id)}><Trash2 size={16}/></button>
-            <button className="reviewed-button" disabled={adminBusy || (v.verified && v.status==='approved')} onClick={()=>markVendorReviewed(v.id)}>{v.verified ? <Check size={15}/> : <BadgeCheck size={15}/>} {v.verified?t('reviewed'):t('verify')}</button>
-          </article>)}
-        </div>
-        <section className="category-management"><div><h2>{t('serviceCategories')}</h2><p>{t('categoryHelp')}</p></div><form onSubmit={addCategory}><input aria-label={t('newCategory')} maxLength="55" placeholder={t('newCategoryName')} value={newCategoryName} onChange={e=>setNewCategoryName(e.target.value)}/><button className="button button-primary" disabled={adminBusy}><Plus size={16}/>{t('addCategory')}</button></form><div className="managed-categories">{allCategories.map(c=><span key={c[0]}>{c[2]} {categoryName(c[0])}{c[0].startsWith('custom-')&&<button aria-label={`${t('delete')} ${c[1]}`} disabled={adminBusy || vendors.some(v=>v.categoryId===c[0])} onClick={()=>deleteCategory(c[0])}><X size={12}/></button>}</span>)}</div></section>
-        <section className="admin-feedback"><h2>{t('reports')}</h2>{reports.length===0?<p className="empty-admin">{t('noReports')}</p>:reports.map(report=><article className="admin-row" key={report.id}><div className="admin-vendor-main"><b>{report.vendorName}</b><span>{report.reason || t('reportReason')}</span><small>{new Date(report.createdAt).toLocaleString(speechLocales[language] || 'en-IN')}</small></div><button className="reviewed-button" disabled={adminBusy || report.status==='resolved'} onClick={()=>resolveReport(report.id)}><Check size={15}/>{t('resolve')}</button></article>)}</section>
       </div>
     </main> : <main className="home-main">
       <section className="hero" id="home">
@@ -1485,7 +1451,7 @@ function App() {
 
       <section className="faq-section section-container" id="faq">
         <div className="section-heading centered"><span className="eyebrow">{t('faq')}</span><h2>{t('faqTitle')}</h2></div>
-        <div className="faq-list">{Array.from({length:10}, (_,index)=>index+1).map(number=><details className="faq-item" key={number}><summary>{t(`faq${number}`)}</summary><p>{t(`faq${number}a`)}</p></details>)}</div>
+        <div className="faq-list">{[1,2,3,4,5,6,8,9,10].map(number=><details className="faq-item" key={number}><summary>{t(`faq${number}`)}</summary><p>{t(`faq${number}a`)}</p></details>)}</div>
       </section>
 
       <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
