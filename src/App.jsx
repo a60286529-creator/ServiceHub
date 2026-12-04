@@ -1367,6 +1367,7 @@ function App() {
         <a href="#services" onClick={() => setMobileMenu(false)}>{t('services')}</a>
         <a href="#how" onClick={() => setMobileMenu(false)}>{t('how')}</a>
         <a href="#faq" onClick={() => setMobileMenu(false)}>{t('faq')}</a>
+        <a href="#reviews" onClick={() => setMobileMenu(false)}>{t('reviews')}</a>
         <a href="#story" onClick={() => setMobileMenu(false)}>{t('story')}</a>
       </nav>
       <div className="top-controls">
@@ -1452,6 +1453,11 @@ function App() {
       <section className="faq-section section-container" id="faq">
         <div className="section-heading centered"><span className="eyebrow">{t('faq')}</span><h2>{t('faqTitle')}</h2></div>
         <div className="faq-list">{[1,2,3,4,5,6,8,9,10].map(number=><details className="faq-item" key={number}><summary>{t(`faq${number}`)}</summary><p>{t(`faq${number}a`)}</p></details>)}</div>
+      </section>
+
+      <section className="reviews-section section-container" id="reviews">
+        <div className="section-heading centered reviews-heading"><span className="eyebrow">{t('reviews')}</span><h2>{t('reviewsTitle')}</h2><p>{t('reviewsText')}</p></div>
+        <div className="reviews-empty-state"><MessageCircle size={20}/><p>{t('noReviews')}</p></div>
       </section>
 
       <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
