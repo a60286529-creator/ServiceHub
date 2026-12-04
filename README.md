@@ -28,7 +28,7 @@ The migration exposes only approved vendor records through `vendor_directory`. P
 
 Favourites and theme/language preferences remain in the visitor's browser. Existing vendor records saved in local storage are not automatically imported into Supabase. Seed/sample cards remain illustrative and are never uploaded as real vendors.
 
-The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil and Telugu. Voice chat uses browser speech recognition where available and reads replies aloud with browser text-to-speech; audio may be processed by the browser provider.
+The interface supports English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil and Telugu. The microphone starts a hands-free voice conversation: the assistant listens, answers aloud, then listens for the next turn until stopped. This uses browser speech recognition and text-to-speech where available; audio may be processed by the browser provider.
 
 ## AI assistant setup
 

@@ -22,9 +22,11 @@ function makeResponse() {
     headers:{},
     statusCode:200,
     body:null,
+    chunks:[],
     setHeader(name,value) { this.headers[name]=value },
     status(code) { this.statusCode=code; return this },
     json(value) { this.body=value; return this },
+    write(value) { this.chunks.push(value); return true },
     end() { this.ended=true; return this },
   }
 }
@@ -64,23 +66,32 @@ test('validates message size before calling Gemini', async () => {
   assert.equal(res.statusCode,400)
 })
 
-test('calls Gemini with the server-side key and returns only the generated answer', async () => {
+test('streams Gemini text without exposing provider metadata or credentials', async () => {
   process.env.ALLOWED_ORIGINS = 'https://apna.test'
   process.env.GEMINI_API_KEY = 'test-secret'
   process.env.GEMINI_MODEL = 'gemini-4-hydrogen'
   let upstreamRequest
   globalThis.fetch = async (url,options) => {
     upstreamRequest = {url,options}
-    return new Response(JSON.stringify({candidates:[{content:{parts:[{text:'You can register for free.'}]}}]}),{status:200})
+    const events = [
+      {candidates:[{content:{parts:[{text:'You can '}]}}]},
+      {candidates:[{content:{parts:[{text:'register for free.'}]}}]},
+    ]
+    return new Response(events.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''),{status:200})
   }
   const res = makeResponse()
   await handler(makeRequest({body:{message:'Reach me at 202-555-0182 or hello@example.com. How can I register?',language:'en'}}),res)
   assert.equal(res.statusCode,200)
-  assert.deepEqual(res.body,{answer:'You can register for free.'})
-  assert.match(upstreamRequest.url,/models\/gemini-4-hydrogen:generateContent$/)
+  assert.equal(res.headers['Content-Type'],'text/event-stream; charset=utf-8')
+  assert.match(res.chunks.join(''),/You can /)
+  assert.match(res.chunks.join(''),/register for free\./)
+  assert.match(res.chunks.join(''),/{"done":true}/)
+  assert.match(upstreamRequest.url,/models\/gemini-4-hydrogen:streamGenerateContent\?alt=sse$/)
   assert.equal(upstreamRequest.options.headers['x-goog-api-key'],'test-secret')
   assert.equal(upstreamRequest.options.headers.Authorization,undefined)
-  const prompt = JSON.parse(upstreamRequest.options.body).contents[0].parts[0].text
+  const requestBody = JSON.parse(upstreamRequest.options.body)
+  assert.equal(requestBody.generationConfig.maxOutputTokens,300)
+  const prompt = requestBody.contents[0].parts[0].text
   assert.doesNotMatch(prompt,/202-555-0182|hello@example\.com/)
   assert.match(prompt,/\[phone number removed\]/)
   assert.match(prompt,/\[email removed\]/)

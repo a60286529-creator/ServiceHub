@@ -54,15 +54,16 @@ const assistantCopy = {
     pricing:'Vendor profiles do not show prices. Basic vendor registration is free. Please contact a provider directly to ask about their service charges.',
     aiStart:'Start on-device AI · 352 MB download',
     aiLoad:'Load on-device AI',
-    aiRetry:'Retry on-device AI',
-    aiLoading:'Downloading and preparing the model…',
+    aiRetry:'Try again',
+    aiLoading:'Preparing your on-device assistant…',
     aiLoadProgress:'Loading the saved on-device model…',
     aiReady:'On-device AI is ready. Your questions stay on this device.',
     aiUnsupported:'This device does not support the required WebGPU features. Built-in answers are still available.',
     aiError:'Could not load the on-device model. Check your connection and available device memory, then try again.',
     aiNote:'The model downloads from Hugging Face once, then is cached. Requires WebGPU and about 1.4 GB of graphics memory; prompts stay on this device.',
     error:'I could not reach the assistant right now. Please try again shortly.',
-    voiceStart:'Start voice chat', voiceStop:'Stop listening',
+    voiceStart:'Start voice conversation', voiceStop:'End voice conversation',
+    voiceListening:'Listening…', voiceResponding:'Responding…', voiceSpeaking:'Speaking…',
     voiceUnsupported:'Voice input is unavailable in this browser.',
     voiceNoSpeech:'No speech was detected. Try again.',
     voicePermission:'Microphone permission was denied. Allow microphone access and try again.',
@@ -77,15 +78,16 @@ const assistantCopy = {
     pricing:'वेंडर प्रोफ़ाइल पर कीमतें नहीं दिखाई जातीं। वेंडर का सामान्य पंजीकरण मुफ़्त है। सेवा शुल्क पूछने के लिए प्रदाता से सीधे संपर्क करें।',
     aiStart:'डिवाइस पर AI शुरू करें · 352 MB डाउनलोड',
     aiLoad:'डिवाइस पर AI लोड करें',
-    aiRetry:'डिवाइस पर AI फिर से शुरू करें',
-    aiLoading:'AI मॉडल डाउनलोड और तैयार हो रहा है…',
+    aiRetry:'फिर कोशिश करें',
+    aiLoading:'डिवाइस पर AI तैयार हो रहा है…',
     aiLoadProgress:'डिवाइस में सेव मॉडल लोड हो रहा है…',
     aiReady:'डिवाइस पर AI तैयार है। आपके सवाल इसी डिवाइस पर रहेंगे।',
     aiUnsupported:'इस डिवाइस में ज़रूरी WebGPU सुविधा नहीं है। सामान्य सवालों के जवाब फिर भी उपलब्ध हैं।',
     aiError:'डिवाइस पर AI मॉडल लोड नहीं हो सका। इंटरनेट और डिवाइस मेमोरी जांचकर फिर कोशिश करें।',
     aiNote:'मॉडल Hugging Face से एक बार डाउनलोड होकर ब्राउज़र में सेव होता है। WebGPU और लगभग 1.4 GB ग्राफ़िक्स मेमोरी चाहिए; सवाल इसी डिवाइस पर रहते हैं।',
     error:'अभी असिस्टेंट से संपर्क नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।',
-    voiceStart:'बोलकर सवाल पूछें', voiceStop:'सुनना रोकें',
+    voiceStart:'आवाज़ में बात शुरू करें', voiceStop:'आवाज़ में बातचीत बंद करें',
+    voiceListening:'सुन रहा हूँ…', voiceResponding:'जवाब तैयार है…', voiceSpeaking:'जवाब बोल रहा हूँ…',
     voiceUnsupported:'इस ब्राउज़र में आवाज़ से सवाल करना उपलब्ध नहीं है।',
     voiceNoSpeech:'आवाज़ सुनाई नहीं दी। फिर कोशिश करें।',
     voicePermission:'माइक्रोफ़ोन की अनुमति नहीं मिली। ब्राउज़र सेटिंग में अनुमति दें।',
@@ -99,7 +101,8 @@ const assistantCopy = {
     fallback:'ਮੈਂ ਵੈਂਡਰ ਖੋਜ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ, ਕੀਮਤਾਂ, ਸੰਪਰਕ ਦੀ ਨਿੱਜਤਾ, ਸਮੀਖਿਆਵਾਂ ਅਤੇ APNA VENDOR ਬਾਰੇ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੋਈ ਸਵਾਲ ਪੁੱਛੋ।',
     pricing:'ਵੈਂਡਰ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ’ਤੇ ਕੀਮਤਾਂ ਨਹੀਂ ਦਿਖਾਈਆਂ ਜਾਂਦੀਆਂ। ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ। ਸੇਵਾ ਦੀ ਕੀਮਤ ਲਈ ਪ੍ਰਦਾਤਾ ਨਾਲ ਸਿੱਧਾ ਸੰਪਰਕ ਕਰੋ।',
     error:'ਹੁਣੇ ਅਸਿਸਟੈਂਟ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-    voiceStart:'ਬੋਲ ਕੇ ਸਵਾਲ ਪੁੱਛੋ', voiceStop:'ਸੁਣਨਾ ਰੋਕੋ',
+    voiceStart:'ਆਵਾਜ਼ ਵਿੱਚ ਗੱਲ ਸ਼ੁਰੂ ਕਰੋ', voiceStop:'ਆਵਾਜ਼ ਵਿੱਚ ਗੱਲਬਾਤ ਬੰਦ ਕਰੋ',
+    voiceListening:'ਸੁਣ ਰਿਹਾ ਹਾਂ…', voiceResponding:'ਜਵਾਬ ਦੇ ਰਿਹਾ ਹਾਂ…', voiceSpeaking:'ਜਵਾਬ ਬੋਲ ਰਿਹਾ ਹਾਂ…',
     voiceUnsupported:'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਵਾਜ਼ ਰਾਹੀਂ ਸਵਾਲ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।',
     voiceNoSpeech:'ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਸੁਣੀ ਗਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     voicePermission:'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ। ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ।',
@@ -113,7 +116,8 @@ const assistantCopy = {
     fallback:'میں وینڈر کی تلاش، رجسٹریشن، قیمتوں، رابطے کی رازداری، جائزوں اور APNA VENDOR کے بارے میں مدد کر سکتا ہوں۔ ان میں سے کوئی سوال پوچھیں۔',
     pricing:'وینڈر پروفائلز پر قیمتیں نہیں دکھائی جاتیں۔ بنیادی رجسٹریشن مفت ہے۔ سروس کی قیمت پوچھنے کے لیے فراہم کنندہ سے براہ راست رابطہ کریں۔',
     error:'ابھی اسسٹنٹ سے رابطہ نہیں ہو سکا۔ براہ کرم کچھ دیر بعد کوشش کریں۔',
-    voiceStart:'بول کر سوال پوچھیں', voiceStop:'سننا بند کریں',
+    voiceStart:'آواز میں گفتگو شروع کریں', voiceStop:'آواز میں گفتگو بند کریں',
+    voiceListening:'سن رہا ہوں…', voiceResponding:'جواب دے رہا ہوں…', voiceSpeaking:'جواب بول رہا ہوں…',
     voiceUnsupported:'اس براؤزر میں آواز کے ذریعے سوال دستیاب نہیں ہے۔',
     voiceNoSpeech:'کوئی آواز نہیں سنی گئی۔ دوبارہ کوشش کریں۔',
     voicePermission:'مائیکروفون کی اجازت نہیں ملی۔ براؤزر کی ترتیبات میں اجازت دیں۔',
@@ -127,7 +131,8 @@ const assistantCopy = {
     fallback:'હું વેન્ડર શોધ, નોંધણી, કિંમતો, સંપર્કની ગોપનીયતા, સમીક્ષાઓ અને APNA VENDOR કેવી રીતે કામ કરે છે તેમાં મદદ કરી શકું છું. આમાંથી કંઈ પૂછો.',
     pricing:'વેન્ડર પ્રોફાઇલમાં કિંમતો દેખાડવામાં આવતી નથી. મૂળભૂત નોંધણી મફત છે. સેવા શુલ્ક માટે પ્રદાતાનો સીધો સંપર્ક કરો.',
     error:'હમણાં સહાયક સુધી પહોંચી શકાયું નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.',
-    voiceStart:'બોલીને પ્રશ્ન પૂછો', voiceStop:'સાંભળવાનું બંધ કરો',
+    voiceStart:'અવાજમાં વાત શરૂ કરો', voiceStop:'અવાજમાં વાત બંધ કરો',
+    voiceListening:'સાંભળું છું…', voiceResponding:'જવાબ આપી રહ્યો છું…', voiceSpeaking:'જવાબ બોલી રહ્યો છું…',
     voiceUnsupported:'આ બ્રાઉઝરમાં અવાજ દ્વારા પ્રશ્ન પૂછવાની સુવિધા ઉપલબ્ધ નથી.',
     voiceNoSpeech:'અવાજ સંભળાયો નથી. ફરી પ્રયાસ કરો.',
     voicePermission:'માઇક્રોફોનની પરવાનગી મળી નથી. બ્રાઉઝર સેટિંગ્સમાં પરવાનગી આપો.',
@@ -141,7 +146,8 @@ const assistantCopy = {
     fallback:'আমি ভেন্ডর খোঁজা, নিবন্ধন, দাম, যোগাযোগের গোপনীয়তা, পর্যালোচনা এবং APNA VENDOR কীভাবে কাজ করে সে বিষয়ে সাহায্য করতে পারি। এর মধ্যে কিছু জিজ্ঞাসা করুন।',
     pricing:'ভেন্ডর প্রোফাইলে দাম দেখানো হয় না। মৌলিক নিবন্ধন বিনামূল্যে। পরিষেবার খরচ জানতে সরাসরি প্রদানকারীর সঙ্গে যোগাযোগ করুন।',
     error:'এই মুহূর্তে সহায়কের সঙ্গে যোগাযোগ করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
-    voiceStart:'কথা বলে প্রশ্ন করুন', voiceStop:'শোনা বন্ধ করুন',
+    voiceStart:'কথা বলা শুরু করুন', voiceStop:'কথা বলা বন্ধ করুন',
+    voiceListening:'শুনছি…', voiceResponding:'উত্তর দিচ্ছি…', voiceSpeaking:'উত্তর বলছি…',
     voiceUnsupported:'এই ব্রাউজারে কণ্ঠে প্রশ্ন করার সুবিধা নেই।',
     voiceNoSpeech:'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।',
     voicePermission:'মাইক্রোফোনের অনুমতি পাওয়া যায়নি। ব্রাউজার সেটিংসে অনুমতি দিন।',
@@ -155,7 +161,8 @@ const assistantCopy = {
     fallback:'व्हेंडर शोध, नोंदणी, किंमत, संपर्काची गोपनीयता, अभिप्राय आणि APNA VENDOR कसे कार्य करते याबद्दल मी मदत करू शकतो. यापैकी काही विचारा.',
     pricing:'व्हेंडर प्रोफाइलवर किंमती दाखवल्या जात नाहीत. मूलभूत नोंदणी विनामूल्य आहे. सेवा शुल्कासाठी प्रदात्याशी थेट संपर्क साधा.',
     error:'आत्ता सहाय्यकाशी संपर्क होऊ शकला नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
-    voiceStart:'बोलून प्रश्न विचारा', voiceStop:'ऐकणे थांबवा',
+    voiceStart:'आवाजातील संभाषण सुरू करा', voiceStop:'आवाजातील संभाषण थांबवा',
+    voiceListening:'ऐकत आहे…', voiceResponding:'उत्तर देत आहे…', voiceSpeaking:'उत्तर बोलत आहे…',
     voiceUnsupported:'या ब्राउझरमध्ये आवाजाद्वारे प्रश्न विचारण्याची सुविधा उपलब्ध नाही.',
     voiceNoSpeech:'आवाज ऐकू आला नाही. पुन्हा प्रयत्न करा.',
     voicePermission:'मायक्रोफोनची परवानगी मिळाली नाही. ब्राउझर सेटिंग्जमध्ये परवानगी द्या.',
@@ -169,7 +176,8 @@ const assistantCopy = {
     fallback:'வெண்டர் தேடல், பதிவு, விலை, தொடர்பு தனியுரிமை, மதிப்புரைகள் மற்றும் APNA VENDOR எப்படிச் செயல்படுகிறது என்பதில் உதவ முடியும். இவற்றில் ஒன்றைக் கேளுங்கள்.',
     pricing:'வெண்டர் சுயவிவரங்களில் விலைகள் காட்டப்படுவதில்லை. அடிப்படைப் பதிவு இலவசம். சேவைக் கட்டணத்தைக் கேட்க வழங்குநரை நேரடியாகத் தொடர்புகொள்ளவும்.',
     error:'தற்போது உதவியாளரை அணுக முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.',
-    voiceStart:'குரலில் கேள்வி கேளுங்கள்', voiceStop:'கேட்பதை நிறுத்து',
+    voiceStart:'குரல் உரையாடலைத் தொடங்கு', voiceStop:'குரல் உரையாடலை நிறுத்து',
+    voiceListening:'கேட்கிறேன்…', voiceResponding:'பதிலளிக்கிறேன்…', voiceSpeaking:'பதிலைச் சொல்கிறேன்…',
     voiceUnsupported:'இந்த உலாவியில் குரல் மூலம் கேள்வி கேட்கும் வசதி இல்லை.',
     voiceNoSpeech:'குரல் எதுவும் கேட்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
     voicePermission:'மைக்ரோஃபோன் அனுமதி இல்லை. உலாவி அமைப்புகளில் அனுமதிக்கவும்.',
@@ -183,7 +191,8 @@ const assistantCopy = {
     fallback:'వెండర్ శోధన, నమోదు, ధరలు, సంప్రదింపు గోప్యత, సమీక్షలు మరియు APNA VENDOR ఎలా పనిచేస్తుందో సహాయం చేయగలను. వీటిలో ఏదైనా అడగండి.',
     pricing:'వెండర్ ప్రొఫైళ్లలో ధరలు చూపించము. ప్రాథమిక నమోదు ఉచితం. సేవా ఛార్జీల కోసం ప్రదాతను నేరుగా సంప్రదించండి.',
     error:'ప్రస్తుతం సహాయకుడిని చేరుకోలేకపోయాం. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
-    voiceStart:'మాట్లాడి ప్రశ్న అడగండి', voiceStop:'వినడం ఆపండి',
+    voiceStart:'వాయిస్ సంభాషణ ప్రారంభించండి', voiceStop:'వాయిస్ సంభాషణ ఆపండి',
+    voiceListening:'వింటున్నాను…', voiceResponding:'సమాధానం ఇస్తున్నాను…', voiceSpeaking:'సమాధానం చెబుతున్నాను…',
     voiceUnsupported:'ఈ బ్రౌజర్‌లో వాయిస్ ద్వారా ప్రశ్నించే సదుపాయం లేదు.',
     voiceNoSpeech:'మాట వినిపించలేదు. మళ్లీ ప్రయత్నించండి.',
     voicePermission:'మైక్రోఫోన్ అనుమతి రాలేదు. బ్రౌజర్ సెట్టింగ్‌లలో అనుమతించండి.',
@@ -1126,6 +1135,8 @@ function App() {
   const [assistantMessages, setAssistantMessages] = useState([])
   const [assistantLoading, setAssistantLoading] = useState(false)
   const [assistantVoiceListening, setAssistantVoiceListening] = useState(false)
+  const [assistantVoiceActive, setAssistantVoiceActive] = useState(false)
+  const [assistantVoicePhase, setAssistantVoicePhase] = useState('idle')
   const [assistantVoiceError, setAssistantVoiceError] = useState('')
   const [speechPaused, setSpeechPaused] = useState(false)
   const [localAiEngine, setLocalAiEngine] = useState(null)
@@ -1142,11 +1153,15 @@ function App() {
   const [adminBusy, setAdminBusy] = useState(false)
   const assistantEndRef = useRef(null)
   const localAiInitRef = useRef(false)
+  const localAiAutoAttemptedRef = useRef(false)
   const speechSessionRef = useRef(0)
   const assistantFormRef = useRef(null)
   const voiceRecognitionRef = useRef(null)
   const voiceTranscriptRef = useRef('')
   const voiceResponseRef = useRef(false)
+  const voiceSessionRef = useRef(false)
+  const voicePhaseRef = useRef('idle')
+  const voiceRestartTimerRef = useRef(null)
   const t = key => words[language]?.[key] || words.en[key] || key
   const assistantText = assistantCopy[language] || assistantCopy.en
   const assistantVoiceText = key => assistantText[key] || assistantCopy.en[key]
@@ -1175,12 +1190,12 @@ function App() {
   useEffect(() => { assistantEndRef.current?.scrollIntoView({behavior:'smooth'}) }, [assistantMessages, assistantLoading, assistantOpen])
   useEffect(() => {
     if (assistantOpen) return
-    voiceRecognitionRef.current?.stop()
-    voiceTranscriptRef.current = ''
-    voiceResponseRef.current = false
+    stopAssistantVoice()
     setAssistantVoiceError('')
   }, [assistantOpen])
   useEffect(() => () => {
+    voiceSessionRef.current = false
+    window.clearTimeout(voiceRestartTimerRef.current)
     const recognition = voiceRecognitionRef.current
     if (!recognition) return
     recognition.onend = null
@@ -1189,9 +1204,12 @@ function App() {
     recognition.abort()
   }, [])
   useEffect(() => {
-    if (!assistantOpen || !localAiConsent || !localAiCached || localAiEngine) return
-    localStorage.removeItem('apna-local-ai-cached')
-    setLocalAiCached(false)
+    if (!assistantOpen || !localAiConsent || localAiEngine || localAiInitRef.current || localAiAutoAttemptedRef.current) return
+    localAiAutoAttemptedRef.current = true
+    if (localAiCached) {
+      localStorage.removeItem('apna-local-ai-cached')
+      setLocalAiCached(false)
+    }
     void startLocalAi()
   }, [assistantOpen, localAiConsent, localAiCached, localAiEngine])
   useEffect(() => {
@@ -1292,12 +1310,20 @@ function App() {
   const announce = message => { setNotice(message); window.setTimeout(() => setNotice(''), 3200) }
   const scrollToListings = () => document.getElementById('listings')?.scrollIntoView({behavior:'smooth'})
   const toggleFavourite = id => setFavourites(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
-  const speakText = text => {
+  const speakText = (text, {onStart, onComplete} = {}) => {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       announce(t('speechUnavailable'))
+      onComplete?.()
       return
     }
     const speechSession = ++speechSessionRef.current
+    let completed = false
+    const finishSpeech = () => {
+      if (completed || speechSessionRef.current !== speechSession) return
+      completed = true
+      setSpeechPaused(false)
+      onComplete?.()
+    }
     window.speechSynthesis.cancel()
     setSpeechPaused(false)
     const chunks = text.match(/.{1,2200}(?:\s|$)/gs) || [text]
@@ -1305,17 +1331,136 @@ function App() {
       const utterance = new SpeechSynthesisUtterance(chunk.trim())
       utterance.lang = speechLocales[language] || speechLocales.en
       utterance.rate = 0.96
+      if (index === 0 && onStart) {
+        utterance.onstart = () => {
+          if (speechSessionRef.current === speechSession) onStart()
+        }
+      }
       if (index === chunks.length - 1) {
-        utterance.onend = () => {
-          if (speechSessionRef.current === speechSession) setSpeechPaused(false)
-        }
-        utterance.onerror = () => {
-          if (speechSessionRef.current === speechSession) setSpeechPaused(false)
-        }
+        utterance.onend = finishSpeech
+        utterance.onerror = finishSpeech
       }
       window.speechSynthesis.speak(utterance)
     })
   }
+  const stopAssistantVoice = ({cancelSpeech = true} = {}) => {
+    voiceSessionRef.current = false
+    window.clearTimeout(voiceRestartTimerRef.current)
+    voiceRestartTimerRef.current = null
+    const recognition = voiceRecognitionRef.current
+    voiceRecognitionRef.current = null
+    if (recognition) {
+      recognition.onstart = null
+      recognition.onresult = null
+      recognition.onerror = null
+      recognition.onend = null
+      recognition.abort()
+    }
+    voiceTranscriptRef.current = ''
+    voiceResponseRef.current = false
+    voicePhaseRef.current = 'idle'
+    setAssistantVoiceActive(false)
+    setAssistantVoiceListening(false)
+    setAssistantVoicePhase('idle')
+    if (cancelSpeech) {
+      speechSessionRef.current += 1
+      window.speechSynthesis?.cancel()
+      setSpeechPaused(false)
+    }
+  }
+  const startAssistantVoiceRecognition = () => {
+    if (!voiceSessionRef.current || !assistantOpen || assistantLoading || voiceRecognitionRef.current) return
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRecognition) {
+      setAssistantVoiceError(assistantVoiceText('voiceUnsupported'))
+      stopAssistantVoice({cancelSpeech:false})
+      return
+    }
+    const recognition = new SpeechRecognition()
+    recognition.lang = speechLocales[language] || speechLocales.en
+    recognition.continuous = false
+    recognition.interimResults = false
+    recognition.onstart = () => {
+      if (!voiceSessionRef.current) return
+      voicePhaseRef.current = 'listening'
+      setAssistantVoiceListening(true)
+      setAssistantVoicePhase('listening')
+    }
+    recognition.onresult = event => {
+      const transcript = Array.from(event.results || [])
+        .map(result => result[0]?.transcript || '')
+        .join(' ')
+        .trim()
+        .slice(0, 2000)
+      if (!transcript) return
+      voiceTranscriptRef.current = transcript
+      voiceResponseRef.current = true
+      voicePhaseRef.current = 'responding'
+      setAssistantVoicePhase('responding')
+      assistantFormRef.current?.requestSubmit()
+    }
+    recognition.onerror = event => {
+      voiceResponseRef.current = false
+      setAssistantVoiceError(
+        event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? assistantVoiceText('voicePermission')
+          : event.error === 'no-speech'
+            ? assistantVoiceText('voiceNoSpeech')
+            : assistantVoiceText('voiceError'),
+      )
+      voiceSessionRef.current = false
+      voicePhaseRef.current = 'idle'
+      setAssistantVoiceActive(false)
+      setAssistantVoiceListening(false)
+      setAssistantVoicePhase('idle')
+    }
+    recognition.onend = () => {
+      if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null
+      setAssistantVoiceListening(false)
+      if (voiceSessionRef.current && voicePhaseRef.current === 'listening') {
+        voiceSessionRef.current = false
+        voicePhaseRef.current = 'idle'
+        setAssistantVoiceActive(false)
+        setAssistantVoicePhase('idle')
+        setAssistantVoiceError(assistantVoiceText('voiceNoSpeech'))
+      }
+    }
+    voiceRecognitionRef.current = recognition
+    try {
+      recognition.start()
+    } catch (error) {
+      console.error('Unable to start assistant voice input', error)
+      setAssistantVoiceError(assistantVoiceText('voiceError'))
+      stopAssistantVoice({cancelSpeech:false})
+    }
+  }
+  const speakAssistantReply = text => {
+    if (!voiceSessionRef.current) return
+    speakText(text, {
+      onStart:() => {
+        if (!voiceSessionRef.current) return
+        voicePhaseRef.current = 'speaking'
+        setAssistantVoicePhase('speaking')
+      },
+      onComplete:() => {
+        if (!voiceSessionRef.current) return
+        window.clearTimeout(voiceRestartTimerRef.current)
+        voiceRestartTimerRef.current = window.setTimeout(startAssistantVoiceRecognition, 350)
+      },
+    })
+  }
+  const updateAssistantStream = text => setAssistantMessages(current => {
+    const last = current[current.length - 1]
+    return last?.role === 'assistant' && last.streaming
+      ? [...current.slice(0, -1), {...last,text}]
+      : [...current, {role:'assistant',text,streaming:true}]
+  })
+  const finishAssistantStream = text => setAssistantMessages(current => {
+    const last = current[current.length - 1]
+    return last?.role === 'assistant' && last.streaming
+      ? [...current.slice(0, -1), {...last,text,streaming:false}]
+      : [...current, {role:'assistant',text}]
+  })
   const speakSection = id => {
     const section = document.getElementById(id)
     if (!section) return
@@ -1536,11 +1681,12 @@ function App() {
     if (localAiEngine || localAiInitRef.current) return
     localAiInitRef.current = true
     if (rememberConsent) {
+      localAiAutoAttemptedRef.current = true
       localStorage.setItem('apna-local-ai-consent', 'true')
       setLocalAiConsent(true)
     }
     setLocalAiStatus('loading')
-    setLocalAiProgress(localAiCached
+    setLocalAiProgress(localAiCached || localAiConsent
       ? assistantVoiceText('aiLoadProgress')
       : assistantText.aiLoading || assistantCopy.en.aiLoading)
     setAssistantLoading(true)
@@ -1555,7 +1701,7 @@ function App() {
         initProgressCallback: progress => {
           const fraction = progress?.progress
           const percent = Number.isFinite(fraction) ? ` ${Math.round(fraction * 100)}%` : ''
-          setLocalAiProgress(`${progress?.text || assistantCopy.en.aiLoading}${percent}`)
+          setLocalAiProgress(`${localAiConsent?assistantVoiceText('aiLoadProgress'):assistantText.aiLoading||assistantCopy.en.aiLoading}${percent}`)
         },
       })
       setLocalAiEngine(engine)
@@ -1576,7 +1722,7 @@ function App() {
   }
   const generateOnDeviceAnswer = async message => {
     const languageName = appLanguages.find(([code]) => code === language)?.[1] || 'English'
-    const recentMessages = assistantMessages.slice(-6).map(item => ({role:item.role,content:item.text.slice(-1000)}))
+    const recentMessages = assistantMessages.slice(-4).map(item => ({role:item.role,content:item.text.slice(-500)}))
     const stream = await localAiEngine.chat.completions.create({
       messages:[
         {role:'system',content:`You are APNA VENDOR's friendly, concise multilingual assistant. Reply in ${languageName}. Answer general questions helpfully. For APNA VENDOR facts, use only these facts: it connects people with local services and is launching in Gurgaon, Haryana; basic vendor registration is free; new vendor profiles require consent and admin review; contact details are shown only with vendor permission; reviews are customer-submitted; do not call a listing verified unless reviewed by the team; vendor profiles do not show prices; the founders are Ashu Chahal and Shrishti Sharma, both Founders, with no supplied biographies. Do not invent live vendors, contacts, addresses, availability, ratings, policies, or bookings. If unsure, say so.`},
@@ -1584,29 +1730,23 @@ function App() {
         {role:'user',content:message},
       ],
       temperature:0.7,
-      max_tokens:400,
+      max_tokens:240,
       stream:true,
     })
     let answer = ''
+    let lastPaint = -Infinity
     for await (const chunk of stream) {
       const token = chunk.choices?.[0]?.delta?.content || ''
       if (!token) continue
       answer += token
-      setAssistantMessages(current => {
-        const last = current[current.length - 1]
-        if (last?.role === 'assistant' && last.streaming) {
-          return [...current.slice(0, -1), {...last,text:answer}]
-        }
-        return [...current, {role:'assistant',text:answer,streaming:true}]
-      })
+      const now = performance.now()
+      if (now - lastPaint >= 50) {
+        lastPaint = now
+        updateAssistantStream(answer)
+      }
     }
     if (!answer.trim()) throw new Error('On-device model returned no answer')
-    setAssistantMessages(current => {
-      const last = current[current.length - 1]
-      return last?.role === 'assistant' && last.streaming
-        ? [...current.slice(0, -1), {role:'assistant',text:answer}]
-        : [...current, {role:'assistant',text:answer}]
-    })
+    finishAssistantStream(answer)
     return answer
   }
   const sendAssistantMessage = async event => {
@@ -1619,13 +1759,14 @@ function App() {
       voiceResponseRef.current = false
       return
     }
+    if (!voiceMessage && voiceSessionRef.current) stopAssistantVoice()
     voiceTranscriptRef.current = ''
     voiceResponseRef.current = false
     setAssistantInput('')
     setAssistantMessages(current => [...current, {role:'user',text:message}])
     const addAssistantReply = (text, localOnly = false) => {
       setAssistantMessages(current => [...current, {role:'assistant',text,localOnly}])
-      if (speakResponse) speakText(text)
+      if (speakResponse) speakAssistantReply(text)
     }
     const localAnswer = answerApnaQuestionLocally(message) || answerVendorQuestionLocally(message)
     if (localAnswer) {
@@ -1637,7 +1778,7 @@ function App() {
       setAssistantLoading(true)
       try {
         const answer = await generateOnDeviceAnswer(message)
-        if (speakResponse) speakText(answer)
+        if (speakResponse) speakAssistantReply(answer)
       } catch (error) {
         console.error('Unable to generate an on-device assistant answer', error)
         setAssistantMessages(current => {
@@ -1645,7 +1786,7 @@ function App() {
           const priorMessages = last?.role === 'assistant' && last.streaming ? current.slice(0, -1) : current
           return [...priorMessages, {role:'assistant',text:assistantText.error}]
         })
-        if (speakResponse) speakText(assistantText.error)
+        if (speakResponse) speakAssistantReply(assistantText.error)
       } finally {
         setAssistantLoading(false)
       }
@@ -1661,16 +1802,66 @@ function App() {
       .replace(/\b(?:\+?\d[\d\s().-]{8,}\d)\b/g, '[phone number removed]')
       .replace(/\b(?:AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{20,})\b/g, '[credential removed]')
     setAssistantLoading(true)
+    let answer = ''
     try {
       const response = await fetch(assistantEndpoint, {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({message:redactedMessage,language}),
       })
-      const result = await response.json().catch(() => ({}))
-      if (!response.ok || typeof result.answer !== 'string' || !result.answer.trim()) throw new Error('Assistant request failed')
-      addAssistantReply(result.answer.trim())
+      if (!response.ok) throw new Error('Assistant request failed')
+      if (response.headers.get('content-type')?.includes('text/event-stream') && response.body?.getReader) {
+        const reader = response.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+        let lastPaint = -Infinity
+        const consume = payload => {
+          if (!payload) return
+          const event = JSON.parse(payload)
+          if (event.error) throw new Error('Assistant stream failed')
+          if (typeof event.text === 'string') {
+            answer += event.text
+            const now = performance.now()
+            if (now - lastPaint >= 50) {
+              lastPaint = now
+              updateAssistantStream(answer)
+            }
+          }
+        }
+        while (true) {
+          const {done, value} = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, {stream:true})
+          buffer = buffer.replace(/\r\n/g, '\n')
+          let boundary = buffer.indexOf('\n\n')
+          while (boundary >= 0) {
+            const block = buffer.slice(0, boundary)
+            buffer = buffer.slice(boundary + 2)
+            const payload = block.split('\n')
+              .filter(line => line.startsWith('data:'))
+              .map(line => line.slice(5).trimStart())
+              .join('\n')
+            consume(payload)
+            boundary = buffer.indexOf('\n\n')
+          }
+        }
+        buffer += decoder.decode()
+        if (buffer.trim()) {
+          const payload = buffer.split('\n')
+            .filter(line => line.startsWith('data:'))
+            .map(line => line.slice(5).trimStart())
+            .join('\n')
+          consume(payload)
+        }
+      } else {
+        const result = await response.json().catch(() => ({}))
+        if (typeof result.answer === 'string') answer = result.answer
+      }
+      if (!answer.trim()) throw new Error('Assistant returned no answer')
+      finishAssistantStream(answer.trim())
+      if (speakResponse) speakAssistantReply(answer.trim())
     } catch {
+      if (answer.trim()) finishAssistantStream(answer.trim())
       addAssistantReply(assistantText.error)
     } finally {
       setAssistantLoading(false)
@@ -1678,8 +1869,9 @@ function App() {
   }
 
   const toggleAssistantVoice = () => {
-    if (voiceRecognitionRef.current) {
-      voiceRecognitionRef.current.stop()
+    if (voiceSessionRef.current) {
+      stopAssistantVoice()
+      setAssistantVoiceError('')
       return
     }
     if (assistantLoading) return
@@ -1692,44 +1884,11 @@ function App() {
     window.speechSynthesis?.cancel()
     setSpeechPaused(false)
     setAssistantVoiceError('')
-    const recognition = new SpeechRecognition()
-    recognition.lang = speechLocales[language] || speechLocales.en
-    recognition.continuous = false
-    recognition.interimResults = false
-    recognition.onstart = () => setAssistantVoiceListening(true)
-    recognition.onresult = event => {
-      const transcript = Array.from(event.results || [])
-        .map(result => result[0]?.transcript || '')
-        .join(' ')
-        .trim()
-      if (!transcript) return
-      voiceTranscriptRef.current = transcript
-      voiceResponseRef.current = true
-      assistantFormRef.current?.requestSubmit()
-    }
-    recognition.onerror = event => {
-      voiceResponseRef.current = false
-      setAssistantVoiceError(
-        event.error === 'not-allowed' || event.error === 'service-not-allowed'
-          ? assistantVoiceText('voicePermission')
-          : event.error === 'no-speech'
-            ? assistantVoiceText('voiceNoSpeech')
-            : assistantVoiceText('voiceError'),
-      )
-    }
-    recognition.onend = () => {
-      if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null
-      setAssistantVoiceListening(false)
-    }
-    voiceRecognitionRef.current = recognition
-    try {
-      recognition.start()
-    } catch (error) {
-      console.error('Unable to start assistant voice input', error)
-      voiceRecognitionRef.current = null
-      setAssistantVoiceListening(false)
-      setAssistantVoiceError(assistantVoiceText('voiceError'))
-    }
+    voiceSessionRef.current = true
+    voicePhaseRef.current = 'listening'
+    setAssistantVoiceActive(true)
+    setAssistantVoicePhase('listening')
+    startAssistantVoiceRecognition()
   }
 
   const speakPage = () => {
@@ -1755,6 +1914,7 @@ function App() {
     speechSessionRef.current += 1
     window.speechSynthesis?.cancel()
     setSpeechPaused(false)
+    stopAssistantVoice({cancelSpeech:false})
   }
 
   return <div className="app-shell">
@@ -1898,16 +2058,19 @@ function App() {
         <p className="assistant-privacy">{assistantText.privacy}</p>
         {localAiStatus==='ready'
           ? <p className="assistant-model-status">{localAiProgress}</p>
-          : <div className="assistant-model-setup"><button type="button" className="assistant-model-button" onClick={()=>startLocalAi({rememberConsent:true})} disabled={assistantLoading||localAiStatus==='unsupported'}><Sparkles size={14}/>{localAiStatus==='loading'?(assistantText.aiLoading||assistantCopy.en.aiLoading):localAiConsent?(localAiCached?assistantVoiceText('aiLoad'):assistantVoiceText('aiRetry')):(assistantText.aiStart||assistantCopy.en.aiStart)}</button><small>{localAiProgress||(assistantText.aiNote||assistantCopy.en.aiNote)}</small></div>}
+          : !localAiConsent
+            ? <div className="assistant-model-setup"><button type="button" className="assistant-model-button" onClick={()=>startLocalAi({rememberConsent:true})} disabled={assistantLoading||localAiStatus==='unsupported'}><Sparkles size={14}/>{assistantText.aiStart||assistantCopy.en.aiStart}</button><small>{assistantText.aiNote||assistantCopy.en.aiNote}</small></div>
+            : <p className="assistant-model-status" role="status"><span>{localAiProgress||(localAiStatus==='error'?assistantText.aiError||assistantCopy.en.aiError:localAiCached?assistantVoiceText('aiLoadProgress'):assistantText.aiLoading||assistantCopy.en.aiLoading)}</span>{localAiStatus==='error'&&<button type="button" className="assistant-model-retry" onClick={()=>{localAiAutoAttemptedRef.current=true;startLocalAi()}}>{assistantVoiceText('aiRetry')}</button>}</p>}
         {assistantMessages.length===0&&<article className="assistant-bubble assistant-reply">{assistantText.greeting}</article>}
         {assistantMessages.map((item,index)=><article className={`assistant-bubble ${item.role==='user'?'assistant-user':'assistant-reply'}`} key={`${item.role}-${index}`}>{item.text}{item.role==='assistant'&&<button className="assistant-listen" onClick={()=>speakText(item.text)} aria-label={t('listen')}><Volume2 size={13}/>{t('listen')}</button>}</article>)}
         <div ref={assistantEndRef}/>
       </div>
       {assistantVoiceError&&<p className="assistant-voice-status" role="status">{assistantVoiceError}</p>}
+      {assistantVoiceActive&&<p className={`assistant-voice-state ${assistantVoicePhase}`} role="status" aria-live="polite"><span className="assistant-voice-indicator"/><span>{assistantVoiceText(assistantVoicePhase==='listening'?'voiceListening':assistantVoicePhase==='speaking'?'voiceSpeaking':'voiceResponding')}</span></p>}
       <p className="assistant-voice-note">{assistantVoiceText('voicePrivacy')}</p>
       <form ref={assistantFormRef} className="assistant-form" onSubmit={sendAssistantMessage}>
         <input value={assistantInput} maxLength={2000} onChange={event=>setAssistantInput(event.target.value)} placeholder={assistantText.placeholder} aria-label={assistantText.placeholder} disabled={assistantLoading}/>
-        <button type="button" className={`assistant-voice ${assistantVoiceListening?'is-listening':''}`} onClick={toggleAssistantVoice} disabled={assistantLoading} title={assistantVoiceText(assistantVoiceListening?'voiceStop':'voiceStart')} aria-label={assistantVoiceText(assistantVoiceListening?'voiceStop':'voiceStart')}>{assistantVoiceListening?<MicOff size={17}/>:<Mic size={17}/>}</button>
+        <button type="button" className={`assistant-voice ${assistantVoiceActive?'is-active':''} ${assistantVoiceActive&&assistantVoiceListening?'is-listening':''}`} onClick={toggleAssistantVoice} disabled={assistantLoading&& !assistantVoiceActive} title={assistantVoiceText(assistantVoiceActive?'voiceStop':'voiceStart')} aria-label={assistantVoiceText(assistantVoiceActive?'voiceStop':'voiceStart')}>{assistantVoiceActive?<MicOff size={17}/>:<Mic size={17}/>}</button>
         <button type="submit" disabled={assistantLoading||!assistantInput.trim()} aria-label={assistantText.send}><Send size={17}/></button>
       </form>
     </section>}

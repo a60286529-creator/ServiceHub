@@ -75,8 +75,9 @@ export default async function handler(req, res) {
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 25_000)
+  let responseStarted = false
   try {
-    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method:'POST',
       headers:{
         'Content-Type':'application/json',
@@ -85,20 +86,58 @@ export default async function handler(req, res) {
       body:JSON.stringify({
         systemInstruction:{parts:[{text:systemInstruction}]},
         contents:[{role:'user',parts:[{text:redactPrivatePatterns(message)}]}],
-        generationConfig:{temperature:0.55,maxOutputTokens:700},
+        generationConfig:{temperature:0.55,maxOutputTokens:300},
       }),
       signal:controller.signal,
     })
-    const result = await upstream.json().catch(() => ({}))
     if (!upstream.ok) {
       console.error(`Gemini request failed with status ${upstream.status}`)
       return res.status(502).json({error:'AI provider request failed'})
     }
-    const answer = result.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim()
-    if (!answer) return res.status(502).json({error:'AI provider returned no answer'})
-    return res.status(200).json({answer})
+    res.setHeader('Content-Type','text/event-stream; charset=utf-8')
+    res.setHeader('Cache-Control','no-cache, no-transform')
+    res.setHeader('X-Accel-Buffering','no')
+    res.status(200)
+    responseStarted = true
+    let buffer = ''
+    let answer = ''
+    const decoder = new TextDecoder()
+    const send = value => res.write(`data: ${JSON.stringify(value)}\n\n`)
+    const consume = block => {
+      const payload = block.split('\n')
+        .filter(line => line.startsWith('data:'))
+        .map(line => line.slice(5).trimStart())
+        .join('\n')
+      if (!payload || payload === '[DONE]') return
+      const result = JSON.parse(payload)
+      const text = result.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || ''
+      if (text) {
+        answer += text
+        send({text})
+      }
+    }
+    for await (const chunk of upstream.body || []) {
+      buffer += decoder.decode(chunk, {stream:true})
+      buffer = buffer.replace(/\r\n/g, '\n')
+      let boundary = buffer.indexOf('\n\n')
+      while (boundary >= 0) {
+        consume(buffer.slice(0, boundary))
+        buffer = buffer.slice(boundary + 2)
+        boundary = buffer.indexOf('\n\n')
+      }
+    }
+    buffer += decoder.decode()
+    buffer = buffer.replace(/\r\n/g, '\n')
+    if (buffer.trim()) consume(buffer)
+    if (!answer.trim()) send({error:'AI provider returned no answer'})
+    else send({done:true})
+    res.end()
   } catch (error) {
     console.error(error?.name === 'AbortError' ? 'Gemini request timed out' : 'Gemini request failed')
+    if (responseStarted) {
+      res.write(`data: ${JSON.stringify({error:'AI assistant is temporarily unavailable'})}\n\n`)
+      return res.end()
+    }
     return res.status(502).json({error:'AI assistant is temporarily unavailable'})
   } finally {
     clearTimeout(timeout)
