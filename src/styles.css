@@ -254,7 +254,8 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
 .home-main > .story-section { order: 5; }
 .home-main > .why-section { order: 6; }
 .home-main > .business-section { order: 7; }
-.home-main > .founders-section { order: 8; }
+.home-main > .faq-section { order: 8; }
+.home-main > .founders-section { order: 9; }
 .mobile-bottom-nav { display: none; }
 .brand-symbol, .story-logo { background: linear-gradient(145deg, #0b815b, #006b4b); box-shadow: 0 8px 18px rgba(4, 101, 69, .16); }
 .topbar .brand b { text-transform: capitalize; }
