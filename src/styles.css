@@ -491,8 +491,8 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
 .hero-photo-grid { background: #075d42; }
 .hero-photo-grid img { object-fit: contain; object-position: center; }
 @media (max-width: 760px) {
-  .hero { min-height: calc(43.82vw + 455px); padding-top: calc(43.82vw + 20px); align-items: flex-start; }
+  .hero { min-height: calc(66.67vw + 455px); padding-top: calc(66.67vw + 20px); align-items: flex-start; }
   .hero-photo-grid img { object-position: center top; }
-  .hero-backdrop { background: linear-gradient(180deg, rgba(0,60,43,.08), rgba(0,77,54,.18) calc(43.82vw - 5px), rgba(0,61,43,.5) calc(43.82vw + 15px)); }
-  .hero-image-frame::after { background: linear-gradient(180deg, rgba(0,42,30,.08), rgba(0,42,30,.12) calc(43.82vw - 5px), #075d42 calc(43.82vw + 15px)); }
+  .hero-backdrop { background: linear-gradient(180deg, rgba(0,60,43,.08), rgba(0,77,54,.18) calc(66.67vw - 5px), rgba(0,61,43,.5) calc(66.67vw + 15px)); }
+  .hero-image-frame::after { background: linear-gradient(180deg, rgba(0,42,30,.08), rgba(0,42,30,.12) calc(66.67vw - 5px), #075d42 calc(66.67vw + 15px)); }
 }
