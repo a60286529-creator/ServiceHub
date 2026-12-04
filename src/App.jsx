@@ -1009,7 +1009,9 @@ function App() {
   const [notice, setNotice] = useState('')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [vendorForm, setVendorForm] = useState(null)
+  const [speechActive, setSpeechActive] = useState(false)
   const [speechPaused, setSpeechPaused] = useState(false)
+  const speechSessionRef = useRef(0)
   const [adminUser, setAdminUser] = useState(null)
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
@@ -1142,16 +1144,32 @@ function App() {
       announce(t('speechUnavailable'))
       return
     }
+    const content = text.trim()
+    if (!content) return
+    const session = ++speechSessionRef.current
     window.speechSynthesis.cancel()
+    setSpeechActive(true)
     setSpeechPaused(false)
-    const chunks = text.match(/.{1,2200}(?:\s|$)/gs) || [text]
+    const chunks = content.match(/.{1,2200}(?:\s|$)/gs) || [content]
     chunks.forEach((chunk,index) => {
       const utterance = new SpeechSynthesisUtterance(chunk.trim())
       utterance.lang = speechLocales[language] || speechLocales.en
       utterance.rate = 0.96
+      utterance.onstart = () => {
+        if (speechSessionRef.current === session) setSpeechActive(true)
+      }
       if (index === chunks.length - 1) {
-        utterance.onend = () => setSpeechPaused(false)
-        utterance.onerror = () => setSpeechPaused(false)
+        utterance.onend = () => {
+          if (speechSessionRef.current !== session) return
+          setSpeechActive(false)
+          setSpeechPaused(false)
+        }
+      }
+      utterance.onerror = event => {
+        if (speechSessionRef.current !== session || ['canceled', 'interrupted'].includes(event.error)) return
+        setSpeechActive(false)
+        setSpeechPaused(false)
+        announce(t('speechUnavailable'))
       }
       window.speechSynthesis.speak(utterance)
     })
@@ -1320,8 +1338,8 @@ function App() {
   }
   const toggleSpeechPause = () => {
     const speech = window.speechSynthesis
-    if (!speech?.speaking) return
-    if (speechPaused) {
+    if (!speech || (!speechActive && !speech.speaking && !speech.pending)) return
+    if (speechPaused || speech.paused) {
       speech.resume()
       setSpeechPaused(false)
     } else {
@@ -1330,7 +1348,9 @@ function App() {
     }
   }
   const stopSpeaking = () => {
+    speechSessionRef.current += 1
     window.speechSynthesis?.cancel()
+    setSpeechActive(false)
     setSpeechPaused(false)
   }
 
