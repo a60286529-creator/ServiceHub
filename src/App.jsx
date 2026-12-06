@@ -46,6 +46,40 @@ const appLanguages = [
 ]
 const speechLocales = {en:'en-IN',hi:'hi-IN',pa:'pa-IN',ur:'ur-IN',gu:'gu-IN',bn:'bn-IN',mr:'mr-IN',ta:'ta-IN',te:'te-IN'}
 const demoContactDetails = { phone:'+91 00000 00000', email:'demo@example.test' }
+const demoAdminComplaints = [
+  {
+    id:'demo-complaint-1',
+    vendorName:'Demo electrician profile',
+    name:'Demo visitor',
+    message:'Sample only: a visitor says the example profile hours may be out of date.',
+    status:'pending',
+    demo:true,
+  },
+  {
+    id:'demo-complaint-2',
+    vendorName:'General complaint (no provider selected)',
+    name:'Demo visitor',
+    message:'Sample only: a visitor could not reach an example service provider.',
+    status:'pending',
+    demo:true,
+  },
+]
+const demoAdminReports = [
+  {
+    id:'demo-report-1',
+    vendorName:'Demo electrician profile',
+    reason:'Sample only: service category may be incorrect.',
+    status:'pending',
+    demo:true,
+  },
+  {
+    id:'demo-report-2',
+    vendorName:'Demo tailor profile',
+    reason:'Sample only: example address may need review.',
+    status:'pending',
+    demo:true,
+  },
+]
 const categoryHi = {
   'shoe-restoration':'जूते की मरम्मत','bag-repair':'बैग की मरम्मत','luggage-repair':'सामान की मरम्मत',
   'sewing-machine':'सिलाई मशीन की मरम्मत','furniture-restoration':'फर्नीचर की मरम्मत',
@@ -531,7 +565,7 @@ const communityCopy = {
     feedbackPending:'Thanks. Your review is private until an admin approves it.',
     feedbackLoadError:'Community feedback could not be loaded.',
     complaintHeading:'Write a private complaint',
-    complaintIntro:'Complaints and profile reports are visible only to ServiceHub admins.',
+    complaintIntro:'Complaints and profile reports are visible only to the ServiceHub owner.',
     complaintName:'Your name (optional)',
     complaintContact:'Email or phone (optional)',
     complaintProvider:'Related provider (optional)',
@@ -540,7 +574,7 @@ const communityCopy = {
     complaintSuccess:'Your complaint was sent privately to the admin team.',
     complaintError:'Your complaint could not be sent. Please try again.',
     adminTitle:'ServiceHub admin',
-    adminDescription:'Private dashboard. Only authorized admin accounts can see complaints and manage listings.',
+    adminDescription:'Private dashboard. Only the single owner account can view reports and complaints or manage vendor profiles.',
     adminLoading:'Checking your admin access…',
     adminUnavailable:'Shared admin access is not configured. Contact the site owner.',
     adminListings:'Vendor profiles',
@@ -550,6 +584,7 @@ const communityCopy = {
     noAdminListings:'No provider listings are available.',
     noAdminReports:'No listing reports have been filed.',
     noAdminComplaints:'No complaints have been filed.',
+    demoRecord:'Demo sample — not a real profile or submission',
     noPendingFeedback:'No feedback is waiting for approval.',
     customer:'Customer',
     resolved:'Resolved',
@@ -571,7 +606,7 @@ const communityCopy = {
     feedbackPending:'धन्यवाद। एडमिन की मंज़ूरी तक आपकी समीक्षा निजी रहेगी।',
     feedbackLoadError:'सामुदायिक प्रतिक्रिया लोड नहीं हो सकी।',
     complaintHeading:'निजी शिकायत लिखें',
-    complaintIntro:'शिकायतें और प्रोफ़ाइल रिपोर्ट केवल ServiceHub एडमिन देख सकते हैं।',
+    complaintIntro:'शिकायतें और प्रोफ़ाइल रिपोर्ट केवल ServiceHub मालिक देख सकता है।',
     complaintName:'आपका नाम (वैकल्पिक)',
     complaintContact:'ईमेल या फोन (वैकल्पिक)',
     complaintProvider:'संबंधित सेवा प्रदाता (वैकल्पिक)',
@@ -580,7 +615,7 @@ const communityCopy = {
     complaintSuccess:'आपकी शिकायत एडमिन टीम को निजी रूप से भेज दी गई है।',
     complaintError:'शिकायत नहीं भेजी जा सकी। फिर कोशिश करें।',
     adminTitle:'ServiceHub एडमिन',
-    adminDescription:'निजी डैशबोर्ड। शिकायतें देखने और लिस्टिंग प्रबंधित करने का अधिकार केवल एडमिन खातों को है।',
+    adminDescription:'निजी डैशबोर्ड। केवल मालिक का एक खाता शिकायतें और रिपोर्ट देख सकता है और सेवा प्रदाता प्रोफ़ाइल प्रबंधित कर सकता है।',
     adminLoading:'एडमिन अनुमति जांच रहे हैं…',
     adminUnavailable:'साझा एडमिन सेवा सेट नहीं है। साइट मालिक से संपर्क करें।',
     adminListings:'सेवा प्रदाता प्रोफ़ाइल',
@@ -590,6 +625,7 @@ const communityCopy = {
     noAdminListings:'कोई सेवा प्रदाता लिस्टिंग नहीं है।',
     noAdminReports:'अभी कोई लिस्टिंग रिपोर्ट नहीं है।',
     noAdminComplaints:'अभी कोई शिकायत नहीं है।',
+    demoRecord:'डेमो उदाहरण — असली प्रोफ़ाइल या शिकायत नहीं',
     noPendingFeedback:'मंज़ूरी की प्रतीक्षा में कोई प्रतिक्रिया नहीं है।',
     customer:'ग्राहक',
     resolved:'समाधान हुआ',
@@ -1338,6 +1374,8 @@ function App() {
   const [speechPaused, setSpeechPaused] = useState(false)
   const speechSessionRef = useRef(0)
   const [adminUser, setAdminUser] = useState(null)
+  const [adminAccessUserId, setAdminAccessUserId] = useState(null)
+  const [adminAccessReady, setAdminAccessReady] = useState(!isSupabaseConfigured)
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
@@ -1349,7 +1387,7 @@ function App() {
   const feedbackText = feedbackCopy[language] || feedbackCopy.en
   const community = communityCopy[language] || communityCopy.en
   const allCategories = [...categories, ...customCategories]
-  const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
+  const isAdmin = Boolean(adminUser?.id && adminAccessUserId === adminUser.id)
   const approvedProviders = vendors.filter(vendor => !vendor.demo && vendor.status === 'approved' && !vendor.blocked)
   const canSubmitCommunityFeedback = Boolean(supabase && approvedProviders.length && communityFeedbackVendor)
   const categoryName = id => {
@@ -1397,6 +1435,34 @@ function App() {
       subscription.unsubscribe()
     }
   }, [])
+  useEffect(() => {
+    if (!supabase || !adminUser) {
+      setAdminAccessUserId(null)
+      setAdminAccessReady(true)
+      return undefined
+    }
+
+    let active = true
+    setAdminAccessReady(false)
+    const verifyOwnerAccess = async () => {
+      try {
+        const {data, error} = await supabase.rpc('is_apna_admin')
+        if (error) throw error
+        if (active) {
+          setAdminAccessUserId(data === true ? adminUser.id : null)
+        }
+      } catch (error) {
+        if (!active) return
+        console.error('Unable to verify owner admin access', error)
+        setBackendError('Admin access could not be verified. Apply the latest database migration.')
+        setAdminAccessUserId(null)
+      } finally {
+        if (active) setAdminAccessReady(true)
+      }
+    }
+    verifyOwnerAccess()
+    return () => { active = false }
+  }, [adminUser])
   useEffect(() => {
     if (!supabase) return undefined
     let active = true
@@ -1847,12 +1913,21 @@ function App() {
     try {
       const {data, error} = await supabase.auth.signInWithPassword({email:adminEmail.trim(),password:adminPassword})
       if (error) throw error
-      if (data.user?.app_metadata?.apna_role !== 'admin') {
-        await supabase.auth.signOut()
+      const {data:ownerAccess, error:accessError} = await supabase.rpc('is_apna_admin')
+      if (accessError) {
+        const {error:signOutError} = await supabase.auth.signOut()
+        if (signOutError) throw signOutError
+        throw accessError
+      }
+      if (ownerAccess !== true) {
+        const {error:signOutError} = await supabase.auth.signOut()
+        if (signOutError) throw signOutError
+        setAdminAccessUserId(null)
         setBackendError('This account is not authorized to access the admin dashboard.')
         return
       }
       setAdminPassword('')
+      setAdminAccessUserId(data.user.id)
       setAdminUser(data.user)
       setMode('admin')
     } catch (error) {
@@ -1867,6 +1942,7 @@ function App() {
     try {
       const {error} = await supabase.auth.signOut()
       if (error) throw error
+      setAdminAccessUserId(null)
       setAdminUser(null)
       setMode('home')
     } catch (error) {
@@ -2016,7 +2092,7 @@ function App() {
     <main className="admin-page">
       <button className="back-link" onClick={() => setMode('home')}>← {t('home')}</button>
       <div className="section-container">
-        {!authReady
+        {!authReady || !adminAccessReady
           ? <p className="empty-admin">{community.adminLoading}</p>
           : !isAdmin
             ? <div className="admin-auth">
@@ -2046,20 +2122,20 @@ function App() {
               <section className="admin-panel">
                 <h2>{community.adminListings}</h2>
                 <div className="admin-list">
-                  {vendors.filter(vendor => !vendor.demo).length
-                    ? vendors.filter(vendor => !vendor.demo).map(vendor => (
+                  {vendors.length
+                    ? vendors.map(vendor => (
                       <article className="admin-row" key={vendor.id}>
                         <div className="admin-vendor-icon">{allCategories.find(item => item[0] === vendor.categoryId)?.[2] || <Store size={20}/>}</div>
                         <div className="admin-vendor-main">
                           <b>{vendor.name}</b>
-                          <span>{vendor.locality} · {vendor.status || 'approved'}{vendor.blocked ? ` · ${community.blockedLabel}` : ''}</span>
+                          <span>{vendor.locality} · {vendor.demo ? community.demoRecord : `${vendor.status || 'approved'}${vendor.blocked ? ` · ${community.blockedLabel}` : ''}`}</span>
                         </div>
-                        <div className="admin-row-actions">
-                          {vendor.status !== 'approved' && <button className="reviewed-button" onClick={() => markVendorReviewed(vendor.id)} disabled={adminBusy}>{community.approve}</button>}
-                          <button className="admin-toggle" onClick={() => toggleAvailability(vendor.id)} disabled={adminBusy}>{vendor.available ? t('available') : t('unavailable')}</button>
-                          <button className="admin-toggle" onClick={() => toggleVendorBlock(vendor.id)} disabled={adminBusy}>{vendor.blocked ? community.unblock : community.block}</button>
-                          <button className="admin-toggle danger" onClick={() => {if (window.confirm(community.deleteConfirm)) deleteVendor(vendor.id)}} disabled={adminBusy}>{t('delete')}</button>
-                        </div>
+                        {!vendor.demo && <div className="admin-row-actions">
+                            {vendor.status !== 'approved' && <button className="reviewed-button" onClick={() => markVendorReviewed(vendor.id)} disabled={adminBusy}>{community.approve}</button>}
+                            <button className="admin-toggle" onClick={() => toggleAvailability(vendor.id)} disabled={adminBusy}>{vendor.available ? t('available') : t('unavailable')}</button>
+                            <button className="admin-toggle" onClick={() => toggleVendorBlock(vendor.id)} disabled={adminBusy}>{vendor.blocked ? community.unblock : community.block}</button>
+                            <button className="admin-toggle danger" onClick={() => {if (window.confirm(community.deleteConfirm)) deleteVendor(vendor.id)}} disabled={adminBusy}>{t('delete')}</button>
+                          </div>}
                       </article>
                     ))
                     : <div className="empty-admin">{community.noAdminListings}</div>}
@@ -2069,37 +2145,39 @@ function App() {
               <section className="admin-panel">
                 <h2>{community.adminComplaints}</h2>
                 <div className="admin-list">
-                  {complaints.length
-                    ? complaints.map(complaint => (
+                  {[...complaints, ...demoAdminComplaints].map(complaint => (
                       <article className="admin-row admin-message-row" key={complaint.id}>
                         <div className="admin-vendor-main">
                           <b>{complaint.vendorName || community.optionalProvider}</b>
                           <span>{complaint.name || community.customer} {complaint.contact && `· ${complaint.contact}`}</span>
                           <p>{complaint.message}</p>
+                          {complaint.demo && <small className="feedback-sample-label">{community.demoRecord}</small>}
                         </div>
-                        {complaint.status === 'pending'
+                        {complaint.demo
+                          ? <span className="status-pill">{t('demo')}</span>
+                          : complaint.status === 'pending'
                           ? <button className="admin-toggle" onClick={() => resolveComplaint(complaint.id)} disabled={adminBusy}>{community.resolve}</button>
                           : <span className="status-pill">{community.resolved}</span>}
                       </article>
-                    ))
-                    : <div className="empty-admin">{community.noAdminComplaints}</div>}
+                    ))}
                 </div>
               </section>
 
               <section className="admin-panel">
                 <h2>{community.adminReports}</h2>
                 <div className="admin-list">
-                  {reports.length
-                    ? reports.map(report => (
+                  {[...reports, ...demoAdminReports].map(report => (
                       <article className="admin-row" key={report.id}>
                         <div className="admin-vendor-main">
                           <b>{report.vendorName}</b>
                           <span>{report.reason} · {report.status}</span>
+                          {report.demo && <small className="feedback-sample-label">{community.demoRecord}</small>}
                         </div>
-                        {report.status === 'pending' && <button className="admin-toggle" onClick={() => resolveReport(report.id)} disabled={adminBusy}>{community.resolve}</button>}
+                        {report.demo
+                          ? <span className="status-pill">{t('demo')}</span>
+                          : report.status === 'pending' && <button className="admin-toggle" onClick={() => resolveReport(report.id)} disabled={adminBusy}>{community.resolve}</button>}
                       </article>
-                    ))
-                    : <div className="empty-admin">{community.noAdminReports}</div>}
+                    ))}
                 </div>
               </section>
 
@@ -2323,6 +2401,7 @@ function App() {
       <button onClick={()=>{setShowFavourites(false);scrollToListings()}}><Search size={19}/><small>{t('find')}</small></button>
       <button className={showFavourites?'active':''} onClick={()=>{setShowFavourites(!showFavourites);scrollToListings()}}><Heart size={19} fill={showFavourites?'currentColor':'none'}/><small>{t('saved')}</small></button>
       <button onClick={()=>openVendorForm()}><Store size={19}/><small>{t('listService')}</small></button>
+      <button className={mode==='admin'?'active':''} onClick={()=>setMode('admin')} aria-label={t('admin')}><ShieldCheck size={19}/><small>{t('admin')}</small></button>
     </nav>}
 
     {selected&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}>

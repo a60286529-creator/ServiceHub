@@ -408,7 +408,7 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
   .founders-section { padding: 54px 0; }
   .business-section { padding-bottom: 48px; }
   .footer-main { padding-top: 38px; }
-  .mobile-bottom-nav { position: fixed; inset: auto 0 0; z-index: 45; height: 67px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 5px 8px max(5px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 -7px 22px rgba(20, 54, 37, .08); backdrop-filter: blur(14px); }
+  .mobile-bottom-nav { position: fixed; inset: auto 0 0; z-index: 45; height: 67px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 5px 8px max(5px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 -7px 22px rgba(20, 54, 37, .08); backdrop-filter: blur(14px); }
   .mobile-bottom-nav a, .mobile-bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 100%; border: 0; padding: 0; color: var(--muted); background: transparent; }
   .mobile-bottom-nav a:focus-visible, .mobile-bottom-nav button:focus-visible { color: var(--purple); }
   .mobile-bottom-nav span, .mobile-bottom-nav svg { color: var(--purple); font-size: 20px; }
@@ -500,7 +500,7 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
 .community-review-heading strong, .community-review-author { color: var(--ink); font-size: 10px; }
 .community-review-author { color: var(--muted); font-size: 9px; }
 .community-review > p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
-.complaint-section { padding-top: 40px; padding-bottom: 65px; }
+.complaint-section { padding-top: 16px; padding-bottom: 65px; }
 .complaint-form { width: min(660px, 100%); margin: 0 auto; }
 .admin-dashboard-heading { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 22px; }
 .admin-dashboard-heading .section-heading { margin: 0; }
