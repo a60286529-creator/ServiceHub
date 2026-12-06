@@ -8,7 +8,7 @@ import {
 import {
   categoryFromRow, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
 } from './lib/supabase'
-import { prioritizeLocality } from './lib/locality'
+import { distanceBetween, sortByDistance } from './lib/distance'
 
 const categories = [
   ['shoe-restoration', 'Shoe restoration', '👞', 'Sole repair, polishing & care'],
@@ -80,27 +80,27 @@ const words = {
     searchPlaceholder:'What do you need help with?', search:'Search', categories:'Explore services',
     categoriesText:'Small fixes, home care and everyday essentials—all in one place.',
     vendors:'Local services around Gurgaon', vendorsText:'Browse local services or register to add your service.',
-    allCategories:'All services', allAreas:'All localities', localitySearch:'Type a locality', allResults:'results',
-    demo:'Example profile', approx:'Approx. from central Gurgaon', demoDisclaimer:'Example profiles are illustrative, not real providers. Distances are approximate. Demo contact details are non-routable placeholders; reviews are never invented.',
+    allCategories:'All services', allResults:'results',
+    demo:'Example profile', approx:'Approx. from central Gurgaon', demoDisclaimer:'Example profiles are illustrative, not real providers. Distances are approximate. Demo contact details and sample feedback are clearly labeled and are not real.',
     address:'Address',
     hours:'Working hours', available:'Available today', unavailable:'Not available today',
     contact:'Contact vendor', hidden:'Contact details hidden until the vendor gives permission.',
     favourite:'Save', saved:'Saved', details:'View details', noResults:'No matches yet',
-    noResultsText:'Try another service or locality, or clear your search.',
+    noResultsText:'Try another service or clear your search.',
     whyTitle:'Local discovery, made more human.', whyText:'Independent service providers are part of what makes a neighbourhood work. We make them easier to find, with clear details and no hidden fees.',
     howTitle:'A simpler way to get things done', step1:'Tell us what you need', step1Text:'Search by service or browse the categories.', step2:'Choose a local provider', step2Text:'Compare service details, area and availability.', step3:'Connect with confidence', step3Text:'Contact is shown only when the vendor has opted in.',
     storyTitle:'A neighbourhood-first idea', storyText:'ServiceHub is being built to help people discover the skilled, independent service providers around them—especially the ones who may not have an online presence. We are starting in Gurgaon, Haryana, and growing carefully with consent, clear information and community feedback.',
     mission:'Our mission', missionText:'To make discovering local service providers easier and more accessible.',
     vision:'Our vision', visionText:'A trusted place to discover and connect with service providers in your local area.',
-    reviewsTitle:'Real feedback, from real customers', reviewsText:'Ratings appear only after a customer submits feedback. No customer testimonials are pre-written.',
+    reviewsTitle:'Customer feedback on local services', reviewsText:'Open a provider profile to read feedback. Demo examples are labeled; real submissions appear after review.',
     reviewPlaceholder:'Share your experience after a service…', submitReview:'Submit review',
     noReviews:'No customer reviews yet. Be the first to share genuine feedback.',
     foundersTitle:'MEET THE FOUNDERS', foundersSub:'Two minds, one vision, one mission.',
     faqTitle:'Questions, answered', faq1:'Are the vendors shown here real?', faq1a:'Some initial profiles are illustrative examples, not real provider registrations. New providers can register, and a listing is only marked reviewed after a team check.',
     faq2:'Can I see a vendor’s phone number?', faq2a:'Only when a provider opts in. Demo profiles show clearly marked, non-routable placeholders instead of real contact details.',
-    faq3:'How can I find a service in my area?', faq3a:'Choose a Gurgaon locality from the directory filter, or check the service area shown on a provider profile.',
+    faq3:'How can I find a service near me?', faq3a:'Allow GPS to put providers with a service location nearest to you first. Other listings remain visible.',
     faq4:'Is vendor registration free?', faq4a:'Yes. Basic registration is free. Any future optional featured visibility will be clearly labelled.',
-    faq5:'How are reviews and verification handled?', faq5a:'Reviews are submitted by users and are not pre-filled. A listing is never marked verified unless a team member has reviewed its information.',
+    faq5:'How are reviews and verification handled?', faq5a:'Customer feedback is reviewed before appearing. Demo examples are clearly labeled and are not real reviews. A listing is never marked verified unless a team member has checked its information.',
     faq6:'Which languages can I use?', faq6a:'Choose from English, Hindi, Punjabi, Urdu, Gujarati, Bengali, Marathi, Tamil or Telugu.',
     faq7:'What happens after I submit a vendor registration?', faq7a:'Your details stay pending while the team reviews your submission. A listing is published only after approval and your publishing consent.',
     faq8:'Can I book or pay through ServiceHub?', faq8a:'ServiceHub helps you discover and contact providers. Arrange bookings and payments directly with the provider.',
@@ -145,26 +145,26 @@ const words = {
     searchPlaceholder:'आपको किस सेवा की ज़रूरत है?', search:'खोजें', categories:'सेवाएं देखें',
     categoriesText:'छोटी मरम्मत से लेकर घर की देखभाल तक—सब एक जगह।',
     vendors:'गुरुग्राम के स्थानीय सेवा प्रदाता', vendorsText:'स्थानीय सेवाएं देखें या अपनी सेवा जोड़ने के लिए पंजीकरण करें।',
-    allCategories:'सभी सेवाएं', allAreas:'सभी इलाके', localitySearch:'इलाके का नाम लिखें', allResults:'परिणाम',
+    allCategories:'सभी सेवाएं', allResults:'परिणाम',
     demo:'उदाहरण प्रोफ़ाइल', approx:'मध्य गुरुग्राम से अनुमानित', address:'पता',
     hours:'काम का समय', available:'आज उपलब्ध', unavailable:'आज उपलब्ध नहीं',
     contact:'सेवा प्रदाता से संपर्क', hidden:'संपर्क विवरण तभी दिखेगा जब सेवा प्रदाता अनुमति देगा।',
     favourite:'पसंदीदा', saved:'सहेजा गया', details:'विवरण देखें', noResults:'कोई परिणाम नहीं मिला',
-    noResultsText:'दूसरी सेवा या इलाका खोजें, या फ़िल्टर हटाएं।',
+    noResultsText:'दूसरी सेवा खोजें या फ़िल्टर हटाएं।',
     whyTitle:'स्थानीय सेवाएं, अब और करीब।', whyText:'स्वतंत्र सेवा प्रदाता हमारे पड़ोस को बेहतर बनाते हैं। हम उन्हें स्पष्ट जानकारी और बिना छिपे शुल्क के आसानी से खोजने में मदद करते हैं।',
     howTitle:'काम पूरा करने का आसान तरीका', step1:'अपनी ज़रूरत बताएं', step1Text:'सेवा खोजें या श्रेणियां देखें।', step2:'स्थानीय सेवा चुनें', step2Text:'सेवा, इलाका और उपलब्धता देखें।', step3:'विश्वास से संपर्क करें', step3Text:'संपर्क केवल सेवा प्रदाता की अनुमति से दिखेगा।',
     storyTitle:'पड़ोस से शुरू हुई सोच', storyText:'ServiceHub लोगों को आसपास के कुशल स्वतंत्र सेवा प्रदाताओं को खोजने में मदद करने के लिए बनाया जा रहा है—खासकर उन लोगों को जिनकी ऑनलाइन मौजूदगी नहीं है। शुरुआत गुरुग्राम, हरियाणा से है। हम सहमति, स्पष्ट जानकारी और समुदाय की प्रतिक्रिया के साथ आगे बढ़ेंगे।',
     mission:'हमारा मिशन', missionText:'स्थानीय सेवा प्रदाताओं को खोजना आसान और सुलभ बनाना।',
     vision:'हमारी सोच', visionText:'स्थानीय सेवा प्रदाताओं को खोजने और उनसे जुड़ने का एक भरोसेमंद मंच।',
-    reviewsTitle:'असली ग्राहकों की सच्ची प्रतिक्रिया', reviewsText:'रेटिंग ग्राहक की प्रतिक्रिया के बाद ही दिखती है। ग्राहक समीक्षाएं पहले से नहीं जोड़ी जातीं।',
+    reviewsTitle:'स्थानीय सेवाओं पर ग्राहक प्रतिक्रिया', reviewsText:'प्रतिक्रिया पढ़ने के लिए सेवा प्रदाता की प्रोफ़ाइल खोलें। डेमो उदाहरण चिह्नित हैं; असली प्रतिक्रिया समीक्षा के बाद दिखेगी।',
     reviewPlaceholder:'सेवा लेने के बाद अपना अनुभव साझा करें…', submitReview:'समीक्षा भेजें',
     noReviews:'अभी कोई ग्राहक समीक्षा नहीं है। पहली सच्ची प्रतिक्रिया आप दें।',
     foundersTitle:'हमारे संस्थापक', foundersSub:'दो विचार, एक सपना, एक मिशन।',
     faqTitle:'आपके सवाल, हमारे जवाब', faq1:'क्या यहां दिखने वाले सेवा प्रदाता असली हैं?', faq1a:'शुरुआत में कुछ प्रोफ़ाइल केवल उदाहरण के लिए हैं, वास्तविक पंजीकरण नहीं। नए सेवा प्रदाता पंजीकरण कर सकते हैं; टीम की जांच के बाद ही किसी लिस्टिंग को समीक्षित कहा जाएगा।',
     faq2:'क्या मुझे सेवा प्रदाता का फोन नंबर दिखेगा?', faq2a:'केवल सेवा प्रदाता की स्पष्ट अनुमति से। डेमो प्रोफ़ाइल में असली जानकारी की जगह साफ़ तौर पर चिह्नित, गैर-कार्यशील प्लेसहोल्डर दिखते हैं।',
-    faq3:'अपने इलाके में सेवा कैसे खोजें?', faq3a:'डायरेक्टरी में गुरुग्राम का इलाका चुनें या सेवा प्रदाता की प्रोफ़ाइल में दिया गया सेवा क्षेत्र देखें।',
+    faq3:'अपने पास की सेवा कैसे खोजें?', faq3a:'GPS की अनुमति दें; जिन सेवा प्रदाताओं ने अपना सेवा-स्थान साझा किया है, वे दूरी के अनुसार पहले दिखेंगे। बाकी लिस्टिंग भी रहेंगी।',
     faq4:'क्या पंजीकरण मुफ़्त है?', faq4a:'हां। सामान्य पंजीकरण मुफ़्त है। भविष्य में वैकल्पिक फीचर लिस्टिंग को स्पष्ट रूप से बताया जाएगा।',
-    faq5:'समीक्षा और सत्यापन कैसे होते हैं?', faq5a:'समीक्षाएं उपयोगकर्ता भेजते हैं; पहले से कोई समीक्षा नहीं जोड़ी गई। टीम द्वारा जानकारी की समीक्षा के बिना किसी लिस्टिंग को सत्यापित नहीं कहा जाता।',
+    faq5:'समीक्षा और सत्यापन कैसे होते हैं?', faq5a:'ग्राहक प्रतिक्रिया दिखने से पहले उसकी समीक्षा होती है। डेमो उदाहरण साफ़ तौर पर चिह्नित हैं और असली समीक्षा नहीं हैं। टीम की जांच के बिना लिस्टिंग सत्यापित नहीं कही जाती।',
     faq6:'कौन सी भाषाएं उपलब्ध हैं?', faq6a:'अंग्रेज़ी, हिंदी, पंजाबी, उर्दू, गुजराती, बंगाली, मराठी, तमिल या तेलुगु चुनें।',
     faq7:'सेवा प्रदाता का पंजीकरण भेजने के बाद क्या होता है?', faq7a:'टीम आपकी जानकारी की समीक्षा करती है। स्वीकृति और आपकी सहमति के बाद ही प्रोफ़ाइल प्रकाशित होती है।',
     faq8:'क्या ServiceHub पर बुकिंग या भुगतान कर सकते हैं?', faq8a:'ServiceHub सेवा प्रदाताओं को खोजने और उनसे संपर्क करने में मदद करता है। बुकिंग और भुगतान सीधे प्रदाता से करें।',
@@ -172,7 +172,7 @@ const words = {
     faq10:'क्या प्रदाता की उपलब्धता की गारंटी है?', faq10a:'उपलब्धता बदल सकती है। मिलने की योजना बनाने से पहले समय और सेवा की जानकारी प्रदाता से सीधे पक्की करें।',
     free:'मुफ़्त सामान्य पंजीकरण', freeText:'अपनी स्थानीय सेवा मुफ़्त में सूचीबद्ध करें। भविष्य में स्थानीय विज्ञापन और व्यावसायिक सहयोग से प्लेटफ़ॉर्म को समर्थन मिल सकता है।',
     footer:'स्थानीय सेवाओं से लोगों को जोड़ना।', about:'हमारे बारे में', services:'हमारी सेवाएं', contactUs:'संपर्क करें',
-    demoDisclaimer:'केवल उदाहरण—वास्तविक सेवा प्रदाता नहीं। दूरी अनुमानित है। डेमो संपर्क गैर-कार्यशील प्लेसहोल्डर हैं; ग्राहक समीक्षाएं गढ़ी नहीं जातीं।',
+    demoDisclaimer:'केवल उदाहरण—वास्तविक सेवा प्रदाता नहीं। दूरी अनुमानित है। डेमो संपर्क और प्रतिक्रिया स्पष्ट रूप से चिह्नित हैं और असली नहीं हैं।',
     privacy:'गोपनीयता नीति', terms:'नियम और शर्तें', copyright:'© 2026 ServiceHub. सर्वाधिकार सुरक्षित।',
     light:'लाइट मोड', dark:'डार्क मोड', listen:'सुनें', pause:'रोकें', resume:'जारी रखें', stop:'पढ़ना रोकें',
     language:'भाषा', english:'English', hindi:'हिन्दी', vendorForm:'सेवा प्रदाता पंजीकरण',
@@ -207,11 +207,11 @@ const additionalWords = {
     searchPlaceholder:'ਤੁਹਾਨੂੰ ਕਿਹੜੀ ਸੇਵਾ ਚਾਹੀਦੀ ਹੈ?', categories:'ਸੇਵਾਵਾਂ ਵੇਖੋ',
     categoriesText:'ਛੋਟੀ ਮੁਰੰਮਤ ਤੋਂ ਘਰ ਦੀ ਦੇਖਭਾਲ ਤੱਕ—ਸਭ ਕੁਝ ਇੱਕ ਥਾਂ।',
     vendors:'ਗੁਰੂਗ੍ਰਾਮ ਦੀਆਂ ਸਥਾਨਕ ਸੇਵਾਵਾਂ', vendorsText:'ਸਥਾਨਕ ਸੇਵਾਵਾਂ ਵੇਖੋ ਜਾਂ ਆਪਣੀ ਸੇਵਾ ਜੋੜੋ।',
-    allCategories:'ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ', allAreas:'ਸਾਰੇ ਇਲਾਕੇ', localitySearch:'ਇਲਾਕੇ ਦਾ ਨਾਮ ਲਿਖੋ', hours:'ਕੰਮ ਦੇ ਘੰਟੇ',
+    allCategories:'ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ', hours:'ਕੰਮ ਦੇ ਘੰਟੇ',
     available:'ਅੱਜ ਉਪਲਬਧ', unavailable:'ਅੱਜ ਉਪਲਬਧ ਨਹੀਂ', details:'ਵੇਰਵੇ ਵੇਖੋ',
     whyTitle:'ਸਥਾਨਕ ਸੇਵਾਵਾਂ, ਹੁਣ ਹੋਰ ਨੇੜੇ।', howTitle:'ਕੰਮ ਪੂਰਾ ਕਰਨ ਦਾ ਸੌਖਾ ਤਰੀਕਾ',
     storyTitle:'ਮੁਹੱਲੇ ਤੋਂ ਸ਼ੁਰੂ ਹੋਈ ਸੋਚ', mission:'ਸਾਡਾ ਮਿਸ਼ਨ', vision:'ਸਾਡਾ ਵਿਜ਼ਨ',
-    reviewsTitle:'ਗਾਹਕਾਂ ਦੀ ਅਸਲੀ ਰਾਇ', reviewPlaceholder:'ਸੇਵਾ ਤੋਂ ਬਾਅਦ ਆਪਣਾ ਤਜਰਬਾ ਸਾਂਝਾ ਕਰੋ…',
+    reviewsTitle:'ਸਥਾਨਕ ਸੇਵਾਵਾਂ ਬਾਰੇ ਗਾਹਕਾਂ ਦੀ ਰਾਇ', reviewPlaceholder:'ਸੇਵਾ ਤੋਂ ਬਾਅਦ ਆਪਣਾ ਤਜਰਬਾ ਸਾਂਝਾ ਕਰੋ…',
     submitReview:'ਸਮੀਖਿਆ ਭੇਜੋ', noReviews:'ਹਾਲੇ ਕੋਈ ਗਾਹਕ ਸਮੀਖਿਆ ਨਹੀਂ।',
     foundersTitle:'ਸੰਸਥਾਪਕਾਂ ਨੂੰ ਮਿਲੋ', foundersSub:'ਦੋ ਸੋਚਾਂ, ਇੱਕ ਨਜ਼ਰੀਆ, ਇੱਕ ਮਿਸ਼ਨ।',
     free:'ਮੁਫ਼ਤ ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ', about:'ਸਾਡੇ ਬਾਰੇ', services:'ਸਾਡੀਆਂ ਸੇਵਾਵਾਂ',
@@ -230,11 +230,11 @@ const additionalWords = {
     searchPlaceholder:'آپ کو کس سروس کی ضرورت ہے؟', categories:'سروسز دیکھیں',
     categoriesText:'چھوٹی مرمت سے گھر کی دیکھ بھال تک—سب ایک جگہ۔',
     vendors:'گڑگاؤں کی مقامی خدمات', vendorsText:'مقامی خدمات دیکھیں یا اپنی سروس شامل کریں۔',
-    allCategories:'تمام خدمات', allAreas:'تمام علاقے', localitySearch:'علاقے کا نام لکھیں', hours:'کام کے اوقات',
+    allCategories:'تمام خدمات', hours:'کام کے اوقات',
     available:'آج دستیاب', unavailable:'آج دستیاب نہیں', details:'تفصیلات دیکھیں',
     whyTitle:'مقامی خدمات، اب اور قریب۔', howTitle:'کام مکمل کرنے کا آسان طریقہ',
     storyTitle:'محلے سے شروع ہونے والا خیال', mission:'ہمارا مشن', vision:'ہمارا وژن',
-    reviewsTitle:'گاہکوں کی حقیقی رائے', reviewPlaceholder:'سروس کے بعد اپنا تجربہ شیئر کریں…',
+    reviewsTitle:'مقامی خدمات پر گاہکوں کی رائے', reviewPlaceholder:'سروس کے بعد اپنا تجربہ شیئر کریں…',
     submitReview:'جائزہ جمع کریں', noReviews:'ابھی تک کوئی گاہک کا جائزہ نہیں۔',
     foundersTitle:'بانیوں سے ملیں', foundersSub:'دو سوچیں، ایک وژن، ایک مشن۔',
     free:'بنیادی رجسٹریشن مفت', about:'ہمارے بارے میں', services:'ہماری خدمات',
@@ -253,11 +253,11 @@ const additionalWords = {
     searchPlaceholder:'તમને કઈ સેવાની જરૂર છે?', categories:'સેવાઓ જુઓ',
     categoriesText:'નાના સમારકામથી ઘરની સંભાળ સુધી—બધું એક જ જગ્યાએ.',
     vendors:'ગુરુગ્રામની સ્થાનિક સેવાઓ', vendorsText:'સ્થાનિક સેવાઓ જુઓ અથવા તમારી સેવા ઉમેરો.',
-    allCategories:'બધી સેવાઓ', allAreas:'બધા વિસ્તારો', localitySearch:'વિસ્તારનું નામ લખો', hours:'કામના કલાકો',
+    allCategories:'બધી સેવાઓ', hours:'કામના કલાકો',
     available:'આજે ઉપલબ્ધ', unavailable:'આજે ઉપલબ્ધ નથી', details:'વિગતો જુઓ',
     whyTitle:'સ્થાનિક સેવાઓ હવે વધુ નજીક.', howTitle:'કામ પૂરું કરવાની સરળ રીત',
     storyTitle:'પડોશથી શરૂ થયેલો વિચાર', mission:'અમારું ધ્યેય', vision:'અમારું વિઝન',
-    reviewsTitle:'ગ્રાહકોનો સાચો પ્રતિસાદ', reviewPlaceholder:'સેવા પછી તમારો અનુભવ શેર કરો…',
+    reviewsTitle:'સ્થાનિક સેવાઓ પર ગ્રાહક પ્રતિસાદ', reviewPlaceholder:'સેવા પછી તમારો અનુભવ શેર કરો…',
     submitReview:'સમીક્ષા મોકલો', noReviews:'હજી સુધી કોઈ ગ્રાહક સમીક્ષા નથી.',
     foundersTitle:'સ્થાપકોને મળો', foundersSub:'બે વિચાર, એક વિઝન, એક ધ્યેય.',
     free:'મૂળભૂત નોંધણી મફત', about:'અમારા વિશે', services:'અમારી સેવાઓ',
@@ -276,11 +276,11 @@ const additionalWords = {
     searchPlaceholder:'আপনার কোন পরিষেবা দরকার?', categories:'পরিষেবাগুলি দেখুন',
     categoriesText:'ছোটখাটো মেরামত থেকে বাড়ির যত্ন—সব এক জায়গায়।',
     vendors:'গুরগাঁওয়ের স্থানীয় পরিষেবা', vendorsText:'স্থানীয় পরিষেবা দেখুন অথবা নিজের পরিষেবা যোগ করুন।',
-    allCategories:'সব পরিষেবা', allAreas:'সব এলাকা', localitySearch:'এলাকার নাম লিখুন', hours:'কাজের সময়',
+    allCategories:'সব পরিষেবা', hours:'কাজের সময়',
     available:'আজ উপলব্ধ', unavailable:'আজ উপলব্ধ নয়', details:'বিস্তারিত দেখুন',
     whyTitle:'স্থানীয় পরিষেবা এখন আরও কাছে।', howTitle:'কাজ সম্পন্ন করার সহজ উপায়',
     storyTitle:'পাড়া থেকেই শুরু হওয়া ভাবনা', mission:'আমাদের লক্ষ্য', vision:'আমাদের দৃষ্টিভঙ্গি',
-    reviewsTitle:'গ্রাহকদের প্রকৃত মতামত', reviewPlaceholder:'পরিষেবা নেওয়ার পর অভিজ্ঞতা জানান…',
+    reviewsTitle:'স্থানীয় পরিষেবা সম্পর্কে গ্রাহকের মতামত', reviewPlaceholder:'পরিষেবা নেওয়ার পর অভিজ্ঞতা জানান…',
     submitReview:'পর্যালোচনা জমা দিন', noReviews:'এখনও কোনো গ্রাহক পর্যালোচনা নেই।',
     foundersTitle:'প্রতিষ্ঠাতাদের সঙ্গে পরিচিত হন', foundersSub:'দুটি ভাবনা, একটি লক্ষ্য, একটি মিশন।',
     free:'মৌলিক নিবন্ধন বিনামূল্যে', about:'আমাদের সম্পর্কে', services:'আমাদের পরিষেবা',
@@ -299,11 +299,11 @@ const additionalWords = {
     searchPlaceholder:'तुम्हाला कोणती सेवा हवी आहे?', categories:'सेवा पाहा',
     categoriesText:'छोट्या दुरुस्तीपासून घराच्या देखभालीपर्यंत—सर्व काही एकाच ठिकाणी.',
     vendors:'गुरुग्राममधील स्थानिक सेवा', vendorsText:'स्थानिक सेवा पाहा किंवा तुमची सेवा जोडा.',
-    allCategories:'सर्व सेवा', allAreas:'सर्व परिसर', localitySearch:'परिसराचे नाव लिहा', hours:'कामाचे तास',
+    allCategories:'सर्व सेवा', hours:'कामाचे तास',
     available:'आज उपलब्ध', unavailable:'आज उपलब्ध नाही', details:'तपशील पाहा',
     whyTitle:'स्थानिक सेवा आता अधिक जवळ.', howTitle:'काम पूर्ण करण्याचा सोपा मार्ग',
     storyTitle:'परिसरातून सुरू झालेली कल्पना', mission:'आमचे ध्येय', vision:'आमची दृष्टी',
-    reviewsTitle:'ग्राहकांचा खरा अभिप्राय', reviewPlaceholder:'सेवा घेतल्यानंतरचा अनुभव सांगा…',
+    reviewsTitle:'स्थानिक सेवांवरील ग्राहकांचा अभिप्राय', reviewPlaceholder:'सेवा घेतल्यानंतरचा अनुभव सांगा…',
     submitReview:'अभिप्राय पाठवा', noReviews:'अजून ग्राहकांचा अभिप्राय नाही.',
     foundersTitle:'संस्थापकांना भेटा', foundersSub:'दोन विचार, एक दृष्टी, एक ध्येय.',
     free:'मूलभूत नोंदणी विनामूल्य', about:'आमच्याबद्दल', services:'आमच्या सेवा',
@@ -322,11 +322,11 @@ const additionalWords = {
     searchPlaceholder:'உங்களுக்கு என்ன சேவை தேவை?', categories:'சேவைகளைப் பாருங்கள்',
     categoriesText:'சிறு பழுதுபார்ப்பிலிருந்து வீட்டு பராமரிப்பு வரை—அனைத்தும் ஒரே இடத்தில்.',
     vendors:'குருகிராமின் உள்ளூர் சேவைகள்', vendorsText:'உள்ளூர் சேவைகளைப் பாருங்கள் அல்லது உங்கள் சேவையைச் சேருங்கள்.',
-    allCategories:'அனைத்து சேவைகள்', allAreas:'அனைத்து பகுதிகள்', localitySearch:'பகுதியின் பெயரை உள்ளிடுங்கள்', hours:'வேலை நேரம்',
+    allCategories:'அனைத்து சேவைகள்', hours:'வேலை நேரம்',
     available:'இன்று கிடைக்கும்', unavailable:'இன்று கிடைக்காது', details:'விவரங்களைப் பாருங்கள்',
     whyTitle:'உள்ளூர் சேவைகள், இப்போது இன்னும் அருகில்.', howTitle:'வேலையை முடிக்க எளிய வழி',
     storyTitle:'அக்கம்பக்கத்தில் தொடங்கிய எண்ணம்', mission:'எங்கள் நோக்கம்', vision:'எங்கள் பார்வை',
-    reviewsTitle:'வாடிக்கையாளர்களின் உண்மையான கருத்து', reviewPlaceholder:'சேவைக்குப் பிறகு உங்கள் அனுபவத்தைப் பகிருங்கள்…',
+    reviewsTitle:'உள்ளூர் சேவைகள் குறித்த வாடிக்கையாளர் கருத்துகள்', reviewPlaceholder:'சேவைக்குப் பிறகு உங்கள் அனுபவத்தைப் பகிருங்கள்…',
     submitReview:'மதிப்புரையைச் சமர்ப்பிக்கவும்', noReviews:'வாடிக்கையாளர் மதிப்புரைகள் இன்னும் இல்லை.',
     foundersTitle:'நிறுவனர்களைச் சந்திக்கவும்', foundersSub:'இரண்டு எண்ணங்கள், ஒரு பார்வை, ஒரு நோக்கம்.',
     free:'அடிப்படைப் பதிவு இலவசம்', about:'எங்களைப் பற்றி', services:'எங்கள் சேவைகள்',
@@ -345,11 +345,11 @@ const additionalWords = {
     searchPlaceholder:'మీకు ఏ సేవ కావాలి?', categories:'సేవలను చూడండి',
     categoriesText:'చిన్న మరమ్మతుల నుంచి ఇంటి సంరక్షణ వరకు—అన్నీ ఒకే చోట.',
     vendors:'గురుగ్రామ్ స్థానిక సేవలు', vendorsText:'స్థానిక సేవలను చూడండి లేదా మీ సేవను జోడించండి.',
-    allCategories:'అన్ని సేవలు', allAreas:'అన్ని ప్రాంతాలు', localitySearch:'ప్రాంతం పేరు టైప్ చేయండి', hours:'పని వేళలు',
+    allCategories:'అన్ని సేవలు', hours:'పని వేళలు',
     available:'ఈరోజు అందుబాటులో ఉంది', unavailable:'ఈరోజు అందుబాటులో లేదు', details:'వివరాలు చూడండి',
     whyTitle:'స్థానిక సేవలు ఇప్పుడు మరింత దగ్గరగా.', howTitle:'పని పూర్తి చేయడానికి సులభమైన మార్గం',
     storyTitle:'మన పరిసరాల్లో మొదలైన ఆలోచన', mission:'మా లక్ష్యం', vision:'మా దృష్టి',
-    reviewsTitle:'వినియోగదారుల నిజమైన అభిప్రాయం', reviewPlaceholder:'సేవ తర్వాత మీ అనుభవాన్ని పంచుకోండి…',
+    reviewsTitle:'స్థానిక సేవలపై వినియోగదారుల అభిప్రాయాలు', reviewPlaceholder:'సేవ తర్వాత మీ అనుభవాన్ని పంచుకోండి…',
     submitReview:'సమీక్షను సమర్పించండి', noReviews:'ఇంకా వినియోగదారుల సమీక్షలు లేవు.',
     foundersTitle:'వ్యవస్థాపకులను కలవండి', foundersSub:'రెండు ఆలోచనలు, ఒక దృష్టి, ఒక లక్ష్యం.',
     free:'ప్రాథమిక నమోదు ఉచితం', about:'మా గురించి', services:'మా సేవలు',
@@ -359,6 +359,165 @@ const additionalWords = {
     description:'మీ సేవలను వివరించండి', workingHours:'పని వేళలు', phoneNumber:'ఫోన్ నంబర్ (ఐచ్ఛికం)',
     consent:'ఈ సమాచారం సరైనదని, ప్రొఫైల్ ప్రచురణకు అంగీకరిస్తున్నానని నిర్ధారిస్తున్నాను.',
     submitVendor:'నమోదును సమర్పించండి', close:'మూసివేయండి', report:'తప్పుడు జాబితాను నివేదించండి', call:'కాల్ చేయండి',
+  },
+}
+const gpsCopy = {
+  en: {
+    use:'Use my GPS', enabled:'Location enabled', distance:'Distance from you', hint:'Your location is used only to calculate distances; it is not saved in your profile.',
+    error:'Could not get location. Allow access and try again.',
+    providerConsent:'I agree to share my service location. Customers see distance, not my exact coordinates.',
+    providerAction:'Set service location using GPS',
+  },
+  hi: {
+    use:'मेरी GPS लोकेशन इस्तेमाल करें', enabled:'लोकेशन चालू', distance:'आपसे दूरी', hint:'आपकी लोकेशन सिर्फ दूरी निकालने के लिए इस्तेमाल होगी; प्रोफ़ाइल में सेव नहीं होगी।',
+    error:'लोकेशन नहीं मिली। अनुमति दें और फिर कोशिश करें।',
+    providerConsent:'मैं अपना सेवा-स्थान साझा करने की सहमति देता/देती हूँ। ग्राहकों को दूरी दिखेगी, सटीक निर्देशांक नहीं।',
+    providerAction:'GPS से सेवा-स्थान सेट करें',
+  },
+  pa: {
+    use:'ਮੇਰੀ GPS ਲੋਕੇਸ਼ਨ ਵਰਤੋ', enabled:'ਲੋਕੇਸ਼ਨ ਚਾਲੂ', distance:'ਤੁਹਾਡੇ ਤੋਂ ਦੂਰੀ', hint:'ਤੁਹਾਡੀ ਲੋਕੇਸ਼ਨ ਸਿਰਫ਼ ਦੂਰੀ ਕੱਢਣ ਲਈ ਵਰਤੀ ਜਾਵੇਗੀ; ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਸੇਵ ਨਹੀਂ ਹੋਵੇਗੀ।',
+    error:'ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਮਿਲੀ। ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    providerConsent:'ਮੈਂ ਆਪਣੀ ਸੇਵਾ-ਲੋਕੇਸ਼ਨ ਸਾਂਝੀ ਕਰਨ ਲਈ ਸਹਿਮਤ ਹਾਂ। ਗਾਹਕਾਂ ਨੂੰ ਦੂਰੀ ਦਿਖੇਗੀ, ਸਹੀ ਕੋਆਰਡੀਨੇਟ ਨਹੀਂ।',
+    providerAction:'GPS ਨਾਲ ਸੇਵਾ-ਲੋਕੇਸ਼ਨ ਸੈੱਟ ਕਰੋ',
+  },
+  ur: {
+    use:'میری GPS لوکیشن استعمال کریں', enabled:'لوکیشن آن ہے', distance:'آپ سے فاصلہ', hint:'آپ کی لوکیشن صرف فاصلہ معلوم کرنے کے لیے استعمال ہوگی؛ پروفائل میں محفوظ نہیں ہوگی۔',
+    error:'لوکیشن نہیں مل سکی۔ اجازت دیں اور دوبارہ کوشش کریں۔',
+    providerConsent:'میں اپنی سروس کی لوکیشن شیئر کرنے پر رضامند ہوں۔ صارفین کو فاصلہ دکھے گا، درست کوآرڈینیٹس نہیں۔',
+    providerAction:'GPS سے سروس کی لوکیشن سیٹ کریں',
+  },
+  gu: {
+    use:'મારું GPS સ્થાન વાપરો', enabled:'સ્થાન ચાલુ છે', distance:'તમારાથી અંતર', hint:'તમારું સ્થાન ફક્ત અંતર ગણવા માટે વપરાશે; પ્રોફાઇલમાં સાચવાશે નહીં.',
+    error:'સ્થાન મળ્યું નથી. પરવાનગી આપીને ફરી પ્રયાસ કરો.',
+    providerConsent:'હું મારું સેવા-સ્થાન શેર કરવા સંમત છું. ગ્રાહકોને અંતર દેખાશે, ચોક્કસ સ્થાનાંક નહીં.',
+    providerAction:'GPSથી સેવા-સ્થાન સેટ કરો',
+  },
+  bn: {
+    use:'আমার GPS অবস্থান ব্যবহার করুন', enabled:'অবস্থান চালু', distance:'আপনার থেকে দূরত্ব', hint:'আপনার অবস্থান শুধু দূরত্ব হিসাব করতে ব্যবহৃত হবে; প্রোফাইলে সংরক্ষিত হবে না।',
+    error:'অবস্থান পাওয়া যায়নি। অনুমতি দিয়ে আবার চেষ্টা করুন।',
+    providerConsent:'আমি আমার পরিষেবার অবস্থান শেয়ার করতে সম্মত। গ্রাহকেরা দূরত্ব দেখবেন, সঠিক স্থানাঙ্ক নয়।',
+    providerAction:'GPS দিয়ে পরিষেবার অবস্থান সেট করুন',
+  },
+  mr: {
+    use:'माझे GPS स्थान वापरा', enabled:'स्थान सुरू आहे', distance:'तुमच्यापासून अंतर', hint:'तुमचे स्थान फक्त अंतर मोजण्यासाठी वापरले जाईल; प्रोफाइलमध्ये साठवले जाणार नाही.',
+    error:'स्थान मिळाले नाही. परवानगी देऊन पुन्हा प्रयत्न करा.',
+    providerConsent:'माझे सेवा-स्थान शेअर करण्यास मी सहमत आहे. ग्राहकांना अंतर दिसेल, अचूक निर्देशांक नाहीत.',
+    providerAction:'GPS ने सेवा-स्थान सेट करा',
+  },
+  ta: {
+    use:'எனது GPS இருப்பிடத்தைப் பயன்படுத்து', enabled:'இருப்பிடம் இயக்கப்பட்டது', distance:'உங்களிடமிருந்து தூரம்', hint:'உங்கள் இருப்பிடம் தூரத்தைக் கணக்கிட மட்டுமே பயன்படும்; சுயவிவரத்தில் சேமிக்கப்படாது.',
+    error:'இருப்பிடத்தைப் பெற முடியவில்லை. அனுமதி அளித்து மீண்டும் முயற்சிக்கவும்.',
+    providerConsent:'எனது சேவை இருப்பிடத்தைப் பகிர ஒப்புக்கொள்கிறேன். வாடிக்கையாளர்கள் தூரத்தை மட்டுமே காண்பார்கள்.',
+    providerAction:'GPS மூலம் சேவை இருப்பிடத்தை அமைக்கவும்',
+  },
+  te: {
+    use:'నా GPS స్థానాన్ని ఉపయోగించండి', enabled:'స్థానం ఆన్‌లో ఉంది', distance:'మీ నుండి దూరం', hint:'మీ స్థానం దూరం లెక్కించడానికి మాత్రమే ఉపయోగించబడుతుంది; ప్రొఫైల్‌లో సేవ్ కాదు.',
+    error:'స్థానం పొందలేకపోయాం. అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి.',
+    providerConsent:'నా సేవా స్థానాన్ని పంచుకోవడానికి అంగీకరిస్తున్నాను. వినియోగదారులకు దూరం మాత్రమే కనిపిస్తుంది.',
+    providerAction:'GPSతో సేవా స్థానాన్ని సెట్ చేయండి',
+  },
+}
+const feedbackCopy = {
+  en: {
+    customer:'Customer',
+    sample:'Sample feedback — illustrative only, not a real customer review.',
+    demo:'This is a demo profile; real feedback is only accepted for registered providers.',
+    pending:'Thanks. Your feedback was submitted for review and will appear after approval.',
+    loading:'Loading feedback…',
+    loadError:'Feedback could not be loaded.',
+    saveError:'Feedback could not be submitted. Please try again.',
+    empty:'No customer feedback for this provider yet.',
+    profileHint:'Open a provider profile to read or leave feedback. Demo examples are clearly marked.',
+    publicNote:'If approved, your feedback and optional name will be visible to everyone.',
+  },
+  hi: {
+    customer:'ग्राहक',
+    sample:'डेमो प्रतिक्रिया — केवल उदाहरण, किसी असली ग्राहक की समीक्षा नहीं।',
+    demo:'यह डेमो प्रोफ़ाइल है; असली प्रतिक्रिया केवल पंजीकृत सेवा प्रदाताओं के लिए स्वीकार की जाती है।',
+    pending:'धन्यवाद। प्रतिक्रिया समीक्षा के लिए भेजी गई है और मंज़ूरी के बाद दिखेगी।',
+    loading:'प्रतिक्रिया लोड हो रही है…',
+    loadError:'प्रतिक्रिया लोड नहीं हो सकी।',
+    saveError:'प्रतिक्रिया भेजी नहीं जा सकी। फिर कोशिश करें।',
+    empty:'इस सेवा प्रदाता के लिए अभी कोई ग्राहक प्रतिक्रिया नहीं है।',
+    profileHint:'प्रतिक्रिया देखने या देने के लिए सेवा प्रदाता की प्रोफ़ाइल खोलें। डेमो उदाहरण स्पष्ट रूप से चिह्नित हैं।',
+    publicNote:'मंज़ूरी मिलने पर आपकी प्रतिक्रिया और वैकल्पिक नाम सभी को दिखाई देंगे।',
+  },
+  pa: {
+    customer:'ਗਾਹਕ',
+    sample:'ਡੈਮੋ ਫੀਡਬੈਕ — ਸਿਰਫ਼ ਉਦਾਹਰਨ, ਕਿਸੇ ਅਸਲੀ ਗਾਹਕ ਦੀ ਸਮੀਖਿਆ ਨਹੀਂ।',
+    demo:'ਇਹ ਡੈਮੋ ਪ੍ਰੋਫ਼ਾਈਲ ਹੈ; ਅਸਲੀ ਫੀਡਬੈਕ ਸਿਰਫ਼ ਰਜਿਸਟਰਡ ਪ੍ਰਦਾਤਾਵਾਂ ਲਈ ਹੈ।',
+    pending:'ਧੰਨਵਾਦ। ਫੀਡਬੈਕ ਸਮੀਖਿਆ ਲਈ ਭੇਜਿਆ ਗਿਆ ਹੈ ਅਤੇ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਦਿਖੇਗਾ।',
+    loading:'ਫੀਡਬੈਕ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…', loadError:'ਫੀਡਬੈਕ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।',
+    saveError:'ਫੀਡਬੈਕ ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    empty:'ਇਸ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਲਈ ਹਾਲੇ ਕੋਈ ਗਾਹਕ ਫੀਡਬੈਕ ਨਹੀਂ।',
+    profileHint:'ਫੀਡਬੈਕ ਦੇਖਣ ਜਾਂ ਦੇਣ ਲਈ ਪ੍ਰਦਾਤਾ ਦੀ ਪ੍ਰੋਫ਼ਾਈਲ ਖੋਲ੍ਹੋ। ਡੈਮੋ ਉਦਾਹਰਨਾਂ ਸਪਸ਼ਟ ਤੌਰ ਤੇ ਚਿੰਨ੍ਹਿਤ ਹਨ।',
+    publicNote:'ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡਾ ਫੀਡਬੈਕ ਅਤੇ ਵਿਕਲਪਿਕ ਨਾਮ ਹਰ ਕਿਸੇ ਨੂੰ ਦਿਖਾਈ ਦੇਵੇਗਾ।',
+  },
+  ur: {
+    customer:'گاہک',
+    sample:'ڈیمو رائے — صرف مثال، کسی حقیقی گاہک کا جائزہ نہیں۔',
+    demo:'یہ ڈیمو پروفائل ہے؛ حقیقی رائے صرف رجسٹرڈ فراہم کنندگان کے لیے قبول کی جاتی ہے۔',
+    pending:'شکریہ۔ آپ کی رائے جائزے کے لیے بھیج دی گئی ہے اور منظوری کے بعد دکھائی جائے گی۔',
+    loading:'رائے لوڈ ہو رہی ہے…', loadError:'رائے لوڈ نہیں ہو سکی۔',
+    saveError:'رائے جمع نہیں ہو سکی۔ دوبارہ کوشش کریں۔',
+    empty:'اس فراہم کنندہ کے لیے ابھی کوئی گاہک کی رائے نہیں۔',
+    profileHint:'رائے پڑھنے یا دینے کے لیے فراہم کنندہ کا پروفائل کھولیں۔ ڈیمو مثالیں واضح طور پر نشان زد ہیں۔',
+    publicNote:'منظوری کے بعد آپ کی رائے اور اختیاری نام سب کو نظر آئے گا۔',
+  },
+  gu: {
+    customer:'ગ્રਾਹક',
+    sample:'ડેમો પ્રતિસાદ — માત્ર ઉદાહરણ, વાસ્તવિક ગ્રાહકની સમીક્ષા નથી.',
+    demo:'આ ડેમો પ્રોફાઇલ છે; વાસ્તવિક પ્રતિસાદ ફક્ત નોંધાયેલા પ્રદાતાઓ માટે સ્વીકારાય છે.',
+    pending:'આભાર. પ્રતિસાદ સમીક્ષા માટે મોકલાયો છે અને મંજૂરી પછી દેખાશે.',
+    loading:'પ્રતિસાદ લોડ થઈ રહ્યો છે…', loadError:'પ્રતિસાદ લોડ થઈ શક્યો નથી.',
+    saveError:'પ્રતિસાદ મોકલી શકાયો નથી. ફરી પ્રયાસ કરો.',
+    empty:'આ સેવા પ્રદાતા માટે હજી ગ્રાહક પ્રતિસાદ નથી.',
+    profileHint:'પ્રતિસાદ વાંચવા અથવા આપવા માટે પ્રદાતાની પ્રોફાઇલ ખોલો. ડેમો ઉદાહરણો સ્પષ્ટ રીતે દર્શાવ્યાં છે.',
+    publicNote:'મંજૂરી પછી તમારો પ્રતિસાદ અને વૈકલ્પિક નામ દરેકને દેખાશે.',
+  },
+  bn: {
+    customer:'গ্রাহক',
+    sample:'ডেমো মতামত — শুধু উদাহরণ, কোনো বাস্তব গ্রাহকের পর্যালোচনা নয়।',
+    demo:'এটি একটি ডেমো প্রোফাইল; বাস্তব মতামত শুধু নিবন্ধিত পরিষেবা প্রদানকারীদের জন্য গ্রহণ করা হয়।',
+    pending:'ধন্যবাদ। মতামত পর্যালোচনার জন্য পাঠানো হয়েছে; অনুমোদনের পর দেখা যাবে।',
+    loading:'মতামত লোড হচ্ছে…', loadError:'মতামত লোড করা যায়নি।',
+    saveError:'মতামত জমা দেওয়া যায়নি। আবার চেষ্টা করুন।',
+    empty:'এই পরিষেবা প্রদানকারীর জন্য এখনও কোনো গ্রাহক মতামত নেই।',
+    profileHint:'মতামত পড়তে বা দিতে প্রদানকারীর প্রোফাইল খুলুন। ডেমো উদাহরণ স্পষ্টভাবে চিহ্নিত।',
+    publicNote:'অনুমোদনের পর আপনার মতামত ও ঐচ্ছিক নাম সবাই দেখতে পাবেন।',
+  },
+  mr: {
+    customer:'ग्राहक',
+    sample:'डेमो अभिप्राय — केवळ उदाहरण, खऱ्या ग्राहकाचा अभिप्राय नाही.',
+    demo:'ही डेमो प्रोफाइल आहे; खरा अभिप्राय फक्त नोंदणीकृत सेवा प्रदात्यांसाठी स्वीकारला जातो.',
+    pending:'धन्यवाद. अभिप्राय तपासणीसाठी पाठवला आहे आणि मंजुरीनंतर दिसेल.',
+    loading:'अभिप्राय लोड होत आहे…', loadError:'अभिप्राय लोड झाला नाही.',
+    saveError:'अभिप्राय पाठवता आला नाही. पुन्हा प्रयत्न करा.',
+    empty:'या सेवा प्रदात्यासाठी अजून ग्राहक अभिप्राय नाही.',
+    profileHint:'अभिप्राय वाचण्यासाठी किंवा देण्यासाठी प्रदात्याची प्रोफाइल उघडा. डेमो उदाहरणे स्पष्टपणे नमूद आहेत.',
+    publicNote:'मंजुरीनंतर तुमचा अभिप्राय आणि ऐच्छिक नाव सर्वांना दिसेल.',
+  },
+  ta: {
+    customer:'வாடிக்கையாளர்',
+    sample:'மாதிரி கருத்து — எடுத்துக்காட்டு மட்டுமே; உண்மையான வாடிக்கையாளர் மதிப்புரை அல்ல.',
+    demo:'இது ஒரு மாதிரி சுயவிவரம்; உண்மையான கருத்துகள் பதிவுசெய்த சேவை வழங்குநர்களுக்கே.',
+    pending:'நன்றி. உங்கள் கருத்து மதிப்பாய்வுக்கு அனுப்பப்பட்டது; ஒப்புதலுக்குப் பிறகு காட்டப்படும்.',
+    loading:'கருத்துகள் ஏற்றப்படுகின்றன…', loadError:'கருத்துகளை ஏற்ற முடியவில்லை.',
+    saveError:'கருத்தைச் சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    empty:'இந்த சேவை வழங்குநருக்கு இன்னும் வாடிக்கையாளர் கருத்துகள் இல்லை.',
+    profileHint:'கருத்துகளைப் படிக்க அல்லது வழங்குநரின் சுயவிவரத்தைத் திறக்கவும். மாதிரி எடுத்துக்காட்டுகள் தெளிவாகக் குறிக்கப்பட்டுள்ளன.',
+    publicNote:'ஒப்புதல் கிடைத்ததும் உங்கள் கருத்தும் விருப்பப் பெயரும் அனைவருக்கும் தெரியும்.',
+  },
+  te: {
+    customer:'వినియోగదారు',
+    sample:'డెమో అభిప్రాయం — ఉదాహరణ మాత్రమే; నిజమైన వినియోగదారు సమీక్ష కాదు.',
+    demo:'ఇది డెమో ప్రొఫైల్; నిజమైన అభిప్రాయం నమోదైన సేవా ప్రదాతలకే స్వీకరించబడుతుంది.',
+    pending:'ధన్యవాదాలు. మీ అభిప్రాయం సమీక్షకు పంపబడింది; ఆమోదం తర్వాత కనిపిస్తుంది.',
+    loading:'అభిప్రాయాలు లోడ్ అవుతున్నాయి…', loadError:'అభిప్రాయాలు లోడ్ కాలేదు.',
+    saveError:'అభిప్రాయాన్ని పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
+    empty:'ఈ సేవా ప్రదాతకు ఇంకా వినియోగదారు అభిప్రాయం లేదు.',
+    profileHint:'అభిప్రాయాన్ని చదవడానికి లేదా ఇవ్వడానికి ప్రదాత ప్రొఫైల్ తెరవండి. డెమో ఉదాహరణలు స్పష్టంగా గుర్తించబడ్డాయి.',
+    publicNote:'ఆమోదం తర్వాత మీ అభిప్రాయం మరియు ఐచ్ఛిక పేరు అందరికీ కనిపిస్తాయి.',
   },
 }
 const localizedHomeCopy = {
@@ -558,13 +717,13 @@ const localizedSections = {
     storyText:'ServiceHub ਲੋਕਾਂ ਨੂੰ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਹੁਨਰਮੰਦ, ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਲਈ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ, ਖ਼ਾਸ ਕਰਕੇ ਉਹਨਾਂ ਨੂੰ ਜਿਨ੍ਹਾਂ ਦੀ ਆਨਲਾਈਨ ਮੌਜੂਦਗੀ ਨਹੀਂ। ਸ਼ੁਰੂਆਤ ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ ਤੋਂ ਹੈ।',
     missionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣਾ ਆਸਾਨ ਅਤੇ ਸੁਲਭ ਬਣਾਉਣਾ।', visionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਅਤੇ ਜੁੜਨ ਲਈ ਭਰੋਸੇਯੋਗ ਥਾਂ।',
     step1:'ਆਪਣੀ ਲੋੜ ਦੱਸੋ',step1Text:'ਸੇਵਾ ਲੱਭੋ ਜਾਂ ਸ਼੍ਰੇਣੀਆਂ ਵੇਖੋ।',step2:'ਸਥਾਨਕ ਸੇਵਾ ਚੁਣੋ',step2Text:'ਸੇਵਾ, ਇਲਾਕਾ ਅਤੇ ਉਪਲਬਧਤਾ ਵੇਖੋ।',step3:'ਭਰੋਸੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ',step3Text:'ਸੰਪਰਕ ਸਿਰਫ਼ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੀ ਇਜਾਜ਼ਤ ਨਾਲ ਦਿਖੇਗਾ।',
-    reviewsText:'ਰੇਟਿੰਗ ਸਿਰਫ਼ ਗਾਹਕ ਵੱਲੋਂ ਸਮੀਖਿਆ ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਦਿਖਦੀ ਹੈ। ਪਹਿਲਾਂ ਤੋਂ ਕੋਈ ਸਮੀਖਿਆ ਨਹੀਂ ਜੋੜੀ ਗਈ।',
+    reviewsText:'ਫੀਡਬੈਕ ਪੜ੍ਹਨ ਲਈ ਪ੍ਰਦਾਤਾ ਦੀ ਪ੍ਰੋਫ਼ਾਈਲ ਖੋਲ੍ਹੋ। ਡੈਮੋ ਉਦਾਹਰਨਾਂ ਚਿੰਨ੍ਹਿਤ ਹਨ; ਅਸਲੀ ਫੀਡਬੈਕ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਦਿਖੇਗਾ।',
     freeText:'ਆਪਣੀ ਸਥਾਨਕ ਸੇਵਾ ਮੁਫ਼ਤ ਦਰਜ ਕਰੋ। ਭਵਿੱਖ ਵਿੱਚ ਸਥਾਨਕ ਇਸ਼ਤਿਹਾਰ ਅਤੇ ਕਾਰੋਬਾਰੀ ਸਹਿਯੋਗ ਪਲੇਟਫਾਰਮ ਦੀ ਮਦਦ ਕਰ ਸਕਦੇ ਹਨ।',
     faqTitle:'ਆਮ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ',faq1:'ਕੀ ਇੱਥੇ ਦਿੱਤੇ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਅਸਲੀ ਹਨ?',faq1a:'ਕੁਝ ਸ਼ੁਰੂਆਤੀ ਪ੍ਰੋਫ਼ਾਈਲ ਸਿਰਫ਼ ਉਦਾਹਰਨ ਹਨ, ਅਸਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨਹੀਂ। ਟੀਮ ਦੀ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਹੀ ਕਿਸੇ ਲਿਸਟਿੰਗ ਨੂੰ ਸਮੀਖਿਆ ਕੀਤੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ।',
     faq2:'ਕੀ ਮੈਨੂੰ ਫ਼ੋਨ ਨੰਬਰ ਦਿਖੇਗਾ?',faq2a:'ਸਿਰਫ਼ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੀ ਸਪਸ਼ਟ ਇਜਾਜ਼ਤ ਨਾਲ। ਡੈਮੋ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਵਿੱਚ ਅਸਲੀ ਸੰਪਰਕ ਦੀ ਥਾਂ ਸਾਫ਼ ਦਰਸਾਏ ਗਏ ਨਾ-ਚੱਲਣ ਵਾਲੇ ਨਮੂਨੇ ਹਨ।',
-    faq3:'ਆਪਣੇ ਇਲਾਕੇ ਵਿੱਚ ਸੇਵਾ ਕਿਵੇਂ ਲੱਭਾਂ?',faq3a:'ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਗੁਰੂਗ੍ਰਾਮ ਦਾ ਇਲਾਕਾ ਚੁਣੋ ਜਾਂ ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਦਿੱਤਾ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ।',
+    faq3:'ਆਪਣੇ ਨੇੜੇ ਸੇਵਾ ਕਿਵੇਂ ਲੱਭਾਂ?',faq3a:'GPS ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ; ਜਿਨ੍ਹਾਂ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੇ ਆਪਣਾ ਸੇਵਾ-ਟਿਕਾਣਾ ਸਾਂਝਾ ਕੀਤਾ ਹੈ, ਉਹ ਦੂਰੀ ਅਨੁਸਾਰ ਪਹਿਲਾਂ ਆਉਣਗੇ। ਬਾਕੀ ਸੂਚੀਆਂ ਵੀ ਰਹਿਣਗੀਆਂ।',
     faq4:'ਕੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ?',faq4a:'ਹਾਂ, ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ। ਭਵਿੱਖ ਦੀ ਵਿਸ਼ੇਸ਼ ਦਿੱਖ ਵਿਕਲਪਿਕ ਰਹੇਗੀ।',
-    faq5:'ਸਮੀਖਿਆ ਅਤੇ ਜਾਂਚ ਕਿਵੇਂ ਹੁੰਦੀ ਹੈ?',faq5a:'ਸਮੀਖਿਆਵਾਂ ਗਾਹਕ ਭੇਜਦੇ ਹਨ, ਪਹਿਲਾਂ ਤੋਂ ਨਹੀਂ ਜੋੜੀਆਂ ਜਾਂਦੀਆਂ। ਜਾਂਚ ਤੋਂ ਬਿਨਾਂ ਪ੍ਰੋਫ਼ਾਈਲ ਨੂੰ ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਕਿਹਾ ਜਾਂਦਾ।',
+    faq5:'ਸਮੀਖਿਆ ਅਤੇ ਜਾਂਚ ਕਿਵੇਂ ਹੁੰਦੀ ਹੈ?',faq5a:'ਗਾਹਕ ਫੀਡਬੈਕ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਜਾਂਚਿਆ ਜਾਂਦਾ ਹੈ। ਡੈਮੋ ਉਦਾਹਰਨਾਂ ਅਸਲੀ ਸਮੀਖਿਆਵਾਂ ਨਹੀਂ ਹਨ ਅਤੇ ਸਪਸ਼ਟ ਤੌਰ ਤੇ ਚਿੰਨ੍ਹਿਤ ਹਨ।',
     faq6:'ਕਿਹੜੀਆਂ ਭਾਸ਼ਾਵਾਂ ਉਪਲਬਧ ਹਨ?',faq6a:'ਅੰਗਰੇਜ਼ੀ, ਹਿੰਦੀ, ਪੰਜਾਬੀ, ਉਰਦੂ, ਗੁਜਰਾਤੀ, ਬੰਗਾਲੀ, ਮਰਾਠੀ, ਤਮਿਲ ਜਾਂ ਤੇਲਗੂ ਚੁਣੋ।',
     faq7:'ਵੈਂਡਰ ਵਜੋਂ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਕੀ ਹੁੰਦਾ ਹੈ?',faq7a:'ਟੀਮ ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਦੀ ਜਾਂਚ ਕਰਦੀ ਹੈ। ਮਨਜ਼ੂਰੀ ਅਤੇ ਤੁਹਾਡੀ ਸਹਿਮਤੀ ਤੋਂ ਬਾਅਦ ਹੀ ਪ੍ਰੋਫ਼ਾਈਲ ਪ੍ਰਕਾਸ਼ਿਤ ਹੁੰਦੀ ਹੈ।',
     faq8:'ਕੀ ServiceHub ਰਾਹੀਂ ਬੁਕਿੰਗ ਜਾਂ ਭੁਗਤਾਨ ਕਰ ਸਕਦੇ ਹਾਂ?',faq8a:'ServiceHub ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਲੱਭਣ ਅਤੇ ਸੰਪਰਕ ਕਰਨ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ। ਬੁਕਿੰਗ ਅਤੇ ਭੁਗਤਾਨ ਸਿੱਧੇ ਪ੍ਰਦਾਤਾ ਨਾਲ ਕਰੋ।',
@@ -575,13 +734,13 @@ const localizedSections = {
     storyText:'ServiceHub لوگوں کو اپنے آس پاس کے ہنرمند، خود مختار خدمت فراہم کنندگان تلاش کرنے میں مدد دینے کے لیے بنایا جا رہا ہے، خاص طور پر وہ لوگ جن کی آن لائن موجودگی نہیں۔ آغاز گڑگاؤں، ہریانہ سے ہے۔',
     missionText:'مقامی خدمت فراہم کنندگان کی تلاش کو آسان اور قابل رسائی بنانا۔',visionText:'مقامی خدمت فراہم کنندگان کو تلاش کرنے اور رابطہ کرنے کی قابل اعتماد جگہ۔',
     step1:'اپنی ضرورت بتائیں',step1Text:'سروس تلاش کریں یا اقسام دیکھیں۔',step2:'مقامی فراہم کنندہ چنیں',step2Text:'سروس، علاقہ اور دستیابی دیکھیں۔',step3:'اعتماد سے رابطہ کریں',step3Text:'رابطہ صرف فراہم کنندہ کی اجازت سے دکھایا جائے گا۔',
-    reviewsText:'درجہ بندی صرف گاہک کی رائے جمع ہونے کے بعد دکھائی جاتی ہے۔ پہلے سے کوئی جائزہ شامل نہیں کیا گیا۔',
+    reviewsText:'رائے پڑھنے کے لیے فراہم کنندہ کا پروفائل کھولیں۔ ڈیمو مثالیں نشان زد ہیں؛ حقیقی رائے جائزے کے بعد دکھائی جائے گی۔',
     freeText:'اپنی مقامی خدمت مفت درج کریں۔ مستقبل میں مقامی اشتہارات اور کاروباری تعاون پلیٹ فارم کی معاونت کر سکتے ہیں۔',
     faqTitle:'سوالات کے جوابات',faq1:'کیا یہاں کے فراہم کنندگان حقیقی ہیں؟',faq1a:'ابتدائی چند پروفائل صرف مثالیں ہیں، حقیقی رجسٹریشن نہیں۔ ٹیم کی جانچ کے بعد ہی کسی فہرست کو جائزہ شدہ کہا جاتا ہے۔',
     faq2:'کیا فون نمبر دکھائی دے گا؟',faq2a:'صرف فراہم کنندہ کی واضح اجازت سے۔ ڈیمو پروفائلز میں اصل رابطے کے بجائے واضح طور پر نشان زد غیر فعال نمونے دکھائے جاتے ہیں۔',
-    faq3:'اپنے علاقے میں خدمت کیسے تلاش کروں؟',faq3a:'ڈائریکٹری میں گڑگاؤں کا علاقہ منتخب کریں یا پروفائل میں درج خدمت کا علاقہ دیکھیں۔',
+    faq3:'اپنے قریب سروس کیسے تلاش کروں؟',faq3a:'GPS کی اجازت دیں؛ جن فراہم کنندگان نے سروس کی جگہ شیئر کی ہے وہ فاصلے کے مطابق پہلے آئیں گے۔ باقی فہرستیں بھی دکھائی دیں گی۔',
     faq4:'کیا رجسٹریشن مفت ہے؟',faq4a:'جی ہاں، بنیادی رجسٹریشن مفت ہے۔ مستقبل کی نمایاں جگہ اختیاری ہوگی۔',
-    faq5:'جائزے اور تصدیق کیسے ہوتی ہے؟',faq5a:'جائزے صارفین جمع کرتے ہیں؛ پہلے سے شامل نہیں ہوتے۔ جانچ کے بغیر کسی فہرست کو تصدیق شدہ نہیں کہا جاتا۔',
+    faq5:'جائزے اور تصدیق کیسے ہوتی ہے؟',faq5a:'گاہک کی رائے دکھانے سے پہلے اس کا جائزہ لیا جاتا ہے۔ ڈیمو مثالیں حقیقی جائزے نہیں اور واضح طور پر نشان زد ہیں۔',
     faq6:'کون سی زبانیں دستیاب ہیں؟',faq6a:'انگریزی، ہندی، پنجابی، اردو، گجراتی، بنگالی، مراٹھی، تمل یا تیلگو منتخب کریں۔',
     faq7:'وینڈر رجسٹریشن جمع کرانے کے بعد کیا ہوتا ہے؟',faq7a:'ٹیم آپ کی معلومات کا جائزہ لیتی ہے۔ منظوری اور آپ کی رضامندی کے بعد ہی پروفائل شائع ہوتی ہے۔',
     faq8:'کیا ServiceHub کے ذریعے بکنگ یا ادائیگی ہو سکتی ہے؟',faq8a:'ServiceHub فراہم کنندگان کو تلاش اور ان سے رابطہ کرنے میں مدد دیتا ہے۔ بکنگ اور ادائیگی براہ راست فراہم کنندہ سے کریں۔',
@@ -592,13 +751,13 @@ const localizedSections = {
     storyText:'ServiceHub લોકોને આસપાસના કુશળ સ્વતંત્ર સેવા પ્રદાતાઓ શોધવામાં મદદ કરવા માટે બનાવવામાં આવી રહ્યું છે, ખાસ કરીને જેમની ઓનલાઈન હાજરી નથી. શરૂઆત ગુરુગ્રામ, હરિયાણાથી છે.',
     missionText:'સ્થાનિક સેવા પ્રદાતાઓ શોધવાનું સરળ અને સુલભ બનાવવું.',visionText:'સ્થાનિક સેવા પ્રદાતાઓને શોધવા અને જોડાવા માટે વિશ્વસનીય સ્થળ.',
     step1:'તમારી જરૂરિયાત જણાવો',step1Text:'સેવા શોધો અથવા શ્રેણીઓ જુઓ.',step2:'સ્થાનિક સેવા પસંદ કરો',step2Text:'સેવા, વિસ્તાર અને ઉપલબ્ધતા જુઓ.',step3:'વિશ્વાસથી સંપર્ક કરો',step3Text:'સંપર્કની વિગતો પ્રદાતાની મંજૂરીથી જ દેખાશે.',
-    reviewsText:'ગ્રાહક સમીક્ષા મોકલે પછી જ રેટિંગ દેખાય છે. કોઈ સમીક્ષા અગાઉથી ઉમેરાતી નથી.',
+    reviewsText:'પ્રતિસાદ વાંચવા માટે સેવા પ્રદાતાની પ્રોફાઇલ ખોલો. ડેમો ઉદાહરણો ચિહ્નિત છે; વાસ્તવિક પ્રતિસાદ સમીક્ષા પછી દેખાશે.',
     freeText:'તમારી સ્થાનિક સેવા મફતમાં નોંધાવો. ભવિષ્યમાં સ્થાનિક જાહેરાતો અને વ્યવસાયિક સહયોગ પ્લેટફોર્મને સહાય આપી શકે છે.',
     faqTitle:'તમારા પ્રશ્નોના જવાબ',faq1:'શું અહીંના પ્રદાતાઓ વાસ્તવિક છે?',faq1a:'કેટલીક શરૂઆતની પ્રોફાઇલ ઉદાહરણ છે, વાસ્તવિક નોંધણી નથી. ટીમ તપાસે પછી જ યાદીને સમીક્ષિત કહેવાય છે.',
     faq2:'શું ફોન નંબર દેખાશે?',faq2a:'માત્ર સેવા પ્રદાતાની સ્પષ્ટ મંજૂરીથી. ડેમો પ્રોફાઇલમાં વાસ્તવિક સંપર્કને બદલે સ્પષ્ટ રીતે દર્શાવેલા બિનકાર્યકારી નમૂનાઓ છે.',
-    faq3:'મારા વિસ્તારમાં સેવા કેવી રીતે શોધું?',faq3a:'ડિરેક્ટરીમાં ગુરુગ્રામનો વિસ્તાર પસંદ કરો અથવા પ્રોફાઇલમાં સેવા વિસ્તાર જુઓ.',
+    faq3:'મારી નજીકની સેવા કેવી રીતે શોધું?',faq3a:'GPSની મંજૂરી આપો; સેવા-સ્થાન શેર કરનારા પ્રદાતાઓ અંતર પ્રમાણે પહેલાં દેખાશે. બાકીની યાદી પણ રહેશે.',
     faq4:'નોંધણી મફત છે?',faq4a:'હા, મૂળભૂત નોંધણી મફત છે. ભવિષ્યમાં વિશેષ સ્થાન વૈકલ્પિક રહેશે.',
-    faq5:'સમીક્ષા અને ચકાસણી કેવી રીતે થાય છે?',faq5a:'સમીક્ષાઓ વપરાશકર્તાઓ મોકલે છે; અગાઉથી ઉમેરાતી નથી. તપાસ વિના યાદીને ચકાસેલી કહેવાતી નથી.',
+    faq5:'સમીક્ષા અને ચકાસણી કેવી રીતે થાય છે?',faq5a:'ગ્રાહક પ્રતિસાદ દેખાડતા પહેલાં તેની સમીક્ષા થાય છે. ડેમો ઉદાહરણો વાસ્તવિક સમીક્ષાઓ નથી અને સ્પષ્ટ રીતે ચિહ્નિત છે.',
     faq6:'કઈ ભાષાઓ ઉપલબ્ધ છે?',faq6a:'અંગ્રેજી, હિન્દી, પંજાબી, ઉર્દૂ, ગુજરાતી, બંગાળી, મરાઠી, તમિલ અથવા તેલુગુ પસંદ કરો.',
     faq7:'સેવા પ્રદાતા તરીકે નોંધણી મોકલ્યા પછી શું થાય છે?',faq7a:'ટીમ તમારી માહિતીની સમીક્ષા કરે છે. મંજૂરી અને તમારી સંમતિ પછી જ પ્રોફાઇલ પ્રકાશિત થાય છે.',
     faq8:'શું ServiceHub પર બુકિંગ અથવા ચુકવણી કરી શકાય?',faq8a:'ServiceHub પ્રદાતાઓને શોધવા અને સંપર્ક કરવામાં મદદ કરે છે. બુકિંગ અને ચુકવણી સીધી પ્રદાતા સાથે કરો.',
@@ -609,13 +768,13 @@ const localizedSections = {
     storyText:'ServiceHub আশেপাশের দক্ষ স্বাধীন পরিষেবা প্রদানকারীদের খুঁজে পেতে মানুষকে সাহায্য করার জন্য তৈরি হচ্ছে, বিশেষত যাঁদের অনলাইন উপস্থিতি নেই। শুরু হচ্ছে হরিয়ানার গুরগাঁও থেকে।',
     missionText:'স্থানীয় পরিষেবা প্রদানকারীদের খুঁজে পাওয়া সহজ ও সবার জন্য সহজলভ্য করা।',visionText:'স্থানীয় পরিষেবা প্রদানকারীদের খুঁজে পাওয়া ও যোগাযোগের একটি নির্ভরযোগ্য স্থান।',
     step1:'আপনার প্রয়োজন জানান',step1Text:'পরিষেবা খুঁজুন অথবা বিভাগ দেখুন।',step2:'স্থানীয় প্রদানকারী বাছুন',step2Text:'পরিষেবা, এলাকা ও উপলভ্যতা দেখুন।',step3:'নিশ্চিন্তে যোগাযোগ করুন',step3Text:'প্রদানকারীর অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।',
-    reviewsText:'গ্রাহক মতামত জমা দেওয়ার পরেই রেটিং দেখা যায়। আগে থেকে কোনো পর্যালোচনা যোগ করা হয় না।',
+    reviewsText:'মতামত পড়তে পরিষেবা প্রদানকারীর প্রোফাইল খুলুন। ডেমো উদাহরণ চিহ্নিত; আসল মতামত পর্যালোচনার পরে দেখানো হবে।',
     freeText:'আপনার স্থানীয় পরিষেবা বিনামূল্যে তালিকাভুক্ত করুন। ভবিষ্যতে স্থানীয় বিজ্ঞাপন ও ব্যবসায়িক সহযোগিতা প্ল্যাটফর্মকে সহায়তা করতে পারে।',
     faqTitle:'আপনার প্রশ্নের উত্তর',faq1:'এখানে দেখানো পরিষেবা প্রদানকারীরা কি আসল?',faq1a:'প্রাথমিক কিছু প্রোফাইল উদাহরণ, প্রকৃত নিবন্ধন নয়। দল যাচাই করার পরেই তালিকাকে পর্যালোচিত বলা হয়।',
     faq2:'ফোন নম্বর কি দেখা যাবে?',faq2a:'শুধু পরিষেবা প্রদানকারীর স্পষ্ট অনুমতিতে। ডেমো প্রোফাইলে আসল যোগাযোগের বদলে চিহ্নিত অকার্যকর নমুনা দেখানো হয়।',
-    faq3:'নিজের এলাকায় পরিষেবা কীভাবে খুঁজব?',faq3a:'ডিরেক্টরিতে গুরগাঁওয়ের এলাকা বেছে নিন অথবা প্রোফাইলে পরিষেবা এলাকা দেখুন।',
+    faq3:'কাছের পরিষেবা কীভাবে খুঁজব?',faq3a:'GPS-এর অনুমতি দিন; যেসব প্রদানকারী পরিষেবার অবস্থান শেয়ার করেছেন, তাঁরা দূরত্ব অনুযায়ী আগে আসবেন। অন্য তালিকাগুলিও থাকবে।',
     faq4:'নিবন্ধন কি বিনামূল্যে?',faq4a:'হ্যাঁ, মৌলিক নিবন্ধন বিনামূল্যে। ভবিষ্যতের বিশেষ দৃশ্যমানতা ঐচ্ছিক।',
-    faq5:'পর্যালোচনা ও যাচাই কীভাবে হয়?',faq5a:'ব্যবহারকারীরা পর্যালোচনা জমা দেন; আগে থেকে কিছু যোগ করা হয় না। যাচাই ছাড়া কোনো তালিকাকে যাচাইকৃত বলা হয় না।',
+    faq5:'পর্যালোচনা ও যাচাই কীভাবে হয়?',faq5a:'গ্রাহকের মতামত দেখানোর আগে পর্যালোচনা করা হয়। ডেমো উদাহরণ আসল পর্যালোচনা নয় এবং স্পষ্টভাবে চিহ্নিত।',
     faq6:'কোন ভাষাগুলি ব্যবহার করা যাবে?',faq6a:'ইংরেজি, হিন্দি, পাঞ্জাবি, উর্দু, গুজরাটি, বাংলা, মারাঠি, তামিল বা তেলুগু বেছে নিন।',
     faq7:'পরিষেবা প্রদানকারী হিসেবে নিবন্ধন জমা দিলে এরপর কী হয়?',faq7a:'দল আপনার তথ্য পর্যালোচনা করে। অনুমোদন ও আপনার সম্মতির পরেই প্রোফাইল প্রকাশিত হয়।',
     faq8:'ServiceHub-এ কি বুকিং বা পেমেন্ট করা যায়?',faq8a:'ServiceHub প্রদানকারী খুঁজে যোগাযোগ করতে সাহায্য করে। বুকিং ও পেমেন্ট সরাসরি প্রদানকারীর সঙ্গে করুন।',
@@ -626,13 +785,13 @@ const localizedSections = {
     storyText:'ServiceHub लोकांना त्यांच्या परिसरातील कुशल स्वतंत्र सेवा प्रदाते शोधण्यात मदत करण्यासाठी तयार होत आहे, विशेषतः ज्यांची ऑनलाइन उपस्थिती नाही. सुरुवात गुरुग्राम, हरियाणा येथून आहे.',
     missionText:'स्थानिक सेवा प्रदाते शोधणे सोपे आणि सर्वांसाठी सुलभ करणे.',visionText:'स्थानिक सेवा प्रदाते शोधण्यासाठी आणि संपर्क साधण्यासाठी विश्वासार्ह ठिकाण.',
     step1:'तुमची गरज सांगा',step1Text:'सेवा शोधा किंवा प्रकार पाहा.',step2:'स्थानिक सेवा निवडा',step2Text:'सेवा, परिसर आणि उपलब्धता पाहा.',step3:'विश्वासाने संपर्क करा',step3Text:'सेवा प्रदात्याच्या परवानगीनेच संपर्क तपशील दिसतात.',
-    reviewsText:'ग्राहक अभिप्राय दिल्यानंतरच रेटिंग दिसते. आधीपासून कोणताही अभिप्राय जोडलेला नाही.',
+    reviewsText:'अभिप्राय वाचण्यासाठी प्रदात्याची प्रोफाइल उघडा. डेमो उदाहरणे स्पष्टपणे नमूद आहेत; खरा अभिप्राय तपासणीनंतर दिसेल.',
     freeText:'तुमची स्थानिक सेवा विनामूल्य नोंदवा. भविष्यातील स्थानिक जाहिराती आणि व्यावसायिक सहकार्य प्लॅटफॉर्मला आधार देऊ शकतात.',
     faqTitle:'तुमच्या प्रश्नांची उत्तरे',faq1:'येथील सेवा प्रदाते खरे आहेत का?',faq1a:'काही सुरुवातीची प्रोफाइल उदाहरणे आहेत, वास्तविक नोंदणी नाहीत. पथकाने तपासल्यानंतरच नोंदीला तपासलेले म्हणतात.',
     faq2:'फोन नंबर दिसेल का?',faq2a:'फक्त सेवा प्रदात्याच्या स्पष्ट संमतीने. डेमो प्रोफाइलमध्ये खऱ्या संपर्काऐवजी स्पष्टपणे नमूद केलेले न चालणारे नमुने दिसतात.',
-    faq3:'माझ्या परिसरात सेवा कशी शोधू?',faq3a:'डिरेक्टरीमध्ये गुरुग्रामचा परिसर निवडा किंवा प्रोफाइलमधील सेवा क्षेत्र पाहा.',
+    faq3:'जवळची सेवा कशी शोधू?',faq3a:'GPS ला परवानगी द्या; सेवा-स्थान शेअर केलेले प्रदाते अंतरानुसार आधी दिसतील. इतर नोंदीही दिसतील.',
     faq4:'नोंदणी विनामूल्य आहे का?',faq4a:'होय, मूलभूत नोंदणी विनामूल्य आहे. भविष्यातील ठळक स्थान ऐच्छिक असेल.',
-    faq5:'अभिप्राय आणि पडताळणी कशी होते?',faq5a:'अभिप्राय वापरकर्ते देतात; आधीपासून जोडलेला नसतो. तपासणीशिवाय नोंद पडताळलेली म्हणत नाही.',
+    faq5:'अभिप्राय आणि पडताळणी कशी होते?',faq5a:'ग्राहकांचा अभिप्राय दिसण्यापूर्वी तपासला जातो. डेमो उदाहरणे खरे अभिप्राय नाहीत आणि स्पष्टपणे नमूद आहेत.',
     faq6:'कोणत्या भाषा उपलब्ध आहेत?',faq6a:'इंग्रजी, हिंदी, पंजाबी, उर्दू, गुजराती, बंगाली, मराठी, तमिळ किंवा तेलुगू निवडा.',
     faq7:'सेवा प्रदात्याची नोंदणी पाठवल्यानंतर काय होते?',faq7a:'पथक तुमची माहिती तपासते. मंजुरी आणि तुमच्या संमतीनंतरच प्रोफाइल प्रकाशित होते.',
     faq8:'ServiceHub वर बुकिंग किंवा पेमेंट करता येते का?',faq8a:'ServiceHub सेवा प्रदाते शोधण्यात आणि संपर्क करण्यात मदत करते. बुकिंग आणि पेमेंट थेट प्रदात्याशी करा.',
@@ -643,13 +802,13 @@ const localizedSections = {
     storyText:'ServiceHub, அருகிலுள்ள திறமையான சுயாதீன சேவை வழங்குநர்களைக் கண்டறிய மக்களுக்கு உதவ உருவாக்கப்படுகிறது; குறிப்பாக இணையத்தில் இல்லாதவர்களுக்கு. ஹரியானாவின் குருகிராமில் தொடங்குகிறோம்.',
     missionText:'உள்ளூர் சேவை வழங்குநர்களைக் கண்டறிவதை எளிதாகவும் அணுகக்கூடியதாகவும் மாற்றுதல்.',visionText:'உள்ளூர் சேவை வழங்குநர்களைக் கண்டறிந்து தொடர்புகொள்ள நம்பகமான இடம்.',
     step1:'உங்கள் தேவையைச் சொல்லுங்கள்',step1Text:'சேவையைத் தேடுங்கள் அல்லது வகைகளைப் பாருங்கள்.',step2:'உள்ளூர் சேவையைத் தேர்ந்தெடுங்கள்',step2Text:'சேவை, பகுதி மற்றும் கிடைக்கும் நிலையைப் பாருங்கள்.',step3:'நம்பிக்கையுடன் தொடர்புகொள்ளுங்கள்',step3Text:'வழங்குநரின் அனுமதி இருந்தால் மட்டுமே தொடர்பு விவரங்கள் காட்டப்படும்.',
-    reviewsText:'வாடிக்கையாளர் கருத்து சமர்ப்பித்த பிறகே மதிப்பீடு தோன்றும். முன்கூட்டியே கருத்துகள் சேர்க்கப்படுவதில்லை.',
+    reviewsText:'கருத்துகளைப் படிக்க வழங்குநரின் சுயவிவரத்தைத் திறக்கவும். மாதிரி எடுத்துக்காட்டுகள் குறிக்கப்பட்டுள்ளன; உண்மையான கருத்துகள் மதிப்பாய்வுக்குப் பிறகு காட்டப்படும்.',
     freeText:'உங்கள் உள்ளூர் சேவையை இலவசமாகப் பதிவு செய்யுங்கள். எதிர்கால உள்ளூர் விளம்பரங்களும் வணிக ஒத்துழைப்புகளும் தளத்திற்கு ஆதரவளிக்கலாம்.',
     faqTitle:'உங்கள் கேள்விகளுக்கான பதில்கள்',faq1:'இங்கு காட்டப்படும் வழங்குநர்கள் உண்மையானவர்களா?',faq1a:'சில தொடக்க சுயவிவரங்கள் எடுத்துக்காட்டுகள்; உண்மையான பதிவுகள் அல்ல. குழு சரிபார்த்த பிறகே பட்டியல் மதிப்பாய்வு செய்யப்பட்டதாகக் குறிக்கப்படும்.',
     faq2:'தொலைபேசி எண் தெரியுமா?',faq2a:'வழங்குநரின் வெளிப்படையான அனுமதியுடன் மட்டுமே. டெமோ சுயவிவரங்களில் உண்மையான விவரங்களுக்கு பதிலாக தெளிவாகக் குறிக்கப்பட்ட செயல்படாத மாதிரிகள் காட்டப்படும்.',
-    faq3:'என் பகுதியில் சேவையை எப்படிக் கண்டுபிடிப்பது?',faq3a:'பட்டியலில் குருகிராம் பகுதியைத் தேர்ந்தெடுக்கவும் அல்லது சுயவிவரத்தில் சேவைப் பகுதியைப் பார்க்கவும்.',
+    faq3:'அருகிலுள்ள சேவையை எப்படிக் கண்டுபிடிப்பது?',faq3a:'GPS அனுமதி அளிக்கவும்; சேவை இருப்பிடத்தைப் பகிர்ந்த வழங்குநர்கள் தூரத்தின் அடிப்படையில் முதலில் வருவார்கள். மற்ற பட்டியல்களும் இருக்கும்.',
     faq4:'பதிவு இலவசமா?',faq4a:'ஆம், அடிப்படைப் பதிவு இலவசம். எதிர்காலச் சிறப்புத் தெரிவு விருப்பமானதாக இருக்கும்.',
-    faq5:'கருத்துகளும் சரிபார்ப்பும் எப்படிச் செயல்படும்?',faq5a:'பயனர்கள் கருத்துகளைச் சமர்ப்பிக்கிறார்கள்; முன்கூட்டியே சேர்க்கப்படுவதில்லை. சரிபார்க்காமல் பட்டியல் உறுதிப்படுத்தப்பட்டதாகக் காட்டப்படாது.',
+    faq5:'கருத்துகளும் சரிபார்ப்பும் எப்படிச் செயல்படும்?',faq5a:'வாடிக்கையாளர் கருத்துகள் காட்டப்படுவதற்கு முன் மதிப்பாய்வு செய்யப்படும். மாதிரி எடுத்துக்காட்டுகள் உண்மையான மதிப்புரைகள் அல்ல; தெளிவாகக் குறிக்கப்பட்டுள்ளன.',
     faq6:'எந்த மொழிகளைப் பயன்படுத்தலாம்?',faq6a:'ஆங்கிலம், இந்தி, பஞ்சாபி, உருது, குஜராத்தி, பெங்காலி, மராத்தி, தமிழ் அல்லது தெலுங்கைத் தேர்ந்தெடுக்கவும்.',
     faq7:'சேவை வழங்குநர் பதிவைச் சமர்ப்பித்த பிறகு என்ன நடக்கும்?',faq7a:'குழு உங்கள் தகவலைச் சரிபார்க்கும். ஒப்புதல் மற்றும் உங்கள் சம்மதத்திற்குப் பிறகே சுயவிவரம் வெளியிடப்படும்.',
     faq8:'ServiceHub மூலம் முன்பதிவு அல்லது பணம் செலுத்த முடியுமா?',faq8a:'சேவை வழங்குநர்களைக் கண்டறிந்து தொடர்புகொள்ள ServiceHub உதவுகிறது. முன்பதிவையும் கட்டணத்தையும் வழங்குநருடன் நேரடியாக ஏற்பாடு செய்யுங்கள்.',
@@ -660,13 +819,13 @@ const localizedSections = {
     storyText:'ServiceHub, ముఖ్యంగా ఆన్‌లైన్‌లో లేని నైపుణ్యం కలిగిన స్వతంత్ర స్థానిక సేవా ప్రదాతలను ప్రజలు కనుగొనడంలో సహాయపడేందుకు రూపొందుతోంది. హర్యానాలోని గురుగ్రామ్‌లో ప్రారంభిస్తున్నాం.',
     missionText:'స్థానిక సేవా ప్రదాతలను కనుగొనడం సులభంగా, అందరికీ అందుబాటులో ఉండేలా చేయడం.',visionText:'స్థానిక సేవా ప్రదాతలను కనుగొని సంప్రదించడానికి విశ్వసనీయమైన వేదిక.',
     step1:'మీ అవసరాన్ని తెలియజేయండి',step1Text:'సేవను వెతకండి లేదా విభాగాలను చూడండి.',step2:'స్థానిక ప్రదాతను ఎంచుకోండి',step2Text:'సేవ, ప్రాంతం మరియు లభ్యతను చూడండి.',step3:'నమ్మకంగా సంప్రదించండి',step3Text:'ప్రదాత స్పష్టంగా అనుమతించినప్పుడే సంప్రదింపు వివరాలు కనిపిస్తాయి.',
-    reviewsText:'వినియోగదారు అభిప్రాయం సమర్పించిన తర్వాతే రేటింగ్ కనిపిస్తుంది. ముందుగా సమీక్షలు జోడించబడవు.',
+    reviewsText:'అభిప్రాయాన్ని చదవడానికి ప్రదాత ప్రొఫైల్ తెరవండి. డెమో ఉదాహరణలు గుర్తించబడ్డాయి; నిజమైన అభిప్రాయం సమీక్ష తర్వాత కనిపిస్తుంది.',
     freeText:'మీ స్థానిక సేవను ఉచితంగా నమోదు చేయండి. భవిష్యత్తులో స్థానిక ప్రకటనలు మరియు వ్యాపార సహకారాలు వేదికకు మద్దతు ఇవ్వవచ్చు.',
     faqTitle:'మీ ప్రశ్నలకు సమాధానాలు',faq1:'ఇక్కడి సేవా ప్రదాతలు నిజమైనవారా?',faq1a:'ప్రారంభంలో ఉన్న కొన్ని ప్రొఫైళ్లు ఉదాహరణలు మాత్రమే, నిజమైన నమోదు కాదు. బృందం సమీక్షించిన తర్వాతే జాబితాను సమీక్షించబడిందని సూచిస్తాం.',
     faq2:'ఫోన్ నంబర్ కనిపిస్తుందా?',faq2a:'సేవా ప్రదాత స్పష్టంగా అనుమతించినప్పుడు మాత్రమే. డెమో ప్రొఫైళ్లలో నిజమైన వివరాలకు బదులుగా గుర్తించబడిన పనిచేయని నమూనాలు ఉంటాయి.',
-    faq3:'నా ప్రాంతంలో సేవను ఎలా కనుగొనాలి?',faq3a:'డైరెక్టరీలో గురుగ్రామ్ ప్రాంతాన్ని ఎంచుకోండి లేదా ప్రొఫైల్‌లో సేవా ప్రాంతాన్ని చూడండి.',
+    faq3:'నా దగ్గరలోని సేవను ఎలా కనుగొనాలి?',faq3a:'GPSకు అనుమతి ఇవ్వండి; సేవా స్థానాన్ని పంచుకున్న ప్రదాతలు దూరం ప్రకారం ముందుగా కనిపిస్తారు. మిగతా జాబితాలు కూడా ఉంటాయి.',
     faq4:'నమోదు ఉచితమా?',faq4a:'అవును, ప్రాథమిక నమోదు ఉచితం. భవిష్యత్ ప్రత్యేక ప్రాధాన్యత ఐచ్ఛికం.',
-    faq5:'సమీక్షలు మరియు ధృవీకరణ ఎలా పనిచేస్తాయి?',faq5a:'వినియోగదారులు సమీక్షలు సమర్పిస్తారు; ముందుగా ఏవీ జోడించబడవు. తనిఖీ లేకుండా జాబితాను ధృవీకరించినట్లు చూపించము.',
+    faq5:'సమీక్షలు మరియు ధృవీకరణ ఎలా పనిచేస్తాయి?',faq5a:'వినియోగదారుల అభిప్రాయాలు చూపించే ముందు సమీక్షించబడతాయి. డెమో ఉదాహరణలు నిజమైన సమీక్షలు కావు; స్పష్టంగా గుర్తించబడ్డాయి.',
     faq6:'ఏ భాషలు అందుబాటులో ఉన్నాయి?',faq6a:'ఇంగ్లీష్, హిందీ, పంజాబీ, ఉర్దూ, గుజరాతీ, బెంగాలీ, మరాఠీ, తమిళం లేదా తెలుగు ఎంచుకోండి.',
     faq7:'సేవా ప్రదాతగా నమోదు సమర్పించిన తర్వాత ఏమవుతుంది?',faq7a:'బృందం మీ వివరాలను సమీక్షిస్తుంది. ఆమోదం మరియు మీ సమ్మతి తర్వాతే ప్రొఫైల్ ప్రచురించబడుతుంది.',
     faq8:'ServiceHub ద్వారా బుకింగ్ లేదా చెల్లింపు చేయవచ్చా?',faq8a:'సేవా ప్రదాతలను కనుగొని సంప్రదించడంలో ServiceHub సహాయపడుతుంది. బుకింగ్ మరియు చెల్లింపులను నేరుగా ప్రదాతతో ఏర్పాటు చేసుకోండి.',
@@ -779,7 +938,7 @@ const localizedControls = {
 }
 const localizedMoreUI = {
   pa: {
-    saved:'ਸੰਭਾਲੇ',allResults:'ਨਤੀਜੇ',noResults:'ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ ਮਿਲਿਆ',noResultsText:'ਕੋਈ ਹੋਰ ਸੇਵਾ ਜਾਂ ਇਲਾਕਾ ਅਜ਼ਮਾਓ।',selectVendor:'ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਚੁਣੋ',feedbackPrompt:'ਸਮੀਖਿਆ ਲਈ ਲਿਸਟਿੰਗ ਚੁਣੋ',
+    saved:'ਸੰਭਾਲੇ',allResults:'ਨਤੀਜੇ',noResults:'ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ ਮਿਲਿਆ',noResultsText:'ਕੋਈ ਹੋਰ ਸੇਵਾ ਅਜ਼ਮਾਓ।',selectVendor:'ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਚੁਣੋ',feedbackPrompt:'ਸਮੀਖਿਆ ਲਈ ਲਿਸਟਿੰਗ ਚੁਣੋ',
     reviewName:'ਤੁਹਾਡਾ ਨਾਮ',starLabel:'ਰੇਟਿੰਗ ਚੁਣੋ',
     noRegisteredForReview:'ਅਸਲੀ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੇ ਰਜਿਸਟਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਸਮੀਖਿਆ ਭੇਜੀ ਜਾ ਸਕਦੀ ਹੈ।',
     showContact:'ਮੈਂ ਆਪਣੀ ਪ੍ਰੋਫ਼ਾਈਲ ਉੱਤੇ ਫ਼ੋਨ ਨੰਬਰ ਦਿਖਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ/ਦਿੰਦੀ ਹਾਂ।',
@@ -790,7 +949,7 @@ const localizedMoreUI = {
     localStorageNote:'ਇਸ ਪ੍ਰੋਟੋਟਾਈਪ ਵਿੱਚ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਹੁੰਦੀ ਹੈ, ਸਰਵਰ ਉੱਤੇ ਨਹੀਂ।',brandSubline:'ਸਥਾਨਕ, ਆਸਾਨ',
   },
   ur: {
-    saved:'محفوظ شدہ',allResults:'نتائج',noResults:'کوئی نتیجہ نہیں ملا',noResultsText:'کوئی دوسری سروس یا علاقہ آزمائیں۔',selectVendor:'خدمت فراہم کنندہ منتخب کریں',feedbackPrompt:'جائزے کے لیے فہرست منتخب کریں',
+    saved:'محفوظ شدہ',allResults:'نتائج',noResults:'کوئی نتیجہ نہیں ملا',noResultsText:'کوئی دوسری سروس آزمائیں۔',selectVendor:'خدمت فراہم کنندہ منتخب کریں',feedbackPrompt:'جائزے کے لیے فہرست منتخب کریں',
     reviewName:'آپ کا نام',starLabel:'درجہ بندی منتخب کریں',
     noRegisteredForReview:'حقیقی فراہم کنندہ کے رجسٹر ہونے کے بعد ہی جائزہ جمع کیا جا سکتا ہے۔',
     showContact:'میں اپنے پروفائل پر فون نمبر دکھانے کی اجازت دیتا/دیتی ہوں۔',
@@ -801,7 +960,7 @@ const localizedMoreUI = {
     localStorageNote:'اس پروٹوٹائپ میں رجسٹریشن اسی براؤزر میں محفوظ ہوتی ہے، سرور پر نہیں۔',brandSubline:'آسان مقامی خدمات',
   },
   gu: {
-    saved:'સાચવેલી',allResults:'પરિણામો',noResults:'કોઈ પરિણામ મળ્યું નથી',noResultsText:'બીજી સેવા અથવા વિસ્તાર અજમાવો.',selectVendor:'સેવા પ્રદાતા પસંદ કરો',feedbackPrompt:'સમીક્ષા માટે યાદી પસંદ કરો',
+    saved:'સાચવેલી',allResults:'પરિણામો',noResults:'કોઈ પરિણામ મળ્યું નથી',noResultsText:'બીજી સેવા અજમાવો.',selectVendor:'સેવા પ્રદાતા પસંદ કરો',feedbackPrompt:'સમીક્ષા માટે યાદી પસંદ કરો',
     reviewName:'તમારું નામ',starLabel:'રેટિંગ પસંદ કરો',
     noRegisteredForReview:'વાસ્તવિક સેવા પ્રદાતાની નોંધણી થયા પછી જ સમીક્ષા મોકલી શકાય છે.',
     showContact:'હું મારી પ્રોફાઇલ પર ફોન નંબર દર્શાવવાની મંજૂરી આપું છું.',
@@ -812,7 +971,7 @@ const localizedMoreUI = {
     localStorageNote:'આ પ્રોટોટાઇપમાં નોંધણી આ બ્રાઉઝરમાં સાચવાય છે, સર્વર પર મોકલાતી નથી.',brandSubline:'સરળ સ્થાનિક સેવા',
   },
   bn: {
-    saved:'সংরক্ষিত',allResults:'ফলাফল',noResults:'কোনও ফল মেলেনি',noResultsText:'অন্য পরিষেবা বা এলাকা চেষ্টা করুন।',selectVendor:'পরিষেবা প্রদানকারী বাছুন',feedbackPrompt:'পর্যালোচনার জন্য তালিকা বাছুন',
+    saved:'সংরক্ষিত',allResults:'ফলাফল',noResults:'কোনও ফল মেলেনি',noResultsText:'অন্য পরিষেবা চেষ্টা করুন।',selectVendor:'পরিষেবা প্রদানকারী বাছুন',feedbackPrompt:'পর্যালোচনার জন্য তালিকা বাছুন',
     reviewName:'আপনার নাম',starLabel:'রেটিং বেছে নিন',
     noRegisteredForReview:'প্রকৃত পরিষেবা প্রদানকারী নিবন্ধিত হওয়ার পরেই পর্যালোচনা জমা দেওয়া যাবে।',
     showContact:'আমি আমার প্রোফাইলে ফোন নম্বর দেখানোর অনুমতি দিচ্ছি।',
@@ -823,7 +982,7 @@ const localizedMoreUI = {
     localStorageNote:'এই প্রোটোটাইপে নিবন্ধন এই ব্রাউজারে সংরক্ষিত হয়, সার্ভারে পাঠানো হয় না।',brandSubline:'সহজ স্থানীয় পরিষেবা',
   },
   mr: {
-    saved:'जतन केलेले',allResults:'निकाल',noResults:'काही जुळले नाही',noResultsText:'दुसरी सेवा किंवा परिसर वापरून पाहा.',selectVendor:'सेवा प्रदाता निवडा',feedbackPrompt:'अभिप्रायासाठी नोंद निवडा',
+    saved:'जतन केलेले',allResults:'निकाल',noResults:'काही जुळले नाही',noResultsText:'दुसरी सेवा वापरून पाहा.',selectVendor:'सेवा प्रदाता निवडा',feedbackPrompt:'अभिप्रायासाठी नोंद निवडा',
     reviewName:'तुमचे नाव',starLabel:'रेटिंग निवडा',
     noRegisteredForReview:'खऱ्या सेवा प्रदात्याची नोंदणी झाल्यानंतरच अभिप्राय देता येईल.',
     showContact:'माझ्या प्रोफाइलवर फोन नंबर दाखवण्याची मी परवानगी देतो/देते.',
@@ -834,7 +993,7 @@ const localizedMoreUI = {
     localStorageNote:'या प्रोटोटाइपमध्ये नोंदणी या ब्राउझरमध्ये जतन होते, सर्व्हरवर पाठवली जात नाही.',brandSubline:'सोपी स्थानिक सेवा',
   },
   ta: {
-    saved:'சேமித்தவை',allResults:'முடிவுகள்',noResults:'பொருத்தங்கள் இல்லை',noResultsText:'வேறு சேவை அல்லது பகுதியை முயற்சிக்கவும்.',selectVendor:'சேவை வழங்குநரைத் தேர்ந்தெடுக்கவும்',feedbackPrompt:'மதிப்புரைக்கான பட்டியலைத் தேர்ந்தெடுக்கவும்',
+    saved:'சேமித்தவை',allResults:'முடிவுகள்',noResults:'பொருத்தங்கள் இல்லை',noResultsText:'வேறு சேவையை முயற்சிக்கவும்.',selectVendor:'சேவை வழங்குநரைத் தேர்ந்தெடுக்கவும்',feedbackPrompt:'மதிப்புரைக்கான பட்டியலைத் தேர்ந்தெடுக்கவும்',
     reviewName:'உங்கள் பெயர்',starLabel:'மதிப்பீட்டைத் தேர்ந்தெடுக்கவும்',
     noRegisteredForReview:'உண்மையான சேவை வழங்குநர் பதிவு செய்த பிறகே மதிப்புரையைச் சமர்ப்பிக்க முடியும்.',
     showContact:'என் சுயவிவரத்தில் தொலைபேசி எண்ணைக் காட்ட அனுமதிக்கிறேன்.',
@@ -845,7 +1004,7 @@ const localizedMoreUI = {
     localStorageNote:'இந்த முன்மாதிரியில் பதிவு இந்த உலாவியில் சேமிக்கப்படும்; சேவையகத்திற்கு அனுப்பப்படாது.',brandSubline:'எளிய உள்ளூர் சேவை',
   },
   te: {
-    saved:'సేవ్ చేసినవి',allResults:'ఫలితాలు',noResults:'సరిపోలికలు లేవు',noResultsText:'మరో సేవ లేదా ప్రాంతాన్ని ప్రయత్నించండి.',selectVendor:'సేవా ప్రదాతను ఎంచుకోండి',feedbackPrompt:'సమీక్ష కోసం జాబితాను ఎంచుకోండి',
+    saved:'సేవ్ చేసినవి',allResults:'ఫలితాలు',noResults:'సరిపోలికలు లేవు',noResultsText:'మరో సేవను ప్రయత్నించండి.',selectVendor:'సేవా ప్రదాతను ఎంచుకోండి',feedbackPrompt:'సమీక్ష కోసం జాబితాను ఎంచుకోండి',
     reviewName:'మీ పేరు',starLabel:'రేటింగ్‌ను ఎంచుకోండి',
     noRegisteredForReview:'నిజమైన సేవా ప్రదాత నమోదు చేసిన తర్వాతే సమీక్షను సమర్పించవచ్చు.',
     showContact:'నా ప్రొఫైల్‌లో ఫోన్ నంబర్ చూపించడానికి నేను అనుమతి ఇస్తున్నాను.',
@@ -958,12 +1117,19 @@ const additionalSampleDetails = [
   description:`SAMPLE LISTING · ${service}.`,distance:`${(1.8 + index * 0.3).toFixed(1)} km`,
   available:index % 5 !== 2,demo:true,contact:'',contactConsent:false,verified:false,featured:false,reviews:[],
 }))
-const initialVendors = [...seedVendors, ...additionalSampleDetails]
+const sampleDemoFeedback = [
+  {id:'sample-review-demo-1', vendorId:'demo-1', name:'Demo example', rating:5, comment:'Sample only: the repair was finished quickly and the shoes looked neat.', sample:true},
+  {id:'sample-review-demo-2', vendorId:'demo-2', name:'Demo example', rating:4, comment:'Sample only: the alteration fit well and was ready when expected.', sample:true},
+  {id:'sample-review-demo-25', vendorId:'demo-25', name:'Demo example', rating:5, comment:'Sample only: the electrician explained the repair clearly.', sample:true},
+]
+const initialVendors = [...seedVendors, ...additionalSampleDetails].map(vendor => ({
+  ...vendor,
+  reviews:[...vendor.reviews, ...sampleDemoFeedback.filter(review => review.vendorId === vendor.id)],
+}))
 const addedSampleVendors = [
   ...seedVendors.filter(v => Number(v.id.replace('demo-', '')) > 24),
   ...additionalSampleDetails.filter(v => Number(v.id.replace('demo-extra-', '')) > 24),
 ]
-const areas = [...new Set(initialVendors.map(v => v.locality))].sort()
 const load = (key, fallback) => {
   try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback } catch { return fallback }
 }
@@ -991,6 +1157,48 @@ function ListenButton({label, onClick, className = ''}) {
   return <button type="button" className={`read-aloud ${className}`} onClick={onClick} title={label} aria-label={label}><Volume2 size={15}/><span>{label}</span></button>
 }
 
+function VendorFeedback({
+  vendor, reviews, loading, submitting, name, rating, comment, error,
+  onNameChange, onRatingChange, onCommentChange, onSubmit, t, copy,
+}) {
+  return <section className="vendor-feedback" aria-label={t('reviews')}>
+    <h3>{t('reviews')}</h3>
+    {vendor.demo && <p className="feedback-demo-note">{copy.demo}</p>}
+    {loading && <p role="status">{copy.loading}</p>}
+    {error && <p className="feedback-error" role="alert">{error}</p>}
+    {!loading && !error && reviews.length === 0 && <p className="feedback-empty">{copy.empty}</p>}
+    <div className="vendor-review-list">{reviews.map(review => (
+      <article className="vendor-review" key={review.id}>
+        <div className="vendor-review-heading">
+          <strong>{review.name || copy.customer}</strong>
+          <span className="feedback-stars" aria-label={`${review.rating} / 5`}>
+            {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+          </span>
+        </div>
+        <p>{review.comment}</p>
+        {review.sample && <small className="feedback-sample-label">{copy.sample}</small>}
+      </article>
+    ))}</div>
+    {!vendor.demo && <form className="feedback-form" onSubmit={onSubmit}>
+      <label>{t('reviewName')}
+        <input maxLength="80" value={name} onChange={event => onNameChange(event.target.value)}/>
+      </label>
+        <small className="feedback-public-note">{copy.publicNote}</small>
+      <label>{t('starLabel')}
+        <select value={rating} onChange={event => onRatingChange(Number(event.target.value))}>
+          {[5, 4, 3, 2, 1].map(score => <option key={score} value={score}>{score} / 5</option>)}
+        </select>
+      </label>
+      <label>{t('reviewPlaceholder')}
+        <textarea required minLength="3" maxLength="600" rows="3" value={comment} onChange={event => onCommentChange(event.target.value)}/>
+      </label>
+      <button className="button button-primary" type="submit" disabled={submitting}>
+        {submitting ? copy.loading : t('submitReview')}
+      </button>
+    </form>}
+  </section>
+}
+
 function App() {
   const [language, setLanguage] = useState(() => {
     const saved = localStorage.getItem('apna-language')
@@ -1004,8 +1212,15 @@ function App() {
   const [mode, setMode] = useState('home')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
-  const [area, setArea] = useState('all')
+  const [userLocation, setUserLocation] = useState(null)
   const [selected, setSelected] = useState(null)
+  const [feedbackEntries, setFeedbackEntries] = useState([])
+  const [feedbackName, setFeedbackName] = useState('')
+  const [feedbackRating, setFeedbackRating] = useState(5)
+  const [feedbackComment, setFeedbackComment] = useState('')
+  const [feedbackLoading, setFeedbackLoading] = useState(false)
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false)
+  const [feedbackError, setFeedbackError] = useState('')
   const [showFavourites, setShowFavourites] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
   const [notice, setNotice] = useState('')
@@ -1022,6 +1237,8 @@ function App() {
   const [dataRevision, setDataRevision] = useState(0)
   const [adminBusy, setAdminBusy] = useState(false)
   const t = key => words[language]?.[key] || words.en[key] || key
+  const gps = gpsCopy[language] || gpsCopy.en
+  const feedbackText = feedbackCopy[language] || feedbackCopy.en
   const allCategories = [...categories, ...customCategories]
   const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
   const categoryName = id => {
@@ -1036,6 +1253,10 @@ function App() {
     return categoryDescriptionsByLanguage[language]?.[index] || allCategories.find(item => item[0] === id)?.[3] || ''
   }
   const vendorDescription = vendor => vendor.demo ? categoryDescription(vendor.categoryId) : vendor.description
+  const vendorDistance = vendor => userLocation
+    ? Number.isFinite(vendor.distanceKm) ? `${vendor.distanceKm.toFixed(1)} km` : ''
+    : vendor.distance
+  const selectedFeedback = selected?.demo ? selected.reviews || [] : feedbackEntries
 
   useEffect(() => { localStorage.setItem('apna-language', language); document.documentElement.lang = language }, [language])
   useEffect(() => { localStorage.setItem('apna-theme', theme); document.documentElement.dataset.theme = theme }, [theme])
@@ -1070,21 +1291,98 @@ function App() {
     let active = true
     const loadListings = async () => {
       setBackendError('')
-      const {data, error} = await supabase
-        .from(isAdmin ? 'vendors' : 'vendor_directory')
-        .select('*')
-        .order('created_at', {ascending:false})
+      let data
+      let error
+      try {
+        const request = userLocation && !isAdmin
+          ? supabase.rpc('vendor_directory_nearby', {
+            user_latitude:userLocation.latitude,
+            user_longitude:userLocation.longitude,
+          })
+          : supabase.from(isAdmin ? 'vendors' : 'vendor_directory')
+            .select('*')
+            .order('created_at', {ascending:false})
+        const response = await request
+        data = response.data
+        error = response.error
+      } catch (requestError) {
+        if (!active) return
+        console.error('Unable to load vendor listings', requestError)
+        setBackendError('Vendor listings could not be loaded. Please try again later.')
+        return
+      }
       if (!active) return
       if (error) {
         console.error('Unable to load vendor listings', error)
         setBackendError('Vendor listings could not be loaded. Please try again later.')
         return
       }
-      setVendors([...initialVendors, ...(data || []).map(vendorFromRow)])
+      const samples = userLocation
+        ? initialVendors.map(vendor => ({...vendor, distance:'', distanceKm:null}))
+        : initialVendors
+      const loadedVendors = (data || []).map(vendorFromRow)
+      const vendorsWithDistances = userLocation && isAdmin
+        ? loadedVendors.map(vendor => {
+          const distanceKm = distanceBetween(
+            userLocation.latitude,
+            userLocation.longitude,
+            vendor.serviceLatitude,
+            vendor.serviceLongitude,
+          )
+          return distanceKm === null
+            ? vendor
+            : {...vendor, distanceKm, distance:`${distanceKm.toFixed(1)} km`}
+        })
+        : loadedVendors
+      setVendors([...samples, ...vendorsWithDistances])
     }
     loadListings()
     return () => { active = false }
-  }, [isAdmin, dataRevision])
+  }, [isAdmin, dataRevision, userLocation])
+  useEffect(() => {
+    setFeedbackName('')
+    setFeedbackRating(5)
+    setFeedbackComment('')
+    setFeedbackError('')
+    setFeedbackEntries([])
+    if (!selected || selected.demo || !supabase) {
+      setFeedbackLoading(false)
+      return undefined
+    }
+
+    let active = true
+    setFeedbackLoading(true)
+    supabase.from('vendor_feedback_directory')
+      .select('*')
+      .eq('vendor_id', selected.id)
+      .order('created_at', {ascending:false})
+      .then(({data, error}) => {
+        if (!active) return
+        if (error) {
+          console.error('Unable to load vendor feedback', error)
+          setFeedbackError(feedbackText.loadError)
+          setFeedbackEntries([])
+        } else {
+          setFeedbackEntries((data || []).map(row => ({
+            id:row.id,
+            vendorId:row.vendor_id,
+            name:row.reviewer_name || '',
+            rating:row.rating,
+            comment:row.comment,
+            sample:false,
+          })))
+        }
+        setFeedbackLoading(false)
+      })
+      .catch(error => {
+        if (!active) return
+        console.error('Unable to load vendor feedback', error)
+        setFeedbackError(feedbackText.loadError)
+        setFeedbackEntries([])
+        setFeedbackLoading(false)
+      })
+    return () => { active = false }
+  }, [selected?.id, selected?.demo, dataRevision, language])
   useEffect(() => {
     if (!supabase) return undefined
     let active = true
@@ -1128,14 +1426,14 @@ function App() {
         && (!showFavourites || favourites.includes(v.id))
         && (!query.trim() || text.includes(query.trim().toLowerCase()))
     })
-    return prioritizeLocality(filtered, area)
-  }, [vendors, category, area, query, language, showFavourites, favourites])
+    return userLocation ? sortByDistance(filtered) : filtered
+  }, [vendors, category, query, language, showFavourites, favourites, userLocation])
   const vendorSpeech = vendor => [
     vendor.name,
     categoryName(vendor.categoryId),
     vendorDescription(vendor),
     `${t('address')}: ${vendor.address || vendor.locality}`,
-    vendor.distance ? `${t('approx')}: ${vendor.distance}` : '',
+    vendorDistance(vendor) ? `${userLocation ? gps.distance : t('approx')}: ${vendorDistance(vendor)}` : '',
     `${t('hours')}: ${vendor.hours}`,
     vendor.available ? t('available') : t('unavailable'),
     vendor.demo
@@ -1143,6 +1441,24 @@ function App() {
       : vendor.contactConsent && vendor.contact ? `${t('contact')}: ${vendor.contact}` : t('hidden'),
   ].filter(Boolean).join('. ')
   const announce = message => { setNotice(message); window.setTimeout(() => setNotice(''), 3200) }
+  const requestUserLocation = () => {
+    if (!navigator.geolocation) { announce(gps.error); return }
+    navigator.geolocation.getCurrentPosition(
+      ({coords}) => setUserLocation({latitude:coords.latitude, longitude:coords.longitude}),
+      () => announce(gps.error),
+      {enableHighAccuracy:true, timeout:12000, maximumAge:60000},
+    )
+  }
+  const setServiceLocationFromGps = () => {
+    if (!vendorForm?.serviceLocationConsent || !navigator.geolocation) { announce(gps.error); return }
+    navigator.geolocation.getCurrentPosition(
+      ({coords}) => setVendorForm(current => current ? {
+        ...current, serviceLatitude:coords.latitude, serviceLongitude:coords.longitude,
+      } : current),
+      () => announce(gps.error),
+      {enableHighAccuracy:true, timeout:12000, maximumAge:60000},
+    )
+  }
   const scrollToListings = () => document.getElementById('listings')?.scrollIntoView({behavior:'smooth'})
   const toggleFavourite = id => setFavourites(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
   const speakText = text => {
@@ -1191,7 +1507,8 @@ function App() {
   const openVendorForm = vendor => {
     setVendorForm(vendor ? {...vendor, consent:true} : {
       name:'', categoryId:categories[0][0], locality:'', address:'', hours:'', description:'',
-      contact:'', contactConsent:false, consent:false, demo:false, available:true, verified:false, featured:false, reviews:[],
+      contact:'', contactConsent:false, serviceLatitude:null, serviceLongitude:null,
+      serviceLocationConsent:false, consent:false, demo:false, available:true, verified:false, featured:false, reviews:[],
     })
     setMode('register')
     window.scrollTo({top:0,behavior:'smooth'})
@@ -1334,6 +1651,34 @@ function App() {
       announce('The report could not be sent. Please try again.')
     }
   }
+  const submitVendorFeedback = async event => {
+    event.preventDefault()
+    if (!selected || selected.demo || !supabase) {
+      setFeedbackError(feedbackText.saveError)
+      return
+    }
+
+    setFeedbackSubmitting(true)
+    setFeedbackError('')
+    try {
+      const {error} = await supabase.from('vendor_feedback').insert({
+        vendor_id:selected.id,
+        reviewer_name:feedbackName.trim() || null,
+        rating:Number(feedbackRating),
+        comment:feedbackComment.trim(),
+      })
+      if (error) throw error
+      setFeedbackName('')
+      setFeedbackRating(5)
+      setFeedbackComment('')
+      announce(feedbackText.pending)
+    } catch (error) {
+      console.error('Unable to submit vendor feedback', error)
+      setFeedbackError(feedbackText.saveError)
+    } finally {
+      setFeedbackSubmitting(false)
+    }
+  }
   const speakPage = () => {
     const main = document.querySelector('main')
     if (!main) return
@@ -1399,6 +1744,9 @@ function App() {
             <label>{t('locality')}<input required maxLength="80" placeholder="e.g. Sector 29" value={vendorForm.locality} onChange={e => setVendorForm({...vendorForm,locality:e.target.value})}/></label>
           </div>
           <label>{t('fullAddress')}<input required maxLength="160" value={vendorForm.address} onChange={e => setVendorForm({...vendorForm,address:e.target.value})}/></label>
+          <label className="check-label"><input type="checkbox" checked={Boolean(vendorForm.serviceLocationConsent)} onChange={e => setVendorForm({...vendorForm,serviceLocationConsent:e.target.checked,serviceLatitude:e.target.checked?vendorForm.serviceLatitude:null,serviceLongitude:e.target.checked?vendorForm.serviceLongitude:null,clearServiceLocation:!e.target.checked&&Boolean(vendorForm.serviceLocationConsent)})}/><span>{gps.providerConsent}</span></label>
+          <button className="button button-secondary service-location-button" type="button" disabled={!vendorForm.serviceLocationConsent} onClick={setServiceLocationFromGps}><MapPin size={16}/>{gps.providerAction}</button>
+          {Number.isFinite(vendorForm.serviceLatitude) && Number.isFinite(vendorForm.serviceLongitude) && <small className="service-location-preview">{vendorForm.serviceLatitude.toFixed(5)}, {vendorForm.serviceLongitude.toFixed(5)}</small>}
           <div className="form-row">
             <label>{t('workingHours')}<input required maxLength="80" placeholder="e.g. 9:00 AM – 6:00 PM" value={vendorForm.hours} onChange={e => setVendorForm({...vendorForm,hours:e.target.value})}/></label>
             <label>{t('phoneNumber')}<input type="tel" maxLength="20" value={vendorForm.contact} onChange={e => setVendorForm({...vendorForm,contact:e.target.value})}/></label>
@@ -1433,15 +1781,16 @@ function App() {
       </section>
 
       <section className="listing-section" id="listings"><div className="section-container">
-        <div className="listing-heading"><div className="section-heading"><span className="eyebrow"><span className="eyebrow-dot"/> {t('location')}</span><h2>{t('vendors')}</h2><p>{t('vendorsText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('listings')}/></div><button className="text-button" onClick={()=>{setCategory('all');setArea('all');setQuery('')}}>{t('allCategories')} <ArrowRight size={16}/></button></div>
-        <div className="search-toolbar"><div className="search-field"><Search size={19}/><input aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={16}/></button>}</div><label className="filter-field"><MapPin size={16}/><input aria-label={t('localitySearch')} placeholder={t('localitySearch')} list="locality-options" value={area==='all'?'':area} onChange={e=>setArea(e.target.value||'all')}/><ChevronDown size={14}/></label><datalist id="locality-options">{[...new Set([...areas,...vendors.map(v=>v.locality).filter(Boolean)])].sort((a,b)=>a.localeCompare(b)).map(locality=><option key={locality} value={locality}/>)}</datalist></div>
-        <div className="listing-filter-row"><div className="active-filters"><span>{category==='all'?t('allCategories'):categoryName(category)}</span><span>{results.length} {t('allResults')}</span><button onClick={()=>{setCategory('all');setArea('all');setQuery('');setShowFavourites(false)}}>{t('clearFilters')}</button></div><button className={`favourites-filter ${showFavourites?'active':''}`} onClick={()=>setShowFavourites(!showFavourites)}><Heart size={14} fill={showFavourites?'currentColor':'none'}/>{t('myFavourites')}{favourites.length>0&&<b>{favourites.length}</b>}</button></div>
+        <div className="listing-heading"><div className="section-heading"><span className="eyebrow"><span className="eyebrow-dot"/> {t('location')}</span><h2>{t('vendors')}</h2><p>{t('vendorsText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('listings')}/></div><button className="text-button" onClick={()=>{setCategory('all');setUserLocation(null);setQuery('')}}>{t('allCategories')} <ArrowRight size={16}/></button></div>
+        <div className="search-toolbar"><div className="search-field"><Search size={19}/><input aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={16}/></button>}</div><button className={`gps-location-button ${userLocation?'active':''}`} type="button" onClick={userLocation?()=>setUserLocation(null):requestUserLocation} aria-pressed={Boolean(userLocation)}>{userLocation?<Check size={17}/>:<MapPin size={17}/>}<span>{userLocation?gps.enabled:gps.use}</span></button></div>
+        {userLocation&&<p className="location-hint">{gps.hint}</p>}
+        <div className="listing-filter-row"><div className="active-filters"><span>{category==='all'?t('allCategories'):categoryName(category)}</span><span>{results.length} {t('allResults')}</span><button onClick={()=>{setCategory('all');setUserLocation(null);setQuery('');setShowFavourites(false)}}>{t('clearFilters')}</button></div><button className={`favourites-filter ${showFavourites?'active':''}`} onClick={()=>setShowFavourites(!showFavourites)}><Heart size={14} fill={showFavourites?'currentColor':'none'}/>{t('myFavourites')}{favourites.length>0&&<b>{favourites.length}</b>}</button></div>
         {results.length ? <div className="vendor-grid">{results.map(v=>{
           const cat=allCategories.find(c=>c[0]===v.categoryId)
           return <article className="vendor-card" data-category-id={v.categoryId} key={v.id}>
             <div className="vendor-card-top"><div className="vendor-emoji">{v.photo?<img src={v.photo} alt=""/>:cat?.[2]}</div><ListenButton label={t('listen')} onClick={()=>speakText(vendorSpeech(v))}/><button className={`favorite-button ${favourites.includes(v.id)?'is-favorite':''}`} onClick={()=>toggleFavourite(v.id)} aria-label={favourites.includes(v.id)?t('saved'):t('favourite')}><Heart size={17} fill={favourites.includes(v.id)?'currentColor':'none'}/></button></div>
             <span className="vendor-category">{categoryName(v.categoryId)}</span><h3>{v.name}</h3><p className="vendor-description">{vendorDescription(v)}</p>
-            <div className="vendor-meta"><span><MapPin size={14}/>{v.locality}</span>{v.distance&&<span className="distance" title={t('approx')}><span className="distance-dot"/>~{v.distance}</span>}</div>
+            <div className="vendor-meta"><span><MapPin size={14}/>{v.locality}</span>{vendorDistance(v)&&<span className="distance" title={userLocation?gps.distance:t('approx')}><span className="distance-dot"/>{userLocation?'':'~'}{vendorDistance(v)}</span>}</div>
             <div className="vendor-meta hours"><span><Clock3 size={14}/>{v.hours || '—'}</span><span className={`availability ${v.available?'':'not-available'}`}>{v.available?t('available'):t('unavailable')}</span></div>
             <div className="vendor-card-footer"><button className="details-link" onClick={()=>setSelected(v)}>{t('details')} <ArrowRight size={14}/></button></div>
             <div className="vendor-disclosure"><span className="demo-badge">{v.demo?t('sampleDisclosure'):v.verified?<><BadgeCheck size={12}/>{t('reviewed')}</>:t('reviewPending')}</span></div>
@@ -1463,7 +1812,7 @@ function App() {
 
       <section className="reviews-section section-container" id="reviews">
         <div className="section-heading centered reviews-heading"><span className="eyebrow">{t('reviews')}</span><h2>{t('reviewsTitle')}</h2><p>{t('reviewsText')}</p></div>
-        <div className="reviews-empty-state"><MessageCircle size={20}/><p>{t('noReviews')}</p></div>
+        <div className="reviews-empty-state"><MessageCircle size={20}/><p>{feedbackText.profileHint}</p></div>
       </section>
 
       <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
@@ -1480,7 +1829,32 @@ function App() {
       <button onClick={()=>openVendorForm()}><Store size={19}/><small>{t('listService')}</small></button>
     </nav>}
 
-    {selected&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><section className="vendor-modal" role="dialog" aria-modal="true" aria-label={t('profile')}><button className="modal-close" onClick={()=>setSelected(null)} aria-label={t('close')}><X size={19}/></button><div className="modal-title"><span className="vendor-emoji large">{selected.photo?<img src={selected.photo} alt=""/>:allCategories.find(c=>c[0]===selected.categoryId)?.[2]}</span><div><span className="vendor-category">{categoryName(selected.categoryId)}</span><h2>{selected.name}</h2></div><ListenButton label={t('listen')} onClick={()=>speakText(vendorSpeech(selected))}/></div><p>{vendorDescription(selected)}</p><div className="modal-info"><span><MapPin/>{selected.address || selected.locality}</span>{selected.distance&&<span title={t('approx')}><MapPin/>~{selected.distance}</span>}<span><Clock3/>{selected.hours}</span><span><span className={`availability-dot ${selected.available?'':'off'}`}/>{selected.available?t('available'):t('unavailable')}</span></div><div className="modal-actions">{selected.demo?<div className="demo-contact"><span><Phone size={14} aria-hidden="true"/>{demoContactDetails.phone}</span><span><Mail size={14} aria-hidden="true"/>{demoContactDetails.email}</span><small>{t('demoContactNotice')}</small></div>:selected.contactConsent&&selected.contact?<a className="button button-primary" href={`tel:${selected.contact}`}><Phone size={16}/>{t('call')}</a>:<span className="contact-hidden"><EyeOff size={15}/>{t('hidden')}</span>}<button className="report-link" onClick={()=>reportListing(selected)}>{t('report')}</button></div><div className="modal-disclosure"><span className="demo-badge">{selected.demo?t('sampleDisclosure'):selected.verified?t('reviewed'):t('reviewPending')}</span></div></section></div>}
+    {selected&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}>
+      <section className="vendor-modal" role="dialog" aria-modal="true" aria-label={t('profile')}>
+        <button className="modal-close" onClick={()=>setSelected(null)} aria-label={t('close')}><X size={19}/></button>
+        <div className="modal-title"><span className="vendor-emoji large">{selected.photo?<img src={selected.photo} alt=""/>:allCategories.find(c=>c[0]===selected.categoryId)?.[2]}</span><div><span className="vendor-category">{categoryName(selected.categoryId)}</span><h2>{selected.name}</h2></div><ListenButton label={t('listen')} onClick={()=>speakText(vendorSpeech(selected))}/></div>
+        <p>{vendorDescription(selected)}</p>
+        <div className="modal-info"><span><MapPin/>{selected.address || selected.locality}</span>{vendorDistance(selected)&&<span title={userLocation?gps.distance:t('approx')}><MapPin/>{userLocation?'':'~'}{vendorDistance(selected)}</span>}<span><Clock3/>{selected.hours}</span><span><span className={`availability-dot ${selected.available?'':'off'}`}/>{selected.available?t('available'):t('unavailable')}</span></div>
+        <VendorFeedback
+          vendor={selected}
+          reviews={selectedFeedback}
+          loading={feedbackLoading && !selected.demo}
+          submitting={feedbackSubmitting}
+          name={feedbackName}
+          rating={feedbackRating}
+          comment={feedbackComment}
+          error={feedbackError}
+          onNameChange={setFeedbackName}
+          onRatingChange={setFeedbackRating}
+          onCommentChange={setFeedbackComment}
+          onSubmit={submitVendorFeedback}
+          t={t}
+          copy={feedbackText}
+        />
+        <div className="modal-actions">{selected.demo?<div className="demo-contact"><span><Phone size={14} aria-hidden="true"/>{demoContactDetails.phone}</span><span><Mail size={14} aria-hidden="true"/>{demoContactDetails.email}</span><small>{t('demoContactNotice')}</small></div>:selected.contactConsent&&selected.contact?<a className="button button-primary" href={`tel:${selected.contact}`}><Phone size={16}/>{t('call')}</a>:<span className="contact-hidden"><EyeOff size={15}/>{t('hidden')}</span>}<button className="report-link" onClick={()=>reportListing(selected)}>{t('report')}</button></div>
+        <div className="modal-disclosure"><span className="demo-badge">{selected.demo?t('sampleDisclosure'):selected.verified?t('reviewed'):t('reviewPending')}</span></div>
+      </section>
+    </div>}
     {notice&&<div className="toast" role="status"><Check size={17}/>{notice}</div>}
   </div>
 }
