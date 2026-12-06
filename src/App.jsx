@@ -147,7 +147,8 @@ const words = {
     language:'Language', english:'English', hindi:'हिन्दी', vendorForm:'Vendor registration',
     vendorName:'Your name / business name', category:'Service category', locality:'Locality in Gurgaon',
     fullAddress:'Address / service area', description:'Describe your services', workingHours:'Working hours',
-    phoneNumber:'Phone number (optional)', showContact:'I give permission to show my phone number on my profile.',
+    phoneNumber:'Phone number', phoneRequired:'Enter a phone number to register.',
+    showContact:'I give permission to show my phone number on my profile.',
     profilePhoto:'Profile photo (optional, max 400 KB)', availableToggle:'Available to take requests',
     consent:'I confirm this information is accurate and consent to publishing this vendor profile.',
     submitVendor:'Submit registration', registered:'Registration submitted for admin review.',
@@ -216,7 +217,8 @@ const words = {
     language:'भाषा', english:'English', hindi:'हिन्दी', vendorForm:'सेवा प्रदाता पंजीकरण',
     vendorName:'आपका नाम / व्यवसाय का नाम', category:'सेवा श्रेणी', locality:'गुरुग्राम का इलाका',
     fullAddress:'पता / सेवा क्षेत्र', description:'अपनी सेवाओं का विवरण दें', workingHours:'काम का समय',
-    phoneNumber:'फोन नंबर (वैकल्पिक)', showContact:'मैं अपनी प्रोफ़ाइल पर फोन नंबर दिखाने की अनुमति देता/देती हूं।',
+    phoneNumber:'फोन नंबर', phoneRequired:'पंजीकरण के लिए फोन नंबर दर्ज करें।',
+    showContact:'मैं अपनी प्रोफ़ाइल पर फोन नंबर दिखाने की अनुमति देता/देती हूं।',
     profilePhoto:'प्रोफ़ाइल फोटो (वैकल्पिक, अधिकतम 400 KB)', availableToggle:'नए अनुरोध लेने के लिए उपलब्ध',
     consent:'मैं पुष्टि करता/करती हूं कि जानकारी सही है और प्रोफ़ाइल प्रकाशित करने की सहमति देता/देती हूं।',
     submitVendor:'पंजीकरण भेजें', registered:'इस डिवाइस पर पंजीकरण सहेजा गया।',
@@ -260,7 +262,8 @@ const additionalWords = {
     light:'ਲਾਈਟ ਮੋਡ', dark:'ਡਾਰਕ ਮੋਡ', listen:'ਸੁਣੋ', pause:'ਰੋਕੋ', resume:'ਜਾਰੀ ਰੱਖੋ', stop:'ਪੜ੍ਹਨਾ ਰੋਕੋ',
     language:'ਭਾਸ਼ਾ', vendorForm:'ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਰਜਿਸਟ੍ਰੇਸ਼ਨ', vendorName:'ਤੁਹਾਡਾ ਨਾਮ / ਕਾਰੋਬਾਰ ਦਾ ਨਾਮ',
     category:'ਸੇਵਾ ਸ਼੍ਰੇਣੀ', locality:'ਗੁਰੂਗ੍ਰਾਮ ਦਾ ਇਲਾਕਾ', fullAddress:'ਪਤਾ / ਸੇਵਾ ਖੇਤਰ',
-    description:'ਆਪਣੀਆਂ ਸੇਵਾਵਾਂ ਬਾਰੇ ਦੱਸੋ', workingHours:'ਕੰਮ ਦੇ ਘੰਟੇ', phoneNumber:'ਫ਼ੋਨ ਨੰਬਰ (ਵਿਕਲਪਿਕ)',
+    description:'ਆਪਣੀਆਂ ਸੇਵਾਵਾਂ ਬਾਰੇ ਦੱਸੋ', workingHours:'ਕੰਮ ਦੇ ਘੰਟੇ', phoneNumber:'ਫ਼ੋਨ ਨੰਬਰ',
+    phoneRequired:'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਲਈ ਫ਼ੋਨ ਨੰਬਰ ਦਰਜ ਕਰੋ।',
     consent:'ਮੈਂ ਜਾਣਕਾਰੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰਦਾ/ਕਰਦੀ ਹਾਂ ਅਤੇ ਪ੍ਰੋਫ਼ਾਈਲ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨ ਦੀ ਸਹਿਮਤੀ ਦਿੰਦਾ/ਦਿੰਦੀ ਹਾਂ।',
     submitVendor:'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਭੇਜੋ', close:'ਬੰਦ ਕਰੋ', report:'ਗਲਤ ਲਿਸਟਿੰਗ ਦੀ ਰਿਪੋਰਟ ਕਰੋ', call:'ਕਾਲ ਕਰੋ',
   },
@@ -283,7 +286,8 @@ const additionalWords = {
     light:'لائٹ موڈ', dark:'ڈارک موڈ', listen:'سنیں', pause:'روکیں', resume:'جاری رکھیں', stop:'پڑھنا روکیں',
     language:'زبان', vendorForm:'سروس فراہم کنندہ کی رجسٹریشن', vendorName:'آپ کا نام / کاروبار کا نام',
     category:'سروس کی قسم', locality:'گڑگاؤں کا علاقہ', fullAddress:'پتہ / سروس کا علاقہ',
-    description:'اپنی خدمات کی تفصیل', workingHours:'کام کے اوقات', phoneNumber:'فون نمبر (اختیاری)',
+    description:'اپنی خدمات کی تفصیل', workingHours:'کام کے اوقات', phoneNumber:'فون نمبر',
+    phoneRequired:'رجسٹریشن کے لیے فون نمبر درج کریں۔',
     consent:'میں معلومات کی درستگی کی تصدیق کرتا/کرتی ہوں اور پروفائل شائع کرنے کی اجازت دیتا/دیتی ہوں۔',
     submitVendor:'رجسٹریشن جمع کریں', close:'بند کریں', report:'غلط فہرست کی اطلاع دیں', call:'کال کریں',
   },
@@ -306,7 +310,8 @@ const additionalWords = {
     light:'લાઇટ મોડ', dark:'ડાર્ક મોડ', listen:'સાંભળો', pause:'થોભો', resume:'ચાલુ રાખો', stop:'વાંચવાનું બંધ કરો',
     language:'ભાષા', vendorForm:'સેવા પ્રદાતાની નોંધણી', vendorName:'તમારું નામ / વ્યવસાયનું નામ',
     category:'સેવાની શ્રેણી', locality:'ગુરુગ્રામનો વિસ્તાર', fullAddress:'સરનામું / સેવા વિસ્તાર',
-    description:'તમારી સેવાઓનું વર્ણન કરો', workingHours:'કામના કલાકો', phoneNumber:'ફોન નંબર (વૈકલ્પિક)',
+    description:'તમારી સેવાઓનું વર્ણન કરો', workingHours:'કામના કલાકો', phoneNumber:'ફોન નંબર',
+    phoneRequired:'નોંધણી માટે ફોન નંબર દાખલ કરો.',
     consent:'હું માહિતી સાચી હોવાની પુષ્ટિ કરું છું અને પ્રોફાઇલ પ્રકાશિત કરવાની સંમતિ આપું છું.',
     submitVendor:'નોંધણી મોકલો', close:'બંધ કરો', report:'ખોટી યાદીની જાણ કરો', call:'કૉલ કરો',
   },
@@ -329,7 +334,8 @@ const additionalWords = {
     light:'লাইট মোড', dark:'ডার্ক মোড', listen:'শুনুন', pause:'থামান', resume:'চালান', stop:'পড়া বন্ধ করুন',
     language:'ভাষা', vendorForm:'পরিষেবা প্রদানকারীর নিবন্ধন', vendorName:'আপনার নাম / ব্যবসার নাম',
     category:'পরিষেবার ধরন', locality:'গুরগাঁওয়ের এলাকা', fullAddress:'ঠিকানা / পরিষেবা এলাকা',
-    description:'আপনার পরিষেবার বিবরণ দিন', workingHours:'কাজের সময়', phoneNumber:'ফোন নম্বর (ঐচ্ছিক)',
+    description:'আপনার পরিষেবার বিবরণ দিন', workingHours:'কাজের সময়', phoneNumber:'ফোন নম্বর',
+    phoneRequired:'নিবন্ধনের জন্য ফোন নম্বর লিখুন।',
     consent:'আমি তথ্যের সত্যতা নিশ্চিত করছি এবং প্রোফাইল প্রকাশে সম্মতি দিচ্ছি।',
     submitVendor:'নিবন্ধন জমা দিন', close:'বন্ধ করুন', report:'ভুল তালিকার প্রতিবেদন করুন', call:'ফোন করুন',
   },
@@ -352,7 +358,8 @@ const additionalWords = {
     light:'लाइट मोड', dark:'डार्क मोड', listen:'ऐका', pause:'थांबवा', resume:'पुन्हा सुरू करा', stop:'वाचन थांबवा',
     language:'भाषा', vendorForm:'सेवा प्रदाता नोंदणी', vendorName:'तुमचे नाव / व्यवसायाचे नाव',
     category:'सेवेचा प्रकार', locality:'गुरुग्राममधील परिसर', fullAddress:'पत्ता / सेवा क्षेत्र',
-    description:'तुमच्या सेवांचे वर्णन करा', workingHours:'कामाचे तास', phoneNumber:'फोन नंबर (ऐच्छिक)',
+    description:'तुमच्या सेवांचे वर्णन करा', workingHours:'कामाचे तास', phoneNumber:'फोन नंबर',
+    phoneRequired:'नोंदणीसाठी फोन नंबर टाका.',
     consent:'मी माहिती अचूक असल्याची पुष्टी करतो/करते आणि प्रोफाइल प्रकाशित करण्यास संमती देतो/देते.',
     submitVendor:'नोंदणी पाठवा', close:'बंद करा', report:'चुकीची नोंद कळवा', call:'कॉल करा',
   },
@@ -375,7 +382,8 @@ const additionalWords = {
     light:'ஒளி பயன்முறை', dark:'இருள் பயன்முறை', listen:'கேளுங்கள்', pause:'இடைநிறுத்து', resume:'தொடரவும்', stop:'வாசிப்பை நிறுத்து',
     language:'மொழி', vendorForm:'சேவை வழங்குநர் பதிவு', vendorName:'உங்கள் பெயர் / வணிகப் பெயர்',
     category:'சேவை வகை', locality:'குருகிராம் பகுதி', fullAddress:'முகவரி / சேவை பகுதி',
-    description:'உங்கள் சேவைகளை விவரிக்கவும்', workingHours:'வேலை நேரம்', phoneNumber:'தொலைபேசி எண் (விருப்பம்)',
+    description:'உங்கள் சேவைகளை விவரிக்கவும்', workingHours:'வேலை நேரம்', phoneNumber:'தொலைபேசி எண்',
+    phoneRequired:'பதிவுக்கு தொலைபேசி எண்ணை உள்ளிடவும்.',
     consent:'இந்தத் தகவல் சரியானது என்றும் சுயவிவரத்தை வெளியிட ஒப்புக்கொள்கிறேன் என்றும் உறுதிப்படுத்துகிறேன்.',
     submitVendor:'பதிவைச் சமர்ப்பிக்கவும்', close:'மூடு', report:'தவறான பட்டியலைப் புகாரளிக்கவும்', call:'அழைக்கவும்',
   },
@@ -398,7 +406,8 @@ const additionalWords = {
     light:'లైట్ మోడ్', dark:'డార్క్ మోడ్', listen:'వినండి', pause:'పాజ్ చేయండి', resume:'కొనసాగించండి', stop:'చదవడం ఆపండి',
     language:'భాష', vendorForm:'సేవా ప్రదాత నమోదు', vendorName:'మీ పేరు / వ్యాపార పేరు',
     category:'సేవా విభాగం', locality:'గురుగ్రామ్ ప్రాంతం', fullAddress:'చిరునామా / సేవా పరిధి',
-    description:'మీ సేవలను వివరించండి', workingHours:'పని వేళలు', phoneNumber:'ఫోన్ నంబర్ (ఐచ్ఛికం)',
+    description:'మీ సేవలను వివరించండి', workingHours:'పని వేళలు', phoneNumber:'ఫోన్ నంబర్',
+    phoneRequired:'నమోదు కోసం ఫోన్ నంబర్ నమోదు చేయండి.',
     consent:'ఈ సమాచారం సరైనదని, ప్రొఫైల్ ప్రచురణకు అంగీకరిస్తున్నానని నిర్ధారిస్తున్నాను.',
     submitVendor:'నమోదును సమర్పించండి', close:'మూసివేయండి', report:'తప్పుడు జాబితాను నివేదించండి', call:'కాల్ చేయండి',
   },
@@ -1829,6 +1838,7 @@ function App() {
     event.preventDefault()
     if (!supabase) { announce('Shared vendor registration is not configured yet.'); return }
     if (!vendorForm.consent) { announce(t('consentRequired')); return }
+    if (!vendorForm.id && !vendorForm.contact.trim()) { announce(t('phoneRequired')); return }
     setAdminBusy(true)
     setBackendError('')
     const row = vendorToRow(vendorForm)
@@ -2291,7 +2301,7 @@ function App() {
           {Number.isFinite(vendorForm.serviceLatitude) && Number.isFinite(vendorForm.serviceLongitude) && <small className="service-location-preview">{vendorForm.serviceLatitude.toFixed(5)}, {vendorForm.serviceLongitude.toFixed(5)}</small>}
           <div className="form-row">
             <label>{t('workingHours')}<input required maxLength="80" placeholder="e.g. 9:00 AM – 6:00 PM" value={vendorForm.hours} onChange={e => setVendorForm({...vendorForm,hours:e.target.value})}/></label>
-            <label>{t('phoneNumber')}<input type="tel" maxLength="20" value={vendorForm.contact} onChange={e => setVendorForm({...vendorForm,contact:e.target.value})}/></label>
+            <label>{t('phoneNumber')}<input type="tel" required={!vendorForm.id} maxLength="20" value={vendorForm.contact} onChange={e => setVendorForm({...vendorForm,contact:e.target.value})}/></label>
           </div>
           <label>{t('description')}<textarea required rows="3" maxLength="500" value={vendorForm.description} onChange={e => setVendorForm({...vendorForm,description:e.target.value})}/></label>
           <label className="check-label"><input type="checkbox" checked={vendorForm.contactConsent} onChange={e => setVendorForm({...vendorForm,contactConsent:e.target.checked})}/><span>{t('showContact')}</span></label>
