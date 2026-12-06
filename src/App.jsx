@@ -8,6 +8,7 @@ import {
 import {
   categoryFromRow, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
 } from './lib/supabase'
+import { matchesLocality } from './lib/locality'
 
 const categories = [
   ['shoe-restoration', 'Shoe restoration', '👞', 'Sole repair, polishing & care'],
@@ -79,7 +80,7 @@ const words = {
     searchPlaceholder:'What do you need help with?', search:'Search', categories:'Explore services',
     categoriesText:'Small fixes, home care and everyday essentials—all in one place.',
     vendors:'Local services around Gurgaon', vendorsText:'Browse local services or register to add your service.',
-    allCategories:'All services', allAreas:'All localities', allResults:'results',
+    allCategories:'All services', allAreas:'All localities', localitySearch:'Type a locality', allResults:'results',
     demo:'Example profile', approx:'Approx. from central Gurgaon', demoDisclaimer:'Example profiles are illustrative, not real providers. Distances are approximate. Demo contact details are non-routable placeholders; reviews are never invented.',
     address:'Address',
     hours:'Working hours', available:'Available today', unavailable:'Not available today',
@@ -144,7 +145,7 @@ const words = {
     searchPlaceholder:'आपको किस सेवा की ज़रूरत है?', search:'खोजें', categories:'सेवाएं देखें',
     categoriesText:'छोटी मरम्मत से लेकर घर की देखभाल तक—सब एक जगह।',
     vendors:'गुरुग्राम के स्थानीय सेवा प्रदाता', vendorsText:'स्थानीय सेवाएं देखें या अपनी सेवा जोड़ने के लिए पंजीकरण करें।',
-    allCategories:'सभी सेवाएं', allAreas:'सभी इलाके', allResults:'परिणाम',
+    allCategories:'सभी सेवाएं', allAreas:'सभी इलाके', localitySearch:'इलाके का नाम लिखें', allResults:'परिणाम',
     demo:'उदाहरण प्रोफ़ाइल', approx:'मध्य गुरुग्राम से अनुमानित', address:'पता',
     hours:'काम का समय', available:'आज उपलब्ध', unavailable:'आज उपलब्ध नहीं',
     contact:'सेवा प्रदाता से संपर्क', hidden:'संपर्क विवरण तभी दिखेगा जब सेवा प्रदाता अनुमति देगा।',
@@ -206,7 +207,7 @@ const additionalWords = {
     searchPlaceholder:'ਤੁਹਾਨੂੰ ਕਿਹੜੀ ਸੇਵਾ ਚਾਹੀਦੀ ਹੈ?', categories:'ਸੇਵਾਵਾਂ ਵੇਖੋ',
     categoriesText:'ਛੋਟੀ ਮੁਰੰਮਤ ਤੋਂ ਘਰ ਦੀ ਦੇਖਭਾਲ ਤੱਕ—ਸਭ ਕੁਝ ਇੱਕ ਥਾਂ।',
     vendors:'ਗੁਰੂਗ੍ਰਾਮ ਦੀਆਂ ਸਥਾਨਕ ਸੇਵਾਵਾਂ', vendorsText:'ਸਥਾਨਕ ਸੇਵਾਵਾਂ ਵੇਖੋ ਜਾਂ ਆਪਣੀ ਸੇਵਾ ਜੋੜੋ।',
-    allCategories:'ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ', allAreas:'ਸਾਰੇ ਇਲਾਕੇ', hours:'ਕੰਮ ਦੇ ਘੰਟੇ',
+    allCategories:'ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ', allAreas:'ਸਾਰੇ ਇਲਾਕੇ', localitySearch:'ਇਲਾਕੇ ਦਾ ਨਾਮ ਲਿਖੋ', hours:'ਕੰਮ ਦੇ ਘੰਟੇ',
     available:'ਅੱਜ ਉਪਲਬਧ', unavailable:'ਅੱਜ ਉਪਲਬਧ ਨਹੀਂ', details:'ਵੇਰਵੇ ਵੇਖੋ',
     whyTitle:'ਸਥਾਨਕ ਸੇਵਾਵਾਂ, ਹੁਣ ਹੋਰ ਨੇੜੇ।', howTitle:'ਕੰਮ ਪੂਰਾ ਕਰਨ ਦਾ ਸੌਖਾ ਤਰੀਕਾ',
     storyTitle:'ਮੁਹੱਲੇ ਤੋਂ ਸ਼ੁਰੂ ਹੋਈ ਸੋਚ', mission:'ਸਾਡਾ ਮਿਸ਼ਨ', vision:'ਸਾਡਾ ਵਿਜ਼ਨ',
@@ -229,7 +230,7 @@ const additionalWords = {
     searchPlaceholder:'آپ کو کس سروس کی ضرورت ہے؟', categories:'سروسز دیکھیں',
     categoriesText:'چھوٹی مرمت سے گھر کی دیکھ بھال تک—سب ایک جگہ۔',
     vendors:'گڑگاؤں کی مقامی خدمات', vendorsText:'مقامی خدمات دیکھیں یا اپنی سروس شامل کریں۔',
-    allCategories:'تمام خدمات', allAreas:'تمام علاقے', hours:'کام کے اوقات',
+    allCategories:'تمام خدمات', allAreas:'تمام علاقے', localitySearch:'علاقے کا نام لکھیں', hours:'کام کے اوقات',
     available:'آج دستیاب', unavailable:'آج دستیاب نہیں', details:'تفصیلات دیکھیں',
     whyTitle:'مقامی خدمات، اب اور قریب۔', howTitle:'کام مکمل کرنے کا آسان طریقہ',
     storyTitle:'محلے سے شروع ہونے والا خیال', mission:'ہمارا مشن', vision:'ہمارا وژن',
@@ -252,7 +253,7 @@ const additionalWords = {
     searchPlaceholder:'તમને કઈ સેવાની જરૂર છે?', categories:'સેવાઓ જુઓ',
     categoriesText:'નાના સમારકામથી ઘરની સંભાળ સુધી—બધું એક જ જગ્યાએ.',
     vendors:'ગુરુગ્રામની સ્થાનિક સેવાઓ', vendorsText:'સ્થાનિક સેવાઓ જુઓ અથવા તમારી સેવા ઉમેરો.',
-    allCategories:'બધી સેવાઓ', allAreas:'બધા વિસ્તારો', hours:'કામના કલાકો',
+    allCategories:'બધી સેવાઓ', allAreas:'બધા વિસ્તારો', localitySearch:'વિસ્તારનું નામ લખો', hours:'કામના કલાકો',
     available:'આજે ઉપલબ્ધ', unavailable:'આજે ઉપલબ્ધ નથી', details:'વિગતો જુઓ',
     whyTitle:'સ્થાનિક સેવાઓ હવે વધુ નજીક.', howTitle:'કામ પૂરું કરવાની સરળ રીત',
     storyTitle:'પડોશથી શરૂ થયેલો વિચાર', mission:'અમારું ધ્યેય', vision:'અમારું વિઝન',
@@ -275,7 +276,7 @@ const additionalWords = {
     searchPlaceholder:'আপনার কোন পরিষেবা দরকার?', categories:'পরিষেবাগুলি দেখুন',
     categoriesText:'ছোটখাটো মেরামত থেকে বাড়ির যত্ন—সব এক জায়গায়।',
     vendors:'গুরগাঁওয়ের স্থানীয় পরিষেবা', vendorsText:'স্থানীয় পরিষেবা দেখুন অথবা নিজের পরিষেবা যোগ করুন।',
-    allCategories:'সব পরিষেবা', allAreas:'সব এলাকা', hours:'কাজের সময়',
+    allCategories:'সব পরিষেবা', allAreas:'সব এলাকা', localitySearch:'এলাকার নাম লিখুন', hours:'কাজের সময়',
     available:'আজ উপলব্ধ', unavailable:'আজ উপলব্ধ নয়', details:'বিস্তারিত দেখুন',
     whyTitle:'স্থানীয় পরিষেবা এখন আরও কাছে।', howTitle:'কাজ সম্পন্ন করার সহজ উপায়',
     storyTitle:'পাড়া থেকেই শুরু হওয়া ভাবনা', mission:'আমাদের লক্ষ্য', vision:'আমাদের দৃষ্টিভঙ্গি',
@@ -298,7 +299,7 @@ const additionalWords = {
     searchPlaceholder:'तुम्हाला कोणती सेवा हवी आहे?', categories:'सेवा पाहा',
     categoriesText:'छोट्या दुरुस्तीपासून घराच्या देखभालीपर्यंत—सर्व काही एकाच ठिकाणी.',
     vendors:'गुरुग्राममधील स्थानिक सेवा', vendorsText:'स्थानिक सेवा पाहा किंवा तुमची सेवा जोडा.',
-    allCategories:'सर्व सेवा', allAreas:'सर्व परिसर', hours:'कामाचे तास',
+    allCategories:'सर्व सेवा', allAreas:'सर्व परिसर', localitySearch:'परिसराचे नाव लिहा', hours:'कामाचे तास',
     available:'आज उपलब्ध', unavailable:'आज उपलब्ध नाही', details:'तपशील पाहा',
     whyTitle:'स्थानिक सेवा आता अधिक जवळ.', howTitle:'काम पूर्ण करण्याचा सोपा मार्ग',
     storyTitle:'परिसरातून सुरू झालेली कल्पना', mission:'आमचे ध्येय', vision:'आमची दृष्टी',
@@ -321,7 +322,7 @@ const additionalWords = {
     searchPlaceholder:'உங்களுக்கு என்ன சேவை தேவை?', categories:'சேவைகளைப் பாருங்கள்',
     categoriesText:'சிறு பழுதுபார்ப்பிலிருந்து வீட்டு பராமரிப்பு வரை—அனைத்தும் ஒரே இடத்தில்.',
     vendors:'குருகிராமின் உள்ளூர் சேவைகள்', vendorsText:'உள்ளூர் சேவைகளைப் பாருங்கள் அல்லது உங்கள் சேவையைச் சேருங்கள்.',
-    allCategories:'அனைத்து சேவைகள்', allAreas:'அனைத்து பகுதிகள்', hours:'வேலை நேரம்',
+    allCategories:'அனைத்து சேவைகள்', allAreas:'அனைத்து பகுதிகள்', localitySearch:'பகுதியின் பெயரை உள்ளிடுங்கள்', hours:'வேலை நேரம்',
     available:'இன்று கிடைக்கும்', unavailable:'இன்று கிடைக்காது', details:'விவரங்களைப் பாருங்கள்',
     whyTitle:'உள்ளூர் சேவைகள், இப்போது இன்னும் அருகில்.', howTitle:'வேலையை முடிக்க எளிய வழி',
     storyTitle:'அக்கம்பக்கத்தில் தொடங்கிய எண்ணம்', mission:'எங்கள் நோக்கம்', vision:'எங்கள் பார்வை',
@@ -344,7 +345,7 @@ const additionalWords = {
     searchPlaceholder:'మీకు ఏ సేవ కావాలి?', categories:'సేవలను చూడండి',
     categoriesText:'చిన్న మరమ్మతుల నుంచి ఇంటి సంరక్షణ వరకు—అన్నీ ఒకే చోట.',
     vendors:'గురుగ్రామ్ స్థానిక సేవలు', vendorsText:'స్థానిక సేవలను చూడండి లేదా మీ సేవను జోడించండి.',
-    allCategories:'అన్ని సేవలు', allAreas:'అన్ని ప్రాంతాలు', hours:'పని వేళలు',
+    allCategories:'అన్ని సేవలు', allAreas:'అన్ని ప్రాంతాలు', localitySearch:'ప్రాంతం పేరు టైప్ చేయండి', hours:'పని వేళలు',
     available:'ఈరోజు అందుబాటులో ఉంది', unavailable:'ఈరోజు అందుబాటులో లేదు', details:'వివరాలు చూడండి',
     whyTitle:'స్థానిక సేవలు ఇప్పుడు మరింత దగ్గరగా.', howTitle:'పని పూర్తి చేయడానికి సులభమైన మార్గం',
     storyTitle:'మన పరిసరాల్లో మొదలైన ఆలోచన', mission:'మా లక్ష్యం', vision:'మా దృష్టి',
@@ -1123,7 +1124,7 @@ function App() {
   const results = useMemo(() => vendors.filter(v => {
     const text = `${v.name} ${v.description} ${categoryName(v.categoryId)} ${v.locality}`.toLowerCase()
     return (category === 'all' || v.categoryId === category)
-      && (area === 'all' || v.locality === area)
+      && matchesLocality(v, area)
       && (!showFavourites || favourites.includes(v.id))
       && (!query.trim() || text.includes(query.trim().toLowerCase()))
   }), [vendors, category, area, query, language, showFavourites, favourites])
@@ -1431,7 +1432,7 @@ function App() {
 
       <section className="listing-section" id="listings"><div className="section-container">
         <div className="listing-heading"><div className="section-heading"><span className="eyebrow"><span className="eyebrow-dot"/> {t('location')}</span><h2>{t('vendors')}</h2><p>{t('vendorsText')}</p><ListenButton label={t('listen')} onClick={()=>speakSection('listings')}/></div><button className="text-button" onClick={()=>{setCategory('all');setArea('all');setQuery('')}}>{t('allCategories')} <ArrowRight size={16}/></button></div>
-        <div className="search-toolbar"><div className="search-field"><Search size={19}/><input aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={16}/></button>}</div><label className="filter-field"><MapPin size={16}/><select aria-label={t('allAreas')} value={area} onChange={e=>setArea(e.target.value)}><option value="all">{t('allAreas')}</option>{areas.map(a=><option key={a}>{a}</option>)}{[...new Set(vendors.filter(v=>!areas.includes(v.locality)).map(v=>v.locality))].map(a=><option key={a}>{a}</option>)}</select><ChevronDown size={14}/></label></div>
+        <div className="search-toolbar"><div className="search-field"><Search size={19}/><input aria-label={t('searchPlaceholder')} placeholder={t('searchPlaceholder')} value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={16}/></button>}</div><label className="filter-field"><MapPin size={16}/><input aria-label={t('localitySearch')} placeholder={t('localitySearch')} list="locality-options" value={area==='all'?'':area} onChange={e=>setArea(e.target.value||'all')}/><ChevronDown size={14}/></label><datalist id="locality-options">{[...new Set([...areas,...vendors.map(v=>v.locality).filter(Boolean)])].sort((a,b)=>a.localeCompare(b)).map(locality=><option key={locality} value={locality}/>)}</datalist></div>
         <div className="listing-filter-row"><div className="active-filters"><span>{category==='all'?t('allCategories'):categoryName(category)}</span><span>{results.length} {t('allResults')}</span><button onClick={()=>{setCategory('all');setArea('all');setQuery('');setShowFavourites(false)}}>{t('clearFilters')}</button></div><button className={`favourites-filter ${showFavourites?'active':''}`} onClick={()=>setShowFavourites(!showFavourites)}><Heart size={14} fill={showFavourites?'currentColor':'none'}/>{t('myFavourites')}{favourites.length>0&&<b>{favourites.length}</b>}</button></div>
         {results.length ? <div className="vendor-grid">{results.map(v=>{
           const cat=allCategories.find(c=>c[0]===v.categoryId)
