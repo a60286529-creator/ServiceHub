@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: process.env.GITHUB_ACTIONS === 'true' ? '/apna-vendor/' : '/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/ServiceHub/' : '/',
 })
