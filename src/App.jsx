@@ -2362,31 +2362,31 @@ function App() {
             </form>
           </div>
         </div>
-      </section>
 
-      <section className="complaint-section section-container" id="complaint">
-        <div className="section-heading centered">
-          <span className="eyebrow">{community.complaintHeading}</span>
-          <h2>{community.complaintHeading}</h2>
-          <p>{community.complaintIntro}</p>
-        </div>
-        <form className="complaint-form form-card" onSubmit={submitComplaint}>
-          <label>{community.complaintName}<input maxLength="80" value={complaintName} onChange={event => setComplaintName(event.target.value)}/></label>
-          <label>{community.complaintContact}<input maxLength="254" value={complaintContact} onChange={event => setComplaintContact(event.target.value)}/></label>
-          <label>{community.complaintProvider}
-            <select value={complaintVendor} onChange={event => setComplaintVendor(event.target.value)}>
-              <option value="">{community.optionalProvider}</option>
-              {approvedProviders.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.name} · {vendor.locality}</option>)}
-            </select>
-          </label>
-          <label>{community.complaintMessage}<textarea required minLength="5" maxLength="1000" rows="4" value={complaintMessage} onChange={event => setComplaintMessage(event.target.value)}/></label>
-          {complaintError && <p className="feedback-error" role="alert">{complaintError}</p>}
-          {!supabase && <p className="backend-setup-note">{t('backendSetup')}</p>}
-          <p className="feedback-public-note">{community.complaintIntro}</p>
-          <button className="button button-primary" type="submit" disabled={complaintSubmitting || !supabase}>
-            {complaintSubmitting ? feedbackText.loading : community.sendComplaint}
-          </button>
-        </form>
+        <section className="complaint-section" id="complaint">
+          <div className="section-heading centered">
+            <span className="eyebrow">{community.complaintHeading}</span>
+            <h2>{community.complaintHeading}</h2>
+            <p>{community.complaintIntro}</p>
+          </div>
+          <form className="complaint-form form-card" onSubmit={submitComplaint}>
+            <label>{community.complaintName}<input maxLength="80" value={complaintName} onChange={event => setComplaintName(event.target.value)}/></label>
+            <label>{community.complaintContact}<input maxLength="254" value={complaintContact} onChange={event => setComplaintContact(event.target.value)}/></label>
+            <label>{community.complaintProvider}
+              <select value={complaintVendor} onChange={event => setComplaintVendor(event.target.value)}>
+                <option value="">{community.optionalProvider}</option>
+                {approvedProviders.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.name} · {vendor.locality}</option>)}
+              </select>
+            </label>
+            <label>{community.complaintMessage}<textarea required minLength="5" maxLength="1000" rows="4" value={complaintMessage} onChange={event => setComplaintMessage(event.target.value)}/></label>
+            {complaintError && <p className="feedback-error" role="alert">{complaintError}</p>}
+            {!supabase && <p className="backend-setup-note">{t('backendSetup')}</p>}
+            <p className="feedback-public-note">{community.complaintIntro}</p>
+            <button className="button button-primary" type="submit" disabled={complaintSubmitting || !supabase}>
+              {complaintSubmitting ? feedbackText.loading : community.sendComplaint}
+            </button>
+          </form>
+        </section>
       </section>
 
       <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>

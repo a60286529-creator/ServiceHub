@@ -500,7 +500,7 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
 .community-review-heading strong, .community-review-author { color: var(--ink); font-size: 10px; }
 .community-review-author { color: var(--muted); font-size: 9px; }
 .community-review > p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
-.complaint-section { padding-top: 16px; padding-bottom: 65px; }
+.complaint-section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .complaint-form { width: min(660px, 100%); margin: 0 auto; }
 .admin-dashboard-heading { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 22px; }
 .admin-dashboard-heading .section-heading { margin: 0; }
