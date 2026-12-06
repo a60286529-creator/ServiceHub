@@ -92,7 +92,7 @@ const words = {
     storyTitle:'A neighbourhood-first idea', storyText:'ServiceHub is being built to help people discover the skilled, independent service providers around them—especially the ones who may not have an online presence. We are starting in Gurgaon, Haryana, and growing carefully with consent, clear information and community feedback.',
     mission:'Our mission', missionText:'To make discovering local service providers easier and more accessible.',
     vision:'Our vision', visionText:'A trusted place to discover and connect with service providers in your local area.',
-    reviewsTitle:'Customer feedback on local services', reviewsText:'Open a provider profile to read feedback. Demo examples are labeled; real submissions appear after review.',
+    reviewsTitle:'Customer feedback on local services', reviewsText:'Read feedback here or write a review below. Demo examples are labeled; real submissions appear after approval.',
     reviewPlaceholder:'Share your experience after a service…', submitReview:'Submit review',
     noReviews:'No customer reviews yet. Be the first to share genuine feedback.',
     foundersTitle:'MEET THE FOUNDERS', foundersSub:'Two minds, one vision, one mission.',
@@ -131,8 +131,8 @@ const words = {
     selectVendor:'Select a vendor', feedbackPrompt:'Choose a listing to review',
     noRegisteredForReview:'Customer feedback can be submitted after a genuine vendor has registered.',
     contactSoon:'Contact details coming soon', socialSoon:'Social profiles coming soon',
-    privacyText:'Vendor registrations and preferences stay in this browser. Avoid submitting sensitive personal information in public reviews or reports.',
-    termsText:'Example profiles are illustrative, not real registered providers. Confirm a provider’s details before arranging a service.',
+    privacyText:'Vendor listings, feedback and complaints are stored in ServiceHub’s shared database. Complaints are visible only to authorized admins; approved feedback is public, including an optional name. Favourites, theme and language stay in this browser.',
+    termsText:'Example profiles and their labeled feedback are illustrative, not real provider experiences. Confirm a provider’s details before arranging a service.',
     reports:'Customer reports', feedbackManagement:'Customer review management', noReports:'No customer reports have been filed.',
     removeReview:'Remove review',
   },
@@ -156,7 +156,7 @@ const words = {
     storyTitle:'पड़ोस से शुरू हुई सोच', storyText:'ServiceHub लोगों को आसपास के कुशल स्वतंत्र सेवा प्रदाताओं को खोजने में मदद करने के लिए बनाया जा रहा है—खासकर उन लोगों को जिनकी ऑनलाइन मौजूदगी नहीं है। शुरुआत गुरुग्राम, हरियाणा से है। हम सहमति, स्पष्ट जानकारी और समुदाय की प्रतिक्रिया के साथ आगे बढ़ेंगे।',
     mission:'हमारा मिशन', missionText:'स्थानीय सेवा प्रदाताओं को खोजना आसान और सुलभ बनाना।',
     vision:'हमारी सोच', visionText:'स्थानीय सेवा प्रदाताओं को खोजने और उनसे जुड़ने का एक भरोसेमंद मंच।',
-    reviewsTitle:'स्थानीय सेवाओं पर ग्राहक प्रतिक्रिया', reviewsText:'प्रतिक्रिया पढ़ने के लिए सेवा प्रदाता की प्रोफ़ाइल खोलें। डेमो उदाहरण चिह्नित हैं; असली प्रतिक्रिया समीक्षा के बाद दिखेगी।',
+    reviewsTitle:'स्थानीय सेवाओं पर ग्राहक प्रतिक्रिया', reviewsText:'यहां प्रतिक्रिया पढ़ें या नीचे अपनी समीक्षा लिखें। डेमो उदाहरण चिह्नित हैं; असली प्रतिक्रिया मंज़ूरी के बाद दिखेगी।',
     reviewPlaceholder:'सेवा लेने के बाद अपना अनुभव साझा करें…', submitReview:'समीक्षा भेजें',
     noReviews:'अभी कोई ग्राहक समीक्षा नहीं है। पहली सच्ची प्रतिक्रिया आप दें।',
     foundersTitle:'हमारे संस्थापक', foundersSub:'दो विचार, एक सपना, एक मिशन।',
@@ -191,8 +191,8 @@ const words = {
     selectVendor:'सेवा प्रदाता चुनें', feedbackPrompt:'समीक्षा के लिए लिस्टिंग चुनें',
     noRegisteredForReview:'वास्तविक सेवा प्रदाता के पंजीकरण के बाद ग्राहक प्रतिक्रिया भेजी जा सकेगी।',
     contactSoon:'संपर्क विवरण जल्द उपलब्ध होंगे', socialSoon:'सोशल प्रोफ़ाइल जल्द उपलब्ध होंगी',
-    privacyText:'सेवा प्रदाता का पंजीकरण और प्राथमिकताएं इसी ब्राउज़र में रहती हैं। सार्वजनिक समीक्षा या रिपोर्ट में संवेदनशील निजी जानकारी न भेजें।',
-    termsText:'नमूना प्रोफ़ाइल काल्पनिक उदाहरण हैं, वास्तविक पंजीकृत सेवा प्रदाता नहीं। सेवा तय करने से पहले प्रदाता की जानकारी की पुष्टि करें।',
+    privacyText:'सेवा प्रदाता की लिस्टिंग, प्रतिक्रिया और शिकायतें ServiceHub के साझा डेटाबेस में रखी जाती हैं। शिकायतें केवल अधिकृत एडमिन देख सकते हैं; मंज़ूर प्रतिक्रिया और वैकल्पिक नाम सार्वजनिक होते हैं। पसंदीदा, थीम और भाषा इसी ब्राउज़र में रहती हैं।',
+    termsText:'उदाहरण प्रोफ़ाइल और उन पर दी गई चिह्नित प्रतिक्रिया केवल नमूने हैं, असली अनुभव नहीं। सेवा तय करने से पहले प्रदाता की जानकारी पक्की करें।',
     reports:'ग्राहक रिपोर्ट', feedbackManagement:'ग्राहक समीक्षाओं का प्रबंधन', noReports:'अभी कोई ग्राहक रिपोर्ट नहीं है।',
     removeReview:'समीक्षा हटाएं', markFeatured:'विशेष लिस्टिंग',
   },
@@ -422,6 +422,7 @@ const feedbackCopy = {
     customer:'Customer',
     sample:'Sample feedback — illustrative only, not a real customer review.',
     demo:'This is a demo profile; real feedback is only accepted for registered providers.',
+    demoCta:'Choose a real provider to leave feedback',
     pending:'Thanks. Your feedback was submitted for review and will appear after approval.',
     loading:'Loading feedback…',
     loadError:'Feedback could not be loaded.',
@@ -434,6 +435,7 @@ const feedbackCopy = {
     customer:'ग्राहक',
     sample:'डेमो प्रतिक्रिया — केवल उदाहरण, किसी असली ग्राहक की समीक्षा नहीं।',
     demo:'यह डेमो प्रोफ़ाइल है; असली प्रतिक्रिया केवल पंजीकृत सेवा प्रदाताओं के लिए स्वीकार की जाती है।',
+    demoCta:'प्रतिक्रिया देने के लिए असली सेवा प्रदाता चुनें',
     pending:'धन्यवाद। प्रतिक्रिया समीक्षा के लिए भेजी गई है और मंज़ूरी के बाद दिखेगी।',
     loading:'प्रतिक्रिया लोड हो रही है…',
     loadError:'प्रतिक्रिया लोड नहीं हो सकी।',
@@ -518,6 +520,88 @@ const feedbackCopy = {
     empty:'ఈ సేవా ప్రదాతకు ఇంకా వినియోగదారు అభిప్రాయం లేదు.',
     profileHint:'అభిప్రాయాన్ని చదవడానికి లేదా ఇవ్వడానికి ప్రదాత ప్రొఫైల్ తెరవండి. డెమో ఉదాహరణలు స్పష్టంగా గుర్తించబడ్డాయి.',
     publicNote:'ఆమోదం తర్వాత మీ అభిప్రాయం మరియు ఐచ్ఛిక పేరు అందరికీ కనిపిస్తాయి.',
+  },
+}
+const communityCopy = {
+  en: {
+    feedbackHeading:'Community feedback',
+    feedbackIntro:'Review a real provider here or from their profile. Approved reviews are visible to everyone; demo reviews are labeled as examples.',
+    chooseProvider:'Choose a provider',
+    noProviders:'There are no approved provider profiles to review yet.',
+    feedbackPending:'Thanks. Your review is private until an admin approves it.',
+    feedbackLoadError:'Community feedback could not be loaded.',
+    complaintHeading:'Write a private complaint',
+    complaintIntro:'Complaints and profile reports are visible only to ServiceHub admins.',
+    complaintName:'Your name (optional)',
+    complaintContact:'Email or phone (optional)',
+    complaintProvider:'Related provider (optional)',
+    complaintMessage:'Describe your complaint',
+    sendComplaint:'Send private complaint',
+    complaintSuccess:'Your complaint was sent privately to the admin team.',
+    complaintError:'Your complaint could not be sent. Please try again.',
+    adminTitle:'ServiceHub admin',
+    adminDescription:'Private dashboard. Only authorized admin accounts can see complaints and manage listings.',
+    adminLoading:'Checking your admin access…',
+    adminUnavailable:'Shared admin access is not configured. Contact the site owner.',
+    adminListings:'Vendor profiles',
+    adminReports:'Listing reports',
+    adminComplaints:'Private complaints',
+    adminFeedback:'Feedback awaiting approval',
+    noAdminListings:'No provider listings are available.',
+    noAdminReports:'No listing reports have been filed.',
+    noAdminComplaints:'No complaints have been filed.',
+    noPendingFeedback:'No feedback is waiting for approval.',
+    customer:'Customer',
+    resolved:'Resolved',
+    block:'Block profile',
+    unblock:'Unblock profile',
+    resolve:'Mark resolved',
+    approve:'Approve',
+    reject:'Reject',
+    deleteConfirm:'Permanently delete this provider profile and its feedback?',
+    blockedLabel:'Blocked',
+    optionalProvider:'General complaint (no provider selected)',
+    noFeedback:'No approved feedback yet.',
+  },
+  hi: {
+    feedbackHeading:'सामुदायिक प्रतिक्रिया',
+    feedbackIntro:'यहां या प्रदाता की प्रोफ़ाइल से असली प्रदाता के लिए समीक्षा लिखें। मंज़ूर समीक्षाएं सभी देख सकते हैं; डेमो समीक्षाएं उदाहरण के रूप में चिह्नित हैं।',
+    chooseProvider:'सेवा प्रदाता चुनें',
+    noProviders:'समीक्षा के लिए अभी कोई स्वीकृत सेवा प्रदाता नहीं है।',
+    feedbackPending:'धन्यवाद। एडमिन की मंज़ूरी तक आपकी समीक्षा निजी रहेगी।',
+    feedbackLoadError:'सामुदायिक प्रतिक्रिया लोड नहीं हो सकी।',
+    complaintHeading:'निजी शिकायत लिखें',
+    complaintIntro:'शिकायतें और प्रोफ़ाइल रिपोर्ट केवल ServiceHub एडमिन देख सकते हैं।',
+    complaintName:'आपका नाम (वैकल्पिक)',
+    complaintContact:'ईमेल या फोन (वैकल्पिक)',
+    complaintProvider:'संबंधित सेवा प्रदाता (वैकल्पिक)',
+    complaintMessage:'अपनी शिकायत बताएं',
+    sendComplaint:'निजी शिकायत भेजें',
+    complaintSuccess:'आपकी शिकायत एडमिन टीम को निजी रूप से भेज दी गई है।',
+    complaintError:'शिकायत नहीं भेजी जा सकी। फिर कोशिश करें।',
+    adminTitle:'ServiceHub एडमिन',
+    adminDescription:'निजी डैशबोर्ड। शिकायतें देखने और लिस्टिंग प्रबंधित करने का अधिकार केवल एडमिन खातों को है।',
+    adminLoading:'एडमिन अनुमति जांच रहे हैं…',
+    adminUnavailable:'साझा एडमिन सेवा सेट नहीं है। साइट मालिक से संपर्क करें।',
+    adminListings:'सेवा प्रदाता प्रोफ़ाइल',
+    adminReports:'लिस्टिंग रिपोर्ट',
+    adminComplaints:'निजी शिकायतें',
+    adminFeedback:'मंज़ूरी की प्रतीक्षा में प्रतिक्रिया',
+    noAdminListings:'कोई सेवा प्रदाता लिस्टिंग नहीं है।',
+    noAdminReports:'अभी कोई लिस्टिंग रिपोर्ट नहीं है।',
+    noAdminComplaints:'अभी कोई शिकायत नहीं है।',
+    noPendingFeedback:'मंज़ूरी की प्रतीक्षा में कोई प्रतिक्रिया नहीं है।',
+    customer:'ग्राहक',
+    resolved:'समाधान हुआ',
+    block:'प्रोफ़ाइल ब्लॉक करें',
+    unblock:'प्रोफ़ाइल अनब्लॉक करें',
+    resolve:'समाधान हुआ चिह्नित करें',
+    approve:'मंज़ूर करें',
+    reject:'अस्वीकार करें',
+    deleteConfirm:'क्या यह प्रोफ़ाइल और उसकी प्रतिक्रिया स्थायी रूप से हटानी है?',
+    blockedLabel:'ब्लॉक की गई',
+    optionalProvider:'सामान्य शिकायत (प्रदाता नहीं चुना)',
+    noFeedback:'अभी कोई स्वीकृत प्रतिक्रिया नहीं है।',
   },
 }
 const localizedHomeCopy = {
@@ -717,7 +801,7 @@ const localizedSections = {
     storyText:'ServiceHub ਲੋਕਾਂ ਨੂੰ ਆਪਣੇ ਆਲੇ-ਦੁਆਲੇ ਦੇ ਹੁਨਰਮੰਦ, ਸੁਤੰਤਰ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਲਈ ਬਣਾਇਆ ਜਾ ਰਿਹਾ ਹੈ, ਖ਼ਾਸ ਕਰਕੇ ਉਹਨਾਂ ਨੂੰ ਜਿਨ੍ਹਾਂ ਦੀ ਆਨਲਾਈਨ ਮੌਜੂਦਗੀ ਨਹੀਂ। ਸ਼ੁਰੂਆਤ ਗੁਰੂਗ੍ਰਾਮ, ਹਰਿਆਣਾ ਤੋਂ ਹੈ।',
     missionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣਾ ਆਸਾਨ ਅਤੇ ਸੁਲਭ ਬਣਾਉਣਾ।', visionText:'ਸਥਾਨਕ ਸੇਵਾ ਪ੍ਰਦਾਤਾਵਾਂ ਨੂੰ ਲੱਭਣ ਅਤੇ ਜੁੜਨ ਲਈ ਭਰੋਸੇਯੋਗ ਥਾਂ।',
     step1:'ਆਪਣੀ ਲੋੜ ਦੱਸੋ',step1Text:'ਸੇਵਾ ਲੱਭੋ ਜਾਂ ਸ਼੍ਰੇਣੀਆਂ ਵੇਖੋ।',step2:'ਸਥਾਨਕ ਸੇਵਾ ਚੁਣੋ',step2Text:'ਸੇਵਾ, ਇਲਾਕਾ ਅਤੇ ਉਪਲਬਧਤਾ ਵੇਖੋ।',step3:'ਭਰੋਸੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ',step3Text:'ਸੰਪਰਕ ਸਿਰਫ਼ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੀ ਇਜਾਜ਼ਤ ਨਾਲ ਦਿਖੇਗਾ।',
-    reviewsText:'ਫੀਡਬੈਕ ਪੜ੍ਹਨ ਲਈ ਪ੍ਰਦਾਤਾ ਦੀ ਪ੍ਰੋਫ਼ਾਈਲ ਖੋਲ੍ਹੋ। ਡੈਮੋ ਉਦਾਹਰਨਾਂ ਚਿੰਨ੍ਹਿਤ ਹਨ; ਅਸਲੀ ਫੀਡਬੈਕ ਸਮੀਖਿਆ ਤੋਂ ਬਾਅਦ ਦਿਖੇਗਾ।',
+    reviewsText:'ਇੱਥੇ ਫੀਡਬੈਕ ਪੜ੍ਹੋ ਜਾਂ ਹੇਠਾਂ ਸਮੀਖਿਆ ਲਿਖੋ। ਡੈਮੋ ਉਦਾਹਰਨਾਂ ਚਿੰਨ੍ਹਿਤ ਹਨ; ਅਸਲੀ ਫੀਡਬੈਕ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਦਿਖੇਗਾ।',
     freeText:'ਆਪਣੀ ਸਥਾਨਕ ਸੇਵਾ ਮੁਫ਼ਤ ਦਰਜ ਕਰੋ। ਭਵਿੱਖ ਵਿੱਚ ਸਥਾਨਕ ਇਸ਼ਤਿਹਾਰ ਅਤੇ ਕਾਰੋਬਾਰੀ ਸਹਿਯੋਗ ਪਲੇਟਫਾਰਮ ਦੀ ਮਦਦ ਕਰ ਸਕਦੇ ਹਨ।',
     faqTitle:'ਆਮ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ',faq1:'ਕੀ ਇੱਥੇ ਦਿੱਤੇ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਅਸਲੀ ਹਨ?',faq1a:'ਕੁਝ ਸ਼ੁਰੂਆਤੀ ਪ੍ਰੋਫ਼ਾਈਲ ਸਿਰਫ਼ ਉਦਾਹਰਨ ਹਨ, ਅਸਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨਹੀਂ। ਟੀਮ ਦੀ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਹੀ ਕਿਸੇ ਲਿਸਟਿੰਗ ਨੂੰ ਸਮੀਖਿਆ ਕੀਤੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ।',
     faq2:'ਕੀ ਮੈਨੂੰ ਫ਼ੋਨ ਨੰਬਰ ਦਿਖੇਗਾ?',faq2a:'ਸਿਰਫ਼ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੀ ਸਪਸ਼ਟ ਇਜਾਜ਼ਤ ਨਾਲ। ਡੈਮੋ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਵਿੱਚ ਅਸਲੀ ਸੰਪਰਕ ਦੀ ਥਾਂ ਸਾਫ਼ ਦਰਸਾਏ ਗਏ ਨਾ-ਚੱਲਣ ਵਾਲੇ ਨਮੂਨੇ ਹਨ।',
@@ -734,7 +818,7 @@ const localizedSections = {
     storyText:'ServiceHub لوگوں کو اپنے آس پاس کے ہنرمند، خود مختار خدمت فراہم کنندگان تلاش کرنے میں مدد دینے کے لیے بنایا جا رہا ہے، خاص طور پر وہ لوگ جن کی آن لائن موجودگی نہیں۔ آغاز گڑگاؤں، ہریانہ سے ہے۔',
     missionText:'مقامی خدمت فراہم کنندگان کی تلاش کو آسان اور قابل رسائی بنانا۔',visionText:'مقامی خدمت فراہم کنندگان کو تلاش کرنے اور رابطہ کرنے کی قابل اعتماد جگہ۔',
     step1:'اپنی ضرورت بتائیں',step1Text:'سروس تلاش کریں یا اقسام دیکھیں۔',step2:'مقامی فراہم کنندہ چنیں',step2Text:'سروس، علاقہ اور دستیابی دیکھیں۔',step3:'اعتماد سے رابطہ کریں',step3Text:'رابطہ صرف فراہم کنندہ کی اجازت سے دکھایا جائے گا۔',
-    reviewsText:'رائے پڑھنے کے لیے فراہم کنندہ کا پروفائل کھولیں۔ ڈیمو مثالیں نشان زد ہیں؛ حقیقی رائے جائزے کے بعد دکھائی جائے گی۔',
+    reviewsText:'یہاں رائے پڑھیں یا نیچے جائزہ لکھیں۔ ڈیمو مثالیں نشان زد ہیں؛ حقیقی رائے منظوری کے بعد دکھائی جائے گی۔',
     freeText:'اپنی مقامی خدمت مفت درج کریں۔ مستقبل میں مقامی اشتہارات اور کاروباری تعاون پلیٹ فارم کی معاونت کر سکتے ہیں۔',
     faqTitle:'سوالات کے جوابات',faq1:'کیا یہاں کے فراہم کنندگان حقیقی ہیں؟',faq1a:'ابتدائی چند پروفائل صرف مثالیں ہیں، حقیقی رجسٹریشن نہیں۔ ٹیم کی جانچ کے بعد ہی کسی فہرست کو جائزہ شدہ کہا جاتا ہے۔',
     faq2:'کیا فون نمبر دکھائی دے گا؟',faq2a:'صرف فراہم کنندہ کی واضح اجازت سے۔ ڈیمو پروفائلز میں اصل رابطے کے بجائے واضح طور پر نشان زد غیر فعال نمونے دکھائے جاتے ہیں۔',
@@ -751,7 +835,7 @@ const localizedSections = {
     storyText:'ServiceHub લોકોને આસપાસના કુશળ સ્વતંત્ર સેવા પ્રદાતાઓ શોધવામાં મદદ કરવા માટે બનાવવામાં આવી રહ્યું છે, ખાસ કરીને જેમની ઓનલાઈન હાજરી નથી. શરૂઆત ગુરુગ્રામ, હરિયાણાથી છે.',
     missionText:'સ્થાનિક સેવા પ્રદાતાઓ શોધવાનું સરળ અને સુલભ બનાવવું.',visionText:'સ્થાનિક સેવા પ્રદાતાઓને શોધવા અને જોડાવા માટે વિશ્વસનીય સ્થળ.',
     step1:'તમારી જરૂરિયાત જણાવો',step1Text:'સેવા શોધો અથવા શ્રેણીઓ જુઓ.',step2:'સ્થાનિક સેવા પસંદ કરો',step2Text:'સેવા, વિસ્તાર અને ઉપલબ્ધતા જુઓ.',step3:'વિશ્વાસથી સંપર્ક કરો',step3Text:'સંપર્કની વિગતો પ્રદાતાની મંજૂરીથી જ દેખાશે.',
-    reviewsText:'પ્રતિસાદ વાંચવા માટે સેવા પ્રદાતાની પ્રોફાઇલ ખોલો. ડેમો ઉદાહરણો ચિહ્નિત છે; વાસ્તવિક પ્રતિસાદ સમીક્ષા પછી દેખાશે.',
+    reviewsText:'અહીં પ્રતિસાદ વાંચો અથવા નીચે સમીક્ષા લખો. ડેમો ઉદાહરણો ચિહ્નિત છે; વાસ્તવિક પ્રતિસાદ મંજૂરી પછી દેખાશે.',
     freeText:'તમારી સ્થાનિક સેવા મફતમાં નોંધાવો. ભવિષ્યમાં સ્થાનિક જાહેરાતો અને વ્યવસાયિક સહયોગ પ્લેટફોર્મને સહાય આપી શકે છે.',
     faqTitle:'તમારા પ્રશ્નોના જવાબ',faq1:'શું અહીંના પ્રદાતાઓ વાસ્તવિક છે?',faq1a:'કેટલીક શરૂઆતની પ્રોફાઇલ ઉદાહરણ છે, વાસ્તવિક નોંધણી નથી. ટીમ તપાસે પછી જ યાદીને સમીક્ષિત કહેવાય છે.',
     faq2:'શું ફોન નંબર દેખાશે?',faq2a:'માત્ર સેવા પ્રદાતાની સ્પષ્ટ મંજૂરીથી. ડેમો પ્રોફાઇલમાં વાસ્તવિક સંપર્કને બદલે સ્પષ્ટ રીતે દર્શાવેલા બિનકાર્યકારી નમૂનાઓ છે.',
@@ -768,7 +852,7 @@ const localizedSections = {
     storyText:'ServiceHub আশেপাশের দক্ষ স্বাধীন পরিষেবা প্রদানকারীদের খুঁজে পেতে মানুষকে সাহায্য করার জন্য তৈরি হচ্ছে, বিশেষত যাঁদের অনলাইন উপস্থিতি নেই। শুরু হচ্ছে হরিয়ানার গুরগাঁও থেকে।',
     missionText:'স্থানীয় পরিষেবা প্রদানকারীদের খুঁজে পাওয়া সহজ ও সবার জন্য সহজলভ্য করা।',visionText:'স্থানীয় পরিষেবা প্রদানকারীদের খুঁজে পাওয়া ও যোগাযোগের একটি নির্ভরযোগ্য স্থান।',
     step1:'আপনার প্রয়োজন জানান',step1Text:'পরিষেবা খুঁজুন অথবা বিভাগ দেখুন।',step2:'স্থানীয় প্রদানকারী বাছুন',step2Text:'পরিষেবা, এলাকা ও উপলভ্যতা দেখুন।',step3:'নিশ্চিন্তে যোগাযোগ করুন',step3Text:'প্রদানকারীর অনুমতি থাকলেই যোগাযোগের তথ্য দেখা যায়।',
-    reviewsText:'মতামত পড়তে পরিষেবা প্রদানকারীর প্রোফাইল খুলুন। ডেমো উদাহরণ চিহ্নিত; আসল মতামত পর্যালোচনার পরে দেখানো হবে।',
+    reviewsText:'এখানে মতামত পড়ুন বা নিচে পর্যালোচনা লিখুন। ডেমো উদাহরণ চিহ্নিত; আসল মতামত অনুমোদনের পরে দেখানো হবে।',
     freeText:'আপনার স্থানীয় পরিষেবা বিনামূল্যে তালিকাভুক্ত করুন। ভবিষ্যতে স্থানীয় বিজ্ঞাপন ও ব্যবসায়িক সহযোগিতা প্ল্যাটফর্মকে সহায়তা করতে পারে।',
     faqTitle:'আপনার প্রশ্নের উত্তর',faq1:'এখানে দেখানো পরিষেবা প্রদানকারীরা কি আসল?',faq1a:'প্রাথমিক কিছু প্রোফাইল উদাহরণ, প্রকৃত নিবন্ধন নয়। দল যাচাই করার পরেই তালিকাকে পর্যালোচিত বলা হয়।',
     faq2:'ফোন নম্বর কি দেখা যাবে?',faq2a:'শুধু পরিষেবা প্রদানকারীর স্পষ্ট অনুমতিতে। ডেমো প্রোফাইলে আসল যোগাযোগের বদলে চিহ্নিত অকার্যকর নমুনা দেখানো হয়।',
@@ -785,7 +869,7 @@ const localizedSections = {
     storyText:'ServiceHub लोकांना त्यांच्या परिसरातील कुशल स्वतंत्र सेवा प्रदाते शोधण्यात मदत करण्यासाठी तयार होत आहे, विशेषतः ज्यांची ऑनलाइन उपस्थिती नाही. सुरुवात गुरुग्राम, हरियाणा येथून आहे.',
     missionText:'स्थानिक सेवा प्रदाते शोधणे सोपे आणि सर्वांसाठी सुलभ करणे.',visionText:'स्थानिक सेवा प्रदाते शोधण्यासाठी आणि संपर्क साधण्यासाठी विश्वासार्ह ठिकाण.',
     step1:'तुमची गरज सांगा',step1Text:'सेवा शोधा किंवा प्रकार पाहा.',step2:'स्थानिक सेवा निवडा',step2Text:'सेवा, परिसर आणि उपलब्धता पाहा.',step3:'विश्वासाने संपर्क करा',step3Text:'सेवा प्रदात्याच्या परवानगीनेच संपर्क तपशील दिसतात.',
-    reviewsText:'अभिप्राय वाचण्यासाठी प्रदात्याची प्रोफाइल उघडा. डेमो उदाहरणे स्पष्टपणे नमूद आहेत; खरा अभिप्राय तपासणीनंतर दिसेल.',
+    reviewsText:'येथे अभिप्राय वाचा किंवा खाली समीक्षा लिहा. डेमो उदाहरणे स्पष्टपणे नमूद आहेत; खरा अभिप्राय मंजुरीनंतर दिसेल.',
     freeText:'तुमची स्थानिक सेवा विनामूल्य नोंदवा. भविष्यातील स्थानिक जाहिराती आणि व्यावसायिक सहकार्य प्लॅटफॉर्मला आधार देऊ शकतात.',
     faqTitle:'तुमच्या प्रश्नांची उत्तरे',faq1:'येथील सेवा प्रदाते खरे आहेत का?',faq1a:'काही सुरुवातीची प्रोफाइल उदाहरणे आहेत, वास्तविक नोंदणी नाहीत. पथकाने तपासल्यानंतरच नोंदीला तपासलेले म्हणतात.',
     faq2:'फोन नंबर दिसेल का?',faq2a:'फक्त सेवा प्रदात्याच्या स्पष्ट संमतीने. डेमो प्रोफाइलमध्ये खऱ्या संपर्काऐवजी स्पष्टपणे नमूद केलेले न चालणारे नमुने दिसतात.',
@@ -802,7 +886,7 @@ const localizedSections = {
     storyText:'ServiceHub, அருகிலுள்ள திறமையான சுயாதீன சேவை வழங்குநர்களைக் கண்டறிய மக்களுக்கு உதவ உருவாக்கப்படுகிறது; குறிப்பாக இணையத்தில் இல்லாதவர்களுக்கு. ஹரியானாவின் குருகிராமில் தொடங்குகிறோம்.',
     missionText:'உள்ளூர் சேவை வழங்குநர்களைக் கண்டறிவதை எளிதாகவும் அணுகக்கூடியதாகவும் மாற்றுதல்.',visionText:'உள்ளூர் சேவை வழங்குநர்களைக் கண்டறிந்து தொடர்புகொள்ள நம்பகமான இடம்.',
     step1:'உங்கள் தேவையைச் சொல்லுங்கள்',step1Text:'சேவையைத் தேடுங்கள் அல்லது வகைகளைப் பாருங்கள்.',step2:'உள்ளூர் சேவையைத் தேர்ந்தெடுங்கள்',step2Text:'சேவை, பகுதி மற்றும் கிடைக்கும் நிலையைப் பாருங்கள்.',step3:'நம்பிக்கையுடன் தொடர்புகொள்ளுங்கள்',step3Text:'வழங்குநரின் அனுமதி இருந்தால் மட்டுமே தொடர்பு விவரங்கள் காட்டப்படும்.',
-    reviewsText:'கருத்துகளைப் படிக்க வழங்குநரின் சுயவிவரத்தைத் திறக்கவும். மாதிரி எடுத்துக்காட்டுகள் குறிக்கப்பட்டுள்ளன; உண்மையான கருத்துகள் மதிப்பாய்வுக்குப் பிறகு காட்டப்படும்.',
+    reviewsText:'இங்கே கருத்துகளைப் படிக்கவும் அல்லது கீழே மதிப்புரை எழுதவும். மாதிரி எடுத்துக்காட்டுகள் குறிக்கப்பட்டுள்ளன; உண்மையான கருத்துகள் ஒப்புதலுக்குப் பிறகு காட்டப்படும்.',
     freeText:'உங்கள் உள்ளூர் சேவையை இலவசமாகப் பதிவு செய்யுங்கள். எதிர்கால உள்ளூர் விளம்பரங்களும் வணிக ஒத்துழைப்புகளும் தளத்திற்கு ஆதரவளிக்கலாம்.',
     faqTitle:'உங்கள் கேள்விகளுக்கான பதில்கள்',faq1:'இங்கு காட்டப்படும் வழங்குநர்கள் உண்மையானவர்களா?',faq1a:'சில தொடக்க சுயவிவரங்கள் எடுத்துக்காட்டுகள்; உண்மையான பதிவுகள் அல்ல. குழு சரிபார்த்த பிறகே பட்டியல் மதிப்பாய்வு செய்யப்பட்டதாகக் குறிக்கப்படும்.',
     faq2:'தொலைபேசி எண் தெரியுமா?',faq2a:'வழங்குநரின் வெளிப்படையான அனுமதியுடன் மட்டுமே. டெமோ சுயவிவரங்களில் உண்மையான விவரங்களுக்கு பதிலாக தெளிவாகக் குறிக்கப்பட்ட செயல்படாத மாதிரிகள் காட்டப்படும்.',
@@ -819,7 +903,7 @@ const localizedSections = {
     storyText:'ServiceHub, ముఖ్యంగా ఆన్‌లైన్‌లో లేని నైపుణ్యం కలిగిన స్వతంత్ర స్థానిక సేవా ప్రదాతలను ప్రజలు కనుగొనడంలో సహాయపడేందుకు రూపొందుతోంది. హర్యానాలోని గురుగ్రామ్‌లో ప్రారంభిస్తున్నాం.',
     missionText:'స్థానిక సేవా ప్రదాతలను కనుగొనడం సులభంగా, అందరికీ అందుబాటులో ఉండేలా చేయడం.',visionText:'స్థానిక సేవా ప్రదాతలను కనుగొని సంప్రదించడానికి విశ్వసనీయమైన వేదిక.',
     step1:'మీ అవసరాన్ని తెలియజేయండి',step1Text:'సేవను వెతకండి లేదా విభాగాలను చూడండి.',step2:'స్థానిక ప్రదాతను ఎంచుకోండి',step2Text:'సేవ, ప్రాంతం మరియు లభ్యతను చూడండి.',step3:'నమ్మకంగా సంప్రదించండి',step3Text:'ప్రదాత స్పష్టంగా అనుమతించినప్పుడే సంప్రదింపు వివరాలు కనిపిస్తాయి.',
-    reviewsText:'అభిప్రాయాన్ని చదవడానికి ప్రదాత ప్రొఫైల్ తెరవండి. డెమో ఉదాహరణలు గుర్తించబడ్డాయి; నిజమైన అభిప్రాయం సమీక్ష తర్వాత కనిపిస్తుంది.',
+    reviewsText:'ఇక్కడ అభిప్రాయాన్ని చదవండి లేదా కింద సమీక్ష రాయండి. డెమో ఉదాహరణలు గుర్తించబడ్డాయి; నిజమైన అభిప్రాయం ఆమోదం తర్వాత కనిపిస్తుంది.',
     freeText:'మీ స్థానిక సేవను ఉచితంగా నమోదు చేయండి. భవిష్యత్తులో స్థానిక ప్రకటనలు మరియు వ్యాపార సహకారాలు వేదికకు మద్దతు ఇవ్వవచ్చు.',
     faqTitle:'మీ ప్రశ్నలకు సమాధానాలు',faq1:'ఇక్కడి సేవా ప్రదాతలు నిజమైనవారా?',faq1a:'ప్రారంభంలో ఉన్న కొన్ని ప్రొఫైళ్లు ఉదాహరణలు మాత్రమే, నిజమైన నమోదు కాదు. బృందం సమీక్షించిన తర్వాతే జాబితాను సమీక్షించబడిందని సూచిస్తాం.',
     faq2:'ఫోన్ నంబర్ కనిపిస్తుందా?',faq2a:'సేవా ప్రదాత స్పష్టంగా అనుమతించినప్పుడు మాత్రమే. డెమో ప్రొఫైళ్లలో నిజమైన వివరాలకు బదులుగా గుర్తించబడిన పనిచేయని నమూనాలు ఉంటాయి.',
@@ -1120,11 +1204,18 @@ const additionalSampleDetails = [
 const sampleDemoFeedback = [
   {id:'sample-review-demo-1', vendorId:'demo-1', name:'Demo example', rating:5, comment:'Sample only: the repair was finished quickly and the shoes looked neat.', sample:true},
   {id:'sample-review-demo-2', vendorId:'demo-2', name:'Demo example', rating:4, comment:'Sample only: the alteration fit well and was ready when expected.', sample:true},
+  {id:'sample-review-demo-3', vendorId:'demo-3', name:'Demo example', rating:5, comment:'Sample only: the zipper repair was explained clearly.', sample:true},
+  {id:'sample-review-demo-6', vendorId:'demo-6', name:'Demo example', rating:4, comment:'Sample only: the service details and timing were easy to understand.', sample:true},
+  {id:'sample-review-demo-7', vendorId:'demo-7', name:'Demo example', rating:5, comment:'Sample only: the lock service information was helpful.', sample:true},
   {id:'sample-review-demo-25', vendorId:'demo-25', name:'Demo example', rating:5, comment:'Sample only: the electrician explained the repair clearly.', sample:true},
 ]
 const initialVendors = [...seedVendors, ...additionalSampleDetails].map(vendor => ({
   ...vendor,
   reviews:[...vendor.reviews, ...sampleDemoFeedback.filter(review => review.vendorId === vendor.id)],
+}))
+const sampleFeedbackEntries = sampleDemoFeedback.map(review => ({
+  ...review,
+  vendorName:initialVendors.find(vendor => vendor.id === review.vendorId)?.name || '',
 }))
 const addedSampleVendors = [
   ...seedVendors.filter(v => Number(v.id.replace('demo-', '')) > 24),
@@ -1159,11 +1250,12 @@ function ListenButton({label, onClick, className = ''}) {
 
 function VendorFeedback({
   vendor, reviews, loading, submitting, name, rating, comment, error,
-  onNameChange, onRatingChange, onCommentChange, onSubmit, t, copy,
+  onNameChange, onRatingChange, onCommentChange, onSubmit, onDemoFeedback, t, copy,
 }) {
   return <section className="vendor-feedback" aria-label={t('reviews')}>
     <h3>{t('reviews')}</h3>
     {vendor.demo && <p className="feedback-demo-note">{copy.demo}</p>}
+    {vendor.demo && <a className="feedback-demo-cta" href="#reviews" onClick={onDemoFeedback}>{copy.demoCta || feedbackCopy.en.demoCta}</a>}
     {loading && <p role="status">{copy.loading}</p>}
     {error && <p className="feedback-error" role="alert">{error}</p>}
     {!loading && !error && reviews.length === 0 && <p className="feedback-empty">{copy.empty}</p>}
@@ -1221,6 +1313,22 @@ function App() {
   const [feedbackLoading, setFeedbackLoading] = useState(false)
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false)
   const [feedbackError, setFeedbackError] = useState('')
+  const [communityReviews, setCommunityReviews] = useState(sampleFeedbackEntries)
+  const [communityFeedbackVendor, setCommunityFeedbackVendor] = useState('')
+  const [communityFeedbackName, setCommunityFeedbackName] = useState('')
+  const [communityFeedbackRating, setCommunityFeedbackRating] = useState(5)
+  const [communityFeedbackComment, setCommunityFeedbackComment] = useState('')
+  const [communityFeedbackLoading, setCommunityFeedbackLoading] = useState(false)
+  const [communityFeedbackError, setCommunityFeedbackError] = useState('')
+  const [communityFeedbackSubmitting, setCommunityFeedbackSubmitting] = useState(false)
+  const [complaintName, setComplaintName] = useState('')
+  const [complaintContact, setComplaintContact] = useState('')
+  const [complaintVendor, setComplaintVendor] = useState('')
+  const [complaintMessage, setComplaintMessage] = useState('')
+  const [complaintError, setComplaintError] = useState('')
+  const [complaintSubmitting, setComplaintSubmitting] = useState(false)
+  const [complaints, setComplaints] = useState([])
+  const [pendingFeedback, setPendingFeedback] = useState([])
   const [showFavourites, setShowFavourites] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
   const [notice, setNotice] = useState('')
@@ -1239,8 +1347,10 @@ function App() {
   const t = key => words[language]?.[key] || words.en[key] || key
   const gps = gpsCopy[language] || gpsCopy.en
   const feedbackText = feedbackCopy[language] || feedbackCopy.en
+  const community = communityCopy[language] || communityCopy.en
   const allCategories = [...categories, ...customCategories]
   const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
+  const approvedProviders = vendors.filter(vendor => !vendor.demo && vendor.status === 'approved' && !vendor.blocked)
   const categoryName = id => {
     const category = allCategories.find(item => item[0] === id)
     if (!category) return id
@@ -1299,7 +1409,7 @@ function App() {
             user_latitude:userLocation.latitude,
             user_longitude:userLocation.longitude,
           })
-          : supabase.from(isAdmin ? 'vendors' : 'vendor_directory')
+          : supabase.from(isAdmin && mode === 'admin' ? 'vendors' : 'vendor_directory')
             .select('*')
             .order('created_at', {ascending:false})
         const response = await request
@@ -1338,7 +1448,7 @@ function App() {
     }
     loadListings()
     return () => { active = false }
-  }, [isAdmin, dataRevision, userLocation])
+  }, [isAdmin, dataRevision, userLocation, mode])
   useEffect(() => {
     setFeedbackName('')
     setFeedbackRating(5)
@@ -1384,6 +1494,59 @@ function App() {
     return () => { active = false }
   }, [selected?.id, selected?.demo, dataRevision, language])
   useEffect(() => {
+    if (!supabase) {
+      setCommunityReviews(sampleFeedbackEntries)
+      setCommunityFeedbackLoading(false)
+      return undefined
+    }
+
+    let active = true
+    setCommunityFeedbackLoading(true)
+    supabase.from('vendor_feedback_directory')
+      .select('*')
+      .order('created_at', {ascending:false})
+      .limit(40)
+      .then(({data, error}) => {
+        if (!active) return
+        if (error) {
+          console.error('Unable to load community feedback', error)
+          setCommunityFeedbackError(community.feedbackLoadError)
+          setCommunityReviews(sampleFeedbackEntries)
+        } else {
+          setCommunityFeedbackError('')
+          setCommunityReviews([
+            ...sampleFeedbackEntries,
+            ...(data || []).map(row => ({
+              id:row.id,
+              vendorId:row.vendor_id,
+              vendorName:row.vendor_name || '',
+              name:row.reviewer_name || '',
+              rating:row.rating,
+              comment:row.comment,
+              createdAt:row.created_at,
+              sample:false,
+            })),
+          ])
+        }
+        setCommunityFeedbackLoading(false)
+      })
+      .catch(error => {
+        if (!active) return
+        console.error('Unable to load community feedback', error)
+        setCommunityFeedbackError(community.feedbackLoadError)
+        setCommunityReviews(sampleFeedbackEntries)
+        setCommunityFeedbackLoading(false)
+      })
+    return () => { active = false }
+  }, [dataRevision, language])
+  useEffect(() => {
+    if (approvedProviders.length && !approvedProviders.some(vendor => vendor.id === communityFeedbackVendor)) {
+      setCommunityFeedbackVendor(approvedProviders[0].id)
+    } else if (!approvedProviders.length && communityFeedbackVendor) {
+      setCommunityFeedbackVendor('')
+    }
+  }, [vendors, communityFeedbackVendor])
+  useEffect(() => {
     if (!supabase) return undefined
     let active = true
     supabase.from('service_categories').select('*').order('label').then(({data, error}) => {
@@ -1412,10 +1575,78 @@ function App() {
       } else {
         setReports((data || []).map(row => ({
           id:row.id, vendorId:row.vendor_id, vendorName:row.vendor_name,
-          reason:row.reason, createdAt:row.created_at,
+          reason:row.reason, status:row.status, createdAt:row.created_at,
         })))
       }
     })
+    return () => { active = false }
+  }, [isAdmin, dataRevision])
+  useEffect(() => {
+    if (!supabase || !isAdmin) {
+      setComplaints([])
+      return undefined
+    }
+
+    let active = true
+    supabase.from('service_complaints')
+      .select('*')
+      .order('created_at', {ascending:false})
+      .then(({data, error}) => {
+        if (!active) return
+        if (error) {
+          console.error('Unable to load private complaints', error)
+          setBackendError('Private complaints could not be loaded.')
+        } else {
+          setComplaints((data || []).map(row => ({
+            id:row.id,
+            name:row.name || '',
+            contact:row.contact || '',
+            vendorName:row.vendor_name || '',
+            message:row.message,
+            status:row.status,
+            createdAt:row.created_at,
+          })))
+        }
+      })
+      .catch(error => {
+        if (!active) return
+        console.error('Unable to load private complaints', error)
+        setBackendError('Private complaints could not be loaded.')
+      })
+    return () => { active = false }
+  }, [isAdmin, dataRevision])
+  useEffect(() => {
+    if (!supabase || !isAdmin) {
+      setPendingFeedback([])
+      return undefined
+    }
+
+    let active = true
+    supabase.from('vendor_feedback')
+      .select('*')
+      .eq('status', 'pending')
+      .order('created_at', {ascending:false})
+      .then(({data, error}) => {
+        if (!active) return
+        if (error) {
+          console.error('Unable to load pending feedback', error)
+          setBackendError('Pending feedback could not be loaded.')
+        } else {
+          setPendingFeedback((data || []).map(row => ({
+            id:row.id,
+            vendorId:row.vendor_id,
+            name:row.reviewer_name || '',
+            rating:row.rating,
+            comment:row.comment,
+            createdAt:row.created_at,
+          })))
+        }
+      })
+      .catch(error => {
+        if (!active) return
+        console.error('Unable to load pending feedback', error)
+        setBackendError('Pending feedback could not be loaded.')
+      })
     return () => { active = false }
   }, [isAdmin, dataRevision])
 
@@ -1575,6 +1806,22 @@ function App() {
     supabase?.from('listing_reports').update({status:'resolved'}).eq('id', id).select('id'),
     'Report marked as resolved.',
   )
+  const toggleVendorBlock = id => {
+    const vendor = vendors.find(item => item.id === id)
+    if (!vendor) return
+    performAdminAction(
+      supabase?.from('vendors').update({blocked:!vendor.blocked}).eq('id', id).select('id'),
+      vendor.blocked ? 'Vendor profile unblocked.' : 'Vendor profile blocked.',
+    )
+  }
+  const resolveComplaint = id => performAdminAction(
+    supabase?.from('service_complaints').update({status:'resolved'}).eq('id', id).select('id'),
+    'Complaint marked as resolved.',
+  )
+  const moderateFeedback = (id, status) => performAdminAction(
+    supabase?.from('vendor_feedback').update({status}).eq('id', id).select('id'),
+    status === 'approved' ? 'Feedback approved and published.' : 'Feedback rejected.',
+  )
   const addCategory = async event => {
     event.preventDefault()
     const name = newCategoryName.trim()
@@ -1605,6 +1852,7 @@ function App() {
         return
       }
       setAdminPassword('')
+      setAdminUser(data.user)
       setMode('admin')
     } catch (error) {
       console.error('Admin sign-in failed', error)
@@ -1679,6 +1927,65 @@ function App() {
       setFeedbackSubmitting(false)
     }
   }
+  const submitCommunityFeedback = async event => {
+    event.preventDefault()
+    if (!supabase || !approvedProviders.some(vendor => vendor.id === communityFeedbackVendor)) {
+      setCommunityFeedbackError(community.noProviders)
+      return
+    }
+
+    setCommunityFeedbackSubmitting(true)
+    setCommunityFeedbackError('')
+    try {
+      const {error} = await supabase.from('vendor_feedback').insert({
+        vendor_id:communityFeedbackVendor,
+        reviewer_name:communityFeedbackName.trim() || null,
+        rating:Number(communityFeedbackRating),
+        comment:communityFeedbackComment.trim(),
+      })
+      if (error) throw error
+      setCommunityFeedbackName('')
+      setCommunityFeedbackRating(5)
+      setCommunityFeedbackComment('')
+      announce(community.feedbackPending)
+    } catch (error) {
+      console.error('Unable to submit community feedback', error)
+      setCommunityFeedbackError(feedbackText.saveError)
+    } finally {
+      setCommunityFeedbackSubmitting(false)
+    }
+  }
+  const submitComplaint = async event => {
+    event.preventDefault()
+    if (!supabase) {
+      setComplaintError(community.complaintError)
+      return
+    }
+
+    const vendor = approvedProviders.find(item => item.id === complaintVendor)
+    setComplaintSubmitting(true)
+    setComplaintError('')
+    try {
+      const {error} = await supabase.from('service_complaints').insert({
+        name:complaintName.trim() || null,
+        contact:complaintContact.trim() || null,
+        vendor_id:vendor?.id || null,
+        vendor_name:vendor?.name || null,
+        message:complaintMessage.trim(),
+      })
+      if (error) throw error
+      setComplaintName('')
+      setComplaintContact('')
+      setComplaintVendor('')
+      setComplaintMessage('')
+      announce(community.complaintSuccess)
+    } catch (error) {
+      console.error('Unable to submit private complaint', error)
+      setComplaintError(community.complaintError)
+    } finally {
+      setComplaintSubmitting(false)
+    }
+  }
   const speakPage = () => {
     const main = document.querySelector('main')
     if (!main) return
@@ -1704,6 +2011,121 @@ function App() {
     setSpeechActive(false)
     setSpeechPaused(false)
   }
+  const renderAdminPage = () => (
+    <main className="admin-page">
+      <button className="back-link" onClick={() => setMode('home')}>← {t('home')}</button>
+      <div className="section-container">
+        {!authReady
+          ? <p className="empty-admin">{community.adminLoading}</p>
+          : !isAdmin
+            ? <div className="admin-auth">
+              <div className="section-heading">
+                <span className="eyebrow">{t('admin')}</span>
+                <h1>{t('adminLogin')}</h1>
+                <p>{community.adminDescription}</p>
+              </div>
+              {supabase
+                ? <form className="form-card" onSubmit={signInAdmin}>
+                  <label>{t('email')}<input type="email" autoComplete="username" required value={adminEmail} onChange={event => setAdminEmail(event.target.value)}/></label>
+                  <label>{t('password')}<input type="password" autoComplete="current-password" required value={adminPassword} onChange={event => setAdminPassword(event.target.value)}/></label>
+                  <button className="button button-primary" type="submit" disabled={adminBusy}>{t('signIn')}</button>
+                </form>
+                : <p className="backend-setup-note">{community.adminUnavailable}</p>}
+            </div>
+            : <>
+              <div className="admin-dashboard-heading">
+                <div className="section-heading">
+                  <span className="eyebrow"><ShieldCheck size={14}/>{t('admin')}</span>
+                  <h1>{community.adminTitle}</h1>
+                  <p>{community.adminDescription}</p>
+                </div>
+                <button className="button button-secondary" onClick={signOutAdmin} disabled={adminBusy}>{t('signOut')}</button>
+              </div>
+
+              <section className="admin-panel">
+                <h2>{community.adminListings}</h2>
+                <div className="admin-list">
+                  {vendors.filter(vendor => !vendor.demo).length
+                    ? vendors.filter(vendor => !vendor.demo).map(vendor => (
+                      <article className="admin-row" key={vendor.id}>
+                        <div className="admin-vendor-icon">{allCategories.find(item => item[0] === vendor.categoryId)?.[2] || <Store size={20}/>}</div>
+                        <div className="admin-vendor-main">
+                          <b>{vendor.name}</b>
+                          <span>{vendor.locality} · {vendor.status || 'approved'}{vendor.blocked ? ` · ${community.blockedLabel}` : ''}</span>
+                        </div>
+                        <div className="admin-row-actions">
+                          {vendor.status !== 'approved' && <button className="reviewed-button" onClick={() => markVendorReviewed(vendor.id)} disabled={adminBusy}>{community.approve}</button>}
+                          <button className="admin-toggle" onClick={() => toggleAvailability(vendor.id)} disabled={adminBusy}>{vendor.available ? t('available') : t('unavailable')}</button>
+                          <button className="admin-toggle" onClick={() => toggleVendorBlock(vendor.id)} disabled={adminBusy}>{vendor.blocked ? community.unblock : community.block}</button>
+                          <button className="admin-toggle danger" onClick={() => {if (window.confirm(community.deleteConfirm)) deleteVendor(vendor.id)}} disabled={adminBusy}>{t('delete')}</button>
+                        </div>
+                      </article>
+                    ))
+                    : <div className="empty-admin">{community.noAdminListings}</div>}
+                </div>
+              </section>
+
+              <section className="admin-panel">
+                <h2>{community.adminComplaints}</h2>
+                <div className="admin-list">
+                  {complaints.length
+                    ? complaints.map(complaint => (
+                      <article className="admin-row admin-message-row" key={complaint.id}>
+                        <div className="admin-vendor-main">
+                          <b>{complaint.vendorName || community.optionalProvider}</b>
+                          <span>{complaint.name || community.customer} {complaint.contact && `· ${complaint.contact}`}</span>
+                          <p>{complaint.message}</p>
+                        </div>
+                        {complaint.status === 'pending'
+                          ? <button className="admin-toggle" onClick={() => resolveComplaint(complaint.id)} disabled={adminBusy}>{community.resolve}</button>
+                          : <span className="status-pill">{community.resolved}</span>}
+                      </article>
+                    ))
+                    : <div className="empty-admin">{community.noAdminComplaints}</div>}
+                </div>
+              </section>
+
+              <section className="admin-panel">
+                <h2>{community.adminReports}</h2>
+                <div className="admin-list">
+                  {reports.length
+                    ? reports.map(report => (
+                      <article className="admin-row" key={report.id}>
+                        <div className="admin-vendor-main">
+                          <b>{report.vendorName}</b>
+                          <span>{report.reason} · {report.status}</span>
+                        </div>
+                        {report.status === 'pending' && <button className="admin-toggle" onClick={() => resolveReport(report.id)} disabled={adminBusy}>{community.resolve}</button>}
+                      </article>
+                    ))
+                    : <div className="empty-admin">{community.noAdminReports}</div>}
+                </div>
+              </section>
+
+              <section className="admin-panel">
+                <h2>{community.adminFeedback}</h2>
+                <div className="admin-list">
+                  {pendingFeedback.length
+                    ? pendingFeedback.map(entry => (
+                      <article className="admin-row admin-message-row" key={entry.id}>
+                        <div className="admin-vendor-main">
+                          <b>{vendors.find(vendor => vendor.id === entry.vendorId)?.name || community.adminListings}</b>
+                          <span>{entry.name || community.customer} · {entry.rating} / 5</span>
+                          <p>{entry.comment}</p>
+                        </div>
+                        <div className="admin-row-actions">
+                          <button className="reviewed-button" onClick={() => moderateFeedback(entry.id, 'approved')} disabled={adminBusy}>{community.approve}</button>
+                          <button className="admin-toggle danger" onClick={() => moderateFeedback(entry.id, 'rejected')} disabled={adminBusy}>{community.reject}</button>
+                        </div>
+                      </article>
+                    ))
+                    : <div className="empty-admin">{community.noPendingFeedback}</div>}
+                </div>
+              </section>
+            </>}
+      </div>
+    </main>
+  )
 
   return <div className="app-shell">
     <header className="topbar">
@@ -1720,6 +2142,7 @@ function App() {
         <a href="#faq" onClick={() => setMobileMenu(false)}>{t('faq')}</a>
         <a href="#reviews" onClick={() => setMobileMenu(false)}>{t('reviews')}</a>
         <a href="#story" onClick={() => setMobileMenu(false)}>{t('story')}</a>
+        <a href="#admin" onClick={event => {event.preventDefault();setMobileMenu(false);setMode('admin')}}>{t('admin')}</a>
       </nav>
       <div className="top-controls">
         <button className="icon-control listen-control" onClick={speakPage} title={t('listen')}><Volume2 size={17}/><span>{t('listen')}</span></button>
@@ -1732,7 +2155,7 @@ function App() {
 
     {backendError && <div className="backend-alert" role="alert">{backendError}</div>}
 
-    {mode === 'register' && vendorForm ? <main className="register-page">
+    {mode === 'admin' ? renderAdminPage() : mode === 'register' && vendorForm ? <main className="register-page">
       <button className="back-link" onClick={() => {setVendorForm(null);setMode('home')}}>← {t('find')}</button>
       <div className="register-layout">
         <div className="register-copy"><span className="eyebrow"><Sparkles size={14}/> {t('free')}</span><h1>{t('vendorForm')}</h1><p>{t('registerIntro')}</p><div className="consent-note"><ShieldCheck/><span>{t('hidden')}</span></div></div>
@@ -1812,7 +2235,80 @@ function App() {
 
       <section className="reviews-section section-container" id="reviews">
         <div className="section-heading centered reviews-heading"><span className="eyebrow">{t('reviews')}</span><h2>{t('reviewsTitle')}</h2><p>{t('reviewsText')}</p></div>
-        <div className="reviews-empty-state"><MessageCircle size={20}/><p>{feedbackText.profileHint}</p></div>
+        <div className="community-feedback-layout">
+          <div className="community-review-list" aria-live="polite">
+            <h3>{community.feedbackHeading}</h3>
+            {communityFeedbackLoading && <p role="status">{feedbackText.loading}</p>}
+            {communityFeedbackError && <p className="feedback-error" role="alert">{communityFeedbackError}</p>}
+            {communityReviews.length
+              ? communityReviews.map(review => (
+                <article className="community-review" key={review.id}>
+                  <div className="community-review-heading">
+                    <strong>{review.vendorName}</strong>
+                    <span className="feedback-stars" aria-label={`${review.rating} / 5`}>
+                      {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                    </span>
+                  </div>
+                  <span className="community-review-author">{review.name || feedbackText.customer}</span>
+                  <p>{review.comment}</p>
+                  {review.sample && <small className="feedback-sample-label">{feedbackText.sample}</small>}
+                </article>
+              ))
+              : <p className="feedback-empty">{community.noFeedback}</p>}
+          </div>
+          <div className="community-form-panel">
+            <h3>{community.feedbackHeading}</h3>
+            <p>{community.feedbackIntro}</p>
+            {approvedProviders.length
+              ? <form className="feedback-form" onSubmit={submitCommunityFeedback}>
+                <label>{community.chooseProvider}
+                  <select required value={communityFeedbackVendor} onChange={event => setCommunityFeedbackVendor(event.target.value)}>
+                    <option value="" disabled>{community.chooseProvider}</option>
+                    {approvedProviders.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.name} · {vendor.locality}</option>)}
+                  </select>
+                </label>
+                <label>{t('reviewName')}<input maxLength="80" value={communityFeedbackName} onChange={event => setCommunityFeedbackName(event.target.value)}/></label>
+                <small className="feedback-public-note">{feedbackText.publicNote}</small>
+                <label>{t('starLabel')}
+                  <select value={communityFeedbackRating} onChange={event => setCommunityFeedbackRating(Number(event.target.value))}>
+                    {[5, 4, 3, 2, 1].map(score => <option key={score} value={score}>{score} / 5</option>)}
+                  </select>
+                </label>
+                <label>{t('reviewPlaceholder')}<textarea required minLength="3" maxLength="600" rows="3" value={communityFeedbackComment} onChange={event => setCommunityFeedbackComment(event.target.value)}/></label>
+                {communityFeedbackError && <p className="feedback-error" role="alert">{communityFeedbackError}</p>}
+                <button className="button button-primary" type="submit" disabled={communityFeedbackSubmitting || !supabase}>
+                  {communityFeedbackSubmitting ? feedbackText.loading : t('submitReview')}
+                </button>
+                {!supabase && <p className="backend-setup-note">{t('backendSetup')}</p>}
+              </form>
+              : <p className="feedback-empty">{community.noProviders}</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="complaint-section section-container" id="complaint">
+        <div className="section-heading centered">
+          <span className="eyebrow">{community.complaintHeading}</span>
+          <h2>{community.complaintHeading}</h2>
+          <p>{community.complaintIntro}</p>
+        </div>
+        <form className="complaint-form form-card" onSubmit={submitComplaint}>
+          <label>{community.complaintName}<input maxLength="80" value={complaintName} onChange={event => setComplaintName(event.target.value)}/></label>
+          <label>{community.complaintContact}<input maxLength="254" value={complaintContact} onChange={event => setComplaintContact(event.target.value)}/></label>
+          <label>{community.complaintProvider}
+            <select value={complaintVendor} onChange={event => setComplaintVendor(event.target.value)}>
+              <option value="">{community.optionalProvider}</option>
+              {approvedProviders.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.name} · {vendor.locality}</option>)}
+            </select>
+          </label>
+          <label>{community.complaintMessage}<textarea required minLength="5" maxLength="1000" rows="4" value={complaintMessage} onChange={event => setComplaintMessage(event.target.value)}/></label>
+          {complaintError && <p className="feedback-error" role="alert">{complaintError}</p>}
+          {!supabase && <p className="backend-setup-note">{t('backendSetup')}</p>}
+          <p className="feedback-public-note">{community.complaintIntro}</p>
+          <button className="button button-primary" type="submit" disabled={complaintSubmitting || !supabase}>
+            {complaintSubmitting ? feedbackText.loading : community.sendComplaint}
+          </button>
+        </form>
       </section>
 
       <section className="founders-section" id="founders"><div className="section-container"><div className="section-heading centered"><span className="eyebrow">{t('foundersTitle')}</span><h2>{t('foundersSub')}</h2><ListenButton label={t('listen')} onClick={()=>speakSection('founders')}/></div><div className="founder-grid">{[['Ashu Chahal','AC'],['Shrishti Sharma','SS']].map(([name,initials])=><article className="founder-card" key={name}><div className="founder-photo"><span className="founder-monogram">{initials}</span></div><div className="founder-details"><span className="founder-role">{t('founderRole').toUpperCase()}</span><h3>{name}</h3><p>{t('tagline')}</p></div></article>)}</div></div></section>
@@ -1848,6 +2344,7 @@ function App() {
           onRatingChange={setFeedbackRating}
           onCommentChange={setFeedbackComment}
           onSubmit={submitVendorFeedback}
+          onDemoFeedback={() => setSelected(null)}
           t={t}
           copy={feedbackText}
         />

@@ -32,6 +32,7 @@ export const vendorFromRow = row => {
     serviceLongitude: row.service_longitude ?? null,
     serviceLocationConsent: Boolean(row.service_location_consent),
     available: row.available,
+    blocked: Boolean(row.blocked),
     demo: false,
     contact: row.contact || '',
     contactConsent: row.contact_consent,

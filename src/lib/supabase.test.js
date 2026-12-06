@@ -72,14 +72,14 @@ test('database records map into vendor and category entries', () => {
   assert.deepEqual(vendorFromRow({
     id:'uuid', name:'Repair Shop', category_id:'repair', locality:'Sector 29',
     address:'Market road', hours:'9 AM–5 PM', description:'Repairs',
-    available:true, contact:null, contact_consent:false, consent:true,
+    available:true, blocked:false, contact:null, contact_consent:false, consent:true,
     verified:false, status:'approved', photo:null,
   }), {
     id:'uuid', name:'Repair Shop', categoryId:'repair', locality:'Sector 29',
     address:'Market road', hours:'9 AM–5 PM', description:'Repairs',
     distance:'', distanceKm:null, serviceLatitude:null, serviceLongitude:null,
     serviceLocationConsent:false, available:true, demo:false, contact:'',
-    contactConsent:false, consent:true, verified:false, status:'approved',
+    contactConsent:false, consent:true, verified:false, status:'approved', blocked:false,
     photo:'', reviews:[],
   })
 })
@@ -96,4 +96,8 @@ test('nearby directory rows expose the calculated distance, not vendor coordinat
   assert.equal(vendor.distanceKm, 1.26)
   assert.equal(vendor.serviceLatitude, null)
   assert.equal(vendor.serviceLongitude, null)
+})
+
+test('admin vendor rows preserve the profile block state', () => {
+  assert.equal(vendorFromRow({blocked:true}).blocked, true)
 })

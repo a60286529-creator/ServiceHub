@@ -490,3 +490,29 @@ body, button, input, textarea, select { font-family: 'Roboto', 'DM Sans', system
   .hero-image-frame::after { background: linear-gradient(90deg, rgba(0,42,30,.72), rgba(0,66,44,.29) 56%, rgba(0,40,28,.08)); }
 }
 .feedback-public-note { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.feedback-demo-cta { justify-self: start; color: var(--purple); font-size: 10px; font-weight: 700; }
+.community-feedback-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: start; }
+.community-review-list, .community-form-panel, .admin-panel { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.community-review-list h3, .community-form-panel h3, .admin-panel h2 { margin: 0; color: var(--ink); font: 700 15px 'Manrope'; }
+.community-form-panel > p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.community-review { display: grid; gap: 5px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.community-review-heading { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.community-review-heading strong, .community-review-author { color: var(--ink); font-size: 10px; }
+.community-review-author { color: var(--muted); font-size: 9px; }
+.community-review > p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.complaint-section { padding-top: 40px; padding-bottom: 65px; }
+.complaint-form { width: min(660px, 100%); margin: 0 auto; }
+.admin-dashboard-heading { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 22px; }
+.admin-dashboard-heading .section-heading { margin: 0; }
+.admin-panel { margin-top: 18px; }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+.admin-message-row { align-items: flex-start; }
+.admin-message-row p { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.status-pill { flex: none; padding: 6px 9px; border-radius: 20px; color: #248367; background: #eaf8f1; font-size: 9px; font-weight: 700; }
+@media (max-width: 760px) {
+  .community-feedback-layout { grid-template-columns: 1fr; }
+  .admin-dashboard-heading { flex-direction: column; }
+  .admin-row { align-items: stretch; flex-wrap: wrap; }
+  .admin-row-actions { justify-content: flex-start; width: 100%; }
+}
+:root[data-theme='dark'] .status-pill { color: #b4edcf; background: #1f4539; }
