@@ -155,6 +155,10 @@ const words = {
     admin:'Admin', adminTitle:'Listing management', adminText:'Manage shared listings, applications, service categories and customer reports.',
     backendSetup:'Shared services are not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the deployment settings, then redeploy.',
     adminLogin:'Admin sign in', email:'Email', password:'Password', signIn:'Sign in', signOut:'Sign out',
+    passwordResetTitle:'Set a new password', passwordResetInstructions:'Choose a new password for your ServiceHub admin account.',
+    newPassword:'New password', confirmNewPassword:'Confirm new password', passwordMismatch:'The passwords do not match.',
+    passwordResetSubmit:'Save new password', passwordResetFailed:'Could not update the password. Please try again.',
+    passwordResetSuccess:'Password updated. You can now use it to sign in.',
     authLoading:'Checking your admin session…', adminOnly:'Admin access is required for this dashboard.',
     pendingApplications:'Pending review', pendingLabel:'Pending review', refresh:'Refresh listings',
     setupRequired:'Connect the shared database before submitting a vendor application.',
@@ -218,6 +222,10 @@ const words = {
     submitVendor:'पंजीकरण भेजें', registered:'इस डिवाइस पर पंजीकरण सहेजा गया।',
     registerIntro:'स्थानीय सेवा की लिस्टिंग जोड़ें। पंजीकरण मुफ़्त है। एडमिन की मंज़ूरी तक नई जानकारी निजी रहती है।',
     admin:'एडमिन', adminTitle:'लिस्टिंग प्रबंधन', adminText:'साझा लिस्टिंग, आवेदन, सेवा श्रेणियां और ग्राहक रिपोर्ट प्रबंधित करें।',
+    passwordResetTitle:'नया पासवर्ड बनाएं', passwordResetInstructions:'अपने ServiceHub एडमिन खाते के लिए नया पासवर्ड चुनें।',
+    newPassword:'नया पासवर्ड', confirmNewPassword:'नया पासवर्ड फिर से लिखें', passwordMismatch:'दोनों पासवर्ड मेल नहीं खाते।',
+    passwordResetSubmit:'नया पासवर्ड सेव करें', passwordResetFailed:'पासवर्ड अपडेट नहीं हुआ। फिर कोशिश करें।',
+    passwordResetSuccess:'पासवर्ड अपडेट हो गया। अब इससे साइन इन कर सकते हैं।',
     addVendor:'सेवा जोड़ें', edit:'बदलें', delete:'हटाएं', verify:'समीक्षित करें', reviewed:'समीक्षित',     featured:'विशेष',
     vendorCount:'लिस्टिंग', noneAdded:'इस डिवाइस पर अभी कोई वास्तविक पंजीकरण नहीं है।',
     profile:'सेवा प्रदाता प्रोफ़ाइल', close:'बंद करें', report:'गलत जानकारी रिपोर्ट करें', reportSent:'रिपोर्ट समीक्षा के लिए दर्ज हुई।',
@@ -1379,6 +1387,11 @@ function App() {
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [recoveryPassword, setRecoveryPassword] = useState('')
+  const [recoveryPasswordConfirm, setRecoveryPasswordConfirm] = useState('')
+  const [recoveryError, setRecoveryError] = useState('')
+  const [recoveryBusy, setRecoveryBusy] = useState(false)
   const [backendError, setBackendError] = useState('')
   const [dataRevision, setDataRevision] = useState(0)
   const [adminBusy, setAdminBusy] = useState(false)
@@ -1426,7 +1439,8 @@ function App() {
       }
       setAuthReady(true)
     })
-    const {data: {subscription}} = supabase.auth.onAuthStateChange((_event, session) => {
+    const {data: {subscription}} = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
       setAdminUser(session?.user || null)
       setAuthReady(true)
     })
@@ -1905,6 +1919,32 @@ function App() {
     supabase?.from('service_categories').delete().eq('id', id).select('id'),
     'Service category deleted.',
   )
+  const updateRecoveredPassword = async event => {
+    event.preventDefault()
+    if (!supabase) return
+    if (recoveryPassword !== recoveryPasswordConfirm) {
+      setRecoveryError(t('passwordMismatch'))
+      return
+    }
+
+    setRecoveryBusy(true)
+    setRecoveryError('')
+    try {
+      const {data, error} = await supabase.auth.updateUser({password:recoveryPassword})
+      if (error) throw error
+      setRecoveryPassword('')
+      setRecoveryPasswordConfirm('')
+      setPasswordRecovery(false)
+      setAdminUser(data.user)
+      setMode('admin')
+      announce(t('passwordResetSuccess'))
+    } catch (error) {
+      console.error('Unable to update recovered admin password', error)
+      setRecoveryError(t('passwordResetFailed'))
+    } finally {
+      setRecoveryBusy(false)
+    }
+  }
   const signInAdmin = async event => {
     event.preventDefault()
     if (!supabase) { announce('Shared admin access is not configured yet.'); return }
@@ -2429,6 +2469,20 @@ function App() {
         />
         <div className="modal-actions">{selected.demo?<div className="demo-contact"><span><Phone size={14} aria-hidden="true"/>{demoContactDetails.phone}</span><span><Mail size={14} aria-hidden="true"/>{demoContactDetails.email}</span><small>{t('demoContactNotice')}</small></div>:selected.contactConsent&&selected.contact?<a className="button button-primary" href={`tel:${selected.contact}`}><Phone size={16}/>{t('call')}</a>:<span className="contact-hidden"><EyeOff size={15}/>{t('hidden')}</span>}<button className="report-link" onClick={()=>reportListing(selected)}>{t('report')}</button></div>
         <div className="modal-disclosure"><span className="demo-badge">{selected.demo?t('sampleDisclosure'):selected.verified?t('reviewed'):t('reviewPending')}</span></div>
+      </section>
+    </div>}
+    {passwordRecovery&&<div className="modal-backdrop">
+      <section className="vendor-modal" role="dialog" aria-modal="true" aria-labelledby="password-reset-heading">
+        <div className="section-heading centered">
+          <h2 id="password-reset-heading">{t('passwordResetTitle')}</h2>
+          <p>{t('passwordResetInstructions')}</p>
+        </div>
+        <form className="form-card" onSubmit={updateRecoveredPassword}>
+          <label>{t('newPassword')}<input type="password" autoComplete="new-password" minLength="8" required value={recoveryPassword} onChange={event=>setRecoveryPassword(event.target.value)}/></label>
+          <label>{t('confirmNewPassword')}<input type="password" autoComplete="new-password" minLength="8" required value={recoveryPasswordConfirm} onChange={event=>setRecoveryPasswordConfirm(event.target.value)}/></label>
+          {recoveryError&&<p className="feedback-error" role="alert">{recoveryError}</p>}
+          <button className="button button-primary" type="submit" disabled={recoveryBusy}>{t('passwordResetSubmit')}</button>
+        </form>
       </section>
     </div>}
     {notice&&<div className="toast" role="status"><Check size={17}/>{notice}</div>}

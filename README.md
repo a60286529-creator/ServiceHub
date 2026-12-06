@@ -37,6 +37,7 @@ npm run dev
    The database has one owner slot, and only its account can pass the admin check. RLS enforces this for every admin read and write; normal users cannot read or change the owner record. To transfer ownership, update the owner slot in the trusted Supabase SQL Editor.
 3. Copy `.env.example` to `.env.local` for local development and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the Supabase project URL and public anon key. These browser values are protected by row-level security; never put the Supabase service-role key in the frontend.
 4. For GitHub Pages builds, add repository **Actions variables** named `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The deploy workflow injects them at build time.
+5. In Supabase **Authentication → URL Configuration**, set the **Site URL** to `https://a60286529-creator.github.io/ServiceHub/`. This ensures account recovery links return to ServiceHub instead of the default localhost URL.
 
 The migrations expose only approved, unblocked vendor records through `vendor_directory`. Pending applications, listing reports and private complaints are visible only to the single owner account. New submissions require vendor consent, default to pending, and do not expose contact details unless contact-display consent was given. Admin data access and writes are enforced by Supabase RLS as well as the UI. The Admin link opens a sign-in page; only the account in `servicehub_admin_owner` can open the dashboard.
 
