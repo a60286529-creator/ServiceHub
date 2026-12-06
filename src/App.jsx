@@ -1351,6 +1351,7 @@ function App() {
   const allCategories = [...categories, ...customCategories]
   const isAdmin = adminUser?.app_metadata?.apna_role === 'admin'
   const approvedProviders = vendors.filter(vendor => !vendor.demo && vendor.status === 'approved' && !vendor.blocked)
+  const canSubmitCommunityFeedback = Boolean(supabase && approvedProviders.length && communityFeedbackVendor)
   const categoryName = id => {
     const category = allCategories.find(item => item[0] === id)
     if (!category) return id
@@ -2259,29 +2260,28 @@ function App() {
           <div className="community-form-panel">
             <h3>{community.feedbackHeading}</h3>
             <p>{community.feedbackIntro}</p>
-            {approvedProviders.length
-              ? <form className="feedback-form" onSubmit={submitCommunityFeedback}>
+            <form className="feedback-form" onSubmit={submitCommunityFeedback}>
                 <label>{community.chooseProvider}
-                  <select required value={communityFeedbackVendor} onChange={event => setCommunityFeedbackVendor(event.target.value)}>
-                    <option value="" disabled>{community.chooseProvider}</option>
+                  <select required disabled={!approvedProviders.length} value={communityFeedbackVendor} onChange={event => setCommunityFeedbackVendor(event.target.value)}>
+                    <option value="" disabled>{approvedProviders.length ? community.chooseProvider : community.noProviders}</option>
                     {approvedProviders.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.name} · {vendor.locality}</option>)}
                   </select>
                 </label>
-                <label>{t('reviewName')}<input maxLength="80" value={communityFeedbackName} onChange={event => setCommunityFeedbackName(event.target.value)}/></label>
+                <label>{t('reviewName')}<input disabled={!canSubmitCommunityFeedback} maxLength="80" value={communityFeedbackName} onChange={event => setCommunityFeedbackName(event.target.value)}/></label>
                 <small className="feedback-public-note">{feedbackText.publicNote}</small>
                 <label>{t('starLabel')}
-                  <select value={communityFeedbackRating} onChange={event => setCommunityFeedbackRating(Number(event.target.value))}>
+                  <select disabled={!canSubmitCommunityFeedback} value={communityFeedbackRating} onChange={event => setCommunityFeedbackRating(Number(event.target.value))}>
                     {[5, 4, 3, 2, 1].map(score => <option key={score} value={score}>{score} / 5</option>)}
                   </select>
                 </label>
-                <label>{t('reviewPlaceholder')}<textarea required minLength="3" maxLength="600" rows="3" value={communityFeedbackComment} onChange={event => setCommunityFeedbackComment(event.target.value)}/></label>
+                <label>{t('reviewPlaceholder')}<textarea disabled={!canSubmitCommunityFeedback} required minLength="3" maxLength="600" rows="3" value={communityFeedbackComment} onChange={event => setCommunityFeedbackComment(event.target.value)}/></label>
                 {communityFeedbackError && <p className="feedback-error" role="alert">{communityFeedbackError}</p>}
-                <button className="button button-primary" type="submit" disabled={communityFeedbackSubmitting || !supabase}>
+                <button className="button button-primary" type="submit" disabled={communityFeedbackSubmitting || !canSubmitCommunityFeedback}>
                   {communityFeedbackSubmitting ? feedbackText.loading : t('submitReview')}
                 </button>
                 {!supabase && <p className="backend-setup-note">{t('backendSetup')}</p>}
-              </form>
-              : <p className="feedback-empty">{community.noProviders}</p>}
+                {supabase && !approvedProviders.length && <p className="feedback-empty">{community.noProviders}</p>}
+            </form>
           </div>
         </div>
       </section>
