@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, AudioLines, BadgeCheck, Check, ChevronDown, Clock3,
   Heart, Languages, Menu, Moon, Pause, Play, Search, ShieldCheck, Sparkles, Sun,
-  Volume2, X, MapPin, Phone, Plus, Pencil, Trash2, Store, Users, Wrench,
+  Volume2, X, MapPin, Phone, Mail, Plus, Pencil, Trash2, Store, Users, Wrench,
   MessageCircle, EyeOff
 } from 'lucide-react'
 import {
@@ -44,6 +44,7 @@ const appLanguages = [
   ['gu', 'ગુજરાતી'], ['bn', 'বাংলা'], ['mr', 'मराठी'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'],
 ]
 const speechLocales = {en:'en-IN',hi:'hi-IN',pa:'pa-IN',ur:'ur-IN',gu:'gu-IN',bn:'bn-IN',mr:'mr-IN',ta:'ta-IN',te:'te-IN'}
+const demoContactDetails = { phone:'+91 00000 00000', email:'demo@example.test' }
 const categoryHi = {
   'shoe-restoration':'जूते की मरम्मत','bag-repair':'बैग की मरम्मत','luggage-repair':'सामान की मरम्मत',
   'sewing-machine':'सिलाई मशीन की मरम्मत','furniture-restoration':'फर्नीचर की मरम्मत',
@@ -79,7 +80,7 @@ const words = {
     categoriesText:'Small fixes, home care and everyday essentials—all in one place.',
     vendors:'Local services around Gurgaon', vendorsText:'Browse local services or register to add your service.',
     allCategories:'All services', allAreas:'All localities', allResults:'results',
-    demo:'Example profile', approx:'Approx. from central Gurgaon', demoDisclaimer:'Example profiles are illustrative, not real registered providers. Distances are approximate. Contact details and reviews are not invented.',
+    demo:'Example profile', approx:'Approx. from central Gurgaon', demoDisclaimer:'Example profiles are illustrative, not real providers. Distances are approximate. Demo contact details are non-routable placeholders; reviews are never invented.',
     address:'Address',
     hours:'Working hours', available:'Available today', unavailable:'Not available today',
     contact:'Contact vendor', hidden:'Contact details hidden until the vendor gives permission.',
@@ -95,7 +96,7 @@ const words = {
     noReviews:'No customer reviews yet. Be the first to share genuine feedback.',
     foundersTitle:'MEET THE FOUNDERS', foundersSub:'Two minds, one vision, one mission.',
     faqTitle:'Questions, answered', faq1:'Are the vendors shown here real?', faq1a:'Some initial profiles are illustrative examples, not real provider registrations. New providers can register, and a listing is only marked reviewed after a team check.',
-    faq2:'Can I see a vendor’s phone number?', faq2a:'Only if the vendor explicitly opts in to show contact information. Sample listings do not display contact details.',
+    faq2:'Can I see a vendor’s phone number?', faq2a:'Only when a provider opts in. Demo profiles show clearly marked, non-routable placeholders instead of real contact details.',
     faq3:'How can I find a service in my area?', faq3a:'Choose a Gurgaon locality from the directory filter, or check the service area shown on a provider profile.',
     faq4:'Is vendor registration free?', faq4a:'Yes. Basic registration is free. Any future optional featured visibility will be clearly labelled.',
     faq5:'How are reviews and verification handled?', faq5a:'Reviews are submitted by users and are not pre-filled. A listing is never marked verified unless a team member has reviewed its information.',
@@ -125,7 +126,7 @@ const words = {
     addVendor:'Add vendor', edit:'Edit', delete:'Delete', verify:'Mark reviewed', reviewed:'Reviewed', featured:'Featured', markFeatured:'Feature listing',
     vendorCount:'Listings', noneAdded:'No genuine registrations on this device yet.',
     profile:'Vendor profile', close:'Close', report:'Report listing', reportSent:'Report noted for review.',
-    reviewName:'Your name', starLabel:'Select a rating', call:'Call', demoNoContact:'Sample profile — no contact details provided.',
+    reviewName:'Your name', starLabel:'Select a rating', call:'Call', demoContactNotice:'Demo-only placeholders — not real. Do not call or email.',
     selectVendor:'Select a vendor', feedbackPrompt:'Choose a listing to review',
     noRegisteredForReview:'Customer feedback can be submitted after a genuine vendor has registered.',
     contactSoon:'Contact details coming soon', socialSoon:'Social profiles coming soon',
@@ -159,7 +160,7 @@ const words = {
     noReviews:'अभी कोई ग्राहक समीक्षा नहीं है। पहली सच्ची प्रतिक्रिया आप दें।',
     foundersTitle:'हमारे संस्थापक', foundersSub:'दो विचार, एक सपना, एक मिशन।',
     faqTitle:'आपके सवाल, हमारे जवाब', faq1:'क्या यहां दिखने वाले सेवा प्रदाता असली हैं?', faq1a:'शुरुआत में कुछ प्रोफ़ाइल केवल उदाहरण के लिए हैं, वास्तविक पंजीकरण नहीं। नए सेवा प्रदाता पंजीकरण कर सकते हैं; टीम की जांच के बाद ही किसी लिस्टिंग को समीक्षित कहा जाएगा।',
-    faq2:'क्या मुझे सेवा प्रदाता का फोन नंबर दिखेगा?', faq2a:'केवल तभी जब सेवा प्रदाता ने संपर्क जानकारी दिखाने की स्पष्ट अनुमति दी हो। नमूना प्रोफ़ाइल में संपर्क विवरण नहीं हैं।',
+    faq2:'क्या मुझे सेवा प्रदाता का फोन नंबर दिखेगा?', faq2a:'केवल सेवा प्रदाता की स्पष्ट अनुमति से। डेमो प्रोफ़ाइल में असली जानकारी की जगह साफ़ तौर पर चिह्नित, गैर-कार्यशील प्लेसहोल्डर दिखते हैं।',
     faq3:'अपने इलाके में सेवा कैसे खोजें?', faq3a:'डायरेक्टरी में गुरुग्राम का इलाका चुनें या सेवा प्रदाता की प्रोफ़ाइल में दिया गया सेवा क्षेत्र देखें।',
     faq4:'क्या पंजीकरण मुफ़्त है?', faq4a:'हां। सामान्य पंजीकरण मुफ़्त है। भविष्य में वैकल्पिक फीचर लिस्टिंग को स्पष्ट रूप से बताया जाएगा।',
     faq5:'समीक्षा और सत्यापन कैसे होते हैं?', faq5a:'समीक्षाएं उपयोगकर्ता भेजते हैं; पहले से कोई समीक्षा नहीं जोड़ी गई। टीम द्वारा जानकारी की समीक्षा के बिना किसी लिस्टिंग को सत्यापित नहीं कहा जाता।',
@@ -170,7 +171,7 @@ const words = {
     faq10:'क्या प्रदाता की उपलब्धता की गारंटी है?', faq10a:'उपलब्धता बदल सकती है। मिलने की योजना बनाने से पहले समय और सेवा की जानकारी प्रदाता से सीधे पक्की करें।',
     free:'मुफ़्त सामान्य पंजीकरण', freeText:'अपनी स्थानीय सेवा मुफ़्त में सूचीबद्ध करें। भविष्य में स्थानीय विज्ञापन और व्यावसायिक सहयोग से प्लेटफ़ॉर्म को समर्थन मिल सकता है।',
     footer:'स्थानीय सेवाओं से लोगों को जोड़ना।', about:'हमारे बारे में', services:'हमारी सेवाएं', contactUs:'संपर्क करें',
-    demoDisclaimer:'केवल उदाहरण—वास्तविक पंजीकृत सेवा प्रदाता नहीं। दूरी मध्य गुरुग्राम से मोटा अनुमान है। संपर्क और ग्राहक समीक्षाएं गढ़ी नहीं गई हैं।',
+    demoDisclaimer:'केवल उदाहरण—वास्तविक सेवा प्रदाता नहीं। दूरी अनुमानित है। डेमो संपर्क गैर-कार्यशील प्लेसहोल्डर हैं; ग्राहक समीक्षाएं गढ़ी नहीं जातीं।',
     privacy:'गोपनीयता नीति', terms:'नियम और शर्तें', copyright:'© 2026 ServiceHub. सर्वाधिकार सुरक्षित।',
     light:'लाइट मोड', dark:'डार्क मोड', listen:'सुनें', pause:'रोकें', resume:'जारी रखें', stop:'पढ़ना रोकें',
     language:'भाषा', english:'English', hindi:'हिन्दी', vendorForm:'सेवा प्रदाता पंजीकरण',
@@ -185,7 +186,7 @@ const words = {
     addVendor:'सेवा जोड़ें', edit:'बदलें', delete:'हटाएं', verify:'समीक्षित करें', reviewed:'समीक्षित',     featured:'विशेष',
     vendorCount:'लिस्टिंग', noneAdded:'इस डिवाइस पर अभी कोई वास्तविक पंजीकरण नहीं है।',
     profile:'सेवा प्रदाता प्रोफ़ाइल', close:'बंद करें', report:'गलत जानकारी रिपोर्ट करें', reportSent:'रिपोर्ट समीक्षा के लिए दर्ज हुई।',
-    reviewName:'आपका नाम', starLabel:'रेटिंग चुनें', call:'कॉल करें', demoNoContact:'नमूना प्रोफ़ाइल — संपर्क विवरण उपलब्ध नहीं।',
+    reviewName:'आपका नाम', starLabel:'रेटिंग चुनें', call:'कॉल करें', demoContactNotice:'केवल डेमो प्लेसहोल्डर—असली नहीं। कॉल या ईमेल न करें।',
     selectVendor:'सेवा प्रदाता चुनें', feedbackPrompt:'समीक्षा के लिए लिस्टिंग चुनें',
     noRegisteredForReview:'वास्तविक सेवा प्रदाता के पंजीकरण के बाद ग्राहक प्रतिक्रिया भेजी जा सकेगी।',
     contactSoon:'संपर्क विवरण जल्द उपलब्ध होंगे', socialSoon:'सोशल प्रोफ़ाइल जल्द उपलब्ध होंगी',
@@ -376,7 +377,7 @@ const localizedHomeCopy = {
     speechUnavailable:'Text-to-speech is not available in this browser.',
     reviewCount:'reviews', ratingNone:'No customer ratings yet', reviewPending:'Review pending',
     sampleDisclosure:'Illustrative example profile · not a real registered provider',
-    demoNoContact:'Example profile — no contact details provided.',
+    demoContactNotice:'Demo-only placeholders — not real. Do not call or email.',
     clearFilters:'Clear filters', myFavourites:'My favourites',
     businessEyebrow:'BUILT TO GROW, RESPONSIBLY', featuredListings:'Featured listings',
     optionalVisibility:'Optional visibility', localAds:'Local advertising',
@@ -397,7 +398,7 @@ const localizedHomeCopy = {
     speechUnavailable:'इस ब्राउज़र में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।',
     reviewCount:'समीक्षाएं', ratingNone:'अभी कोई ग्राहक रेटिंग नहीं', reviewPending:'समीक्षा लंबित',
     sampleDisclosure:'उदाहरण प्रोफ़ाइल · वास्तविक पंजीकृत सेवा प्रदाता नहीं',
-    demoNoContact:'उदाहरण प्रोफ़ाइल — संपर्क विवरण उपलब्ध नहीं।',
+    demoContactNotice:'केवल डेमो प्लेसहोल्डर—असली नहीं। कॉल या ईमेल न करें।',
     clearFilters:'फ़िल्टर साफ़ करें', myFavourites:'मेरे पसंदीदा',
     businessEyebrow:'जिम्मेदारी से आगे बढ़ने की सोच', featuredListings:'विशेष लिस्टिंग',
     optionalVisibility:'वैकल्पिक दृश्यता', localAds:'स्थानीय विज्ञापन',
@@ -417,7 +418,7 @@ const localizedHomeCopy = {
     speechUnavailable:'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਉਣ ਦੀ ਸਹੂਲਤ ਉਪਲਬਧ ਨਹੀਂ।',
     reviewCount:'ਸਮੀਖਿਆਵਾਂ', ratingNone:'ਹਾਲੇ ਕੋਈ ਗਾਹਕ ਰੇਟਿੰਗ ਨਹੀਂ', reviewPending:'ਸਮੀਖਿਆ ਬਾਕੀ',
     demo:'ਉਦਾਹਰਨ ਪ੍ਰੋਫ਼ਾਈਲ', sampleDisclosure:'ਉਦਾਹਰਨ ਪ੍ਰੋਫ਼ਾਈਲ · ਅਸਲ ਰਜਿਸਟਰਡ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਨਹੀਂ',
-    demoNoContact:'ਉਦਾਹਰਨ ਪ੍ਰੋਫ਼ਾਈਲ — ਸੰਪਰਕ ਵੇਰਵੇ ਨਹੀਂ ਦਿੱਤੇ।',
+    demoContactNotice:'ਸਿਰਫ਼ ਡੈਮੋ ਨਮੂਨੇ—ਅਸਲੀ ਨਹੀਂ। ਕਾਲ ਜਾਂ ਈਮੇਲ ਨਾ ਕਰੋ।',
     clearFilters:'ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ', myFavourites:'ਮੇਰੇ ਮਨਪਸੰਦ',
     businessEyebrow:'ਜ਼ਿੰਮੇਵਾਰੀ ਨਾਲ ਵਿਕਾਸ', featuredListings:'ਚੁਣੀਆਂ ਲਿਸਟਿੰਗਾਂ',
     optionalVisibility:'ਵਿਕਲਪਿਕ ਦਿੱਖ', localAds:'ਸਥਾਨਕ ਇਸ਼ਤਿਹਾਰ',
@@ -441,7 +442,7 @@ const localizedHomeCopy = {
     speechUnavailable:'اس براؤزر میں متن سنانے کی سہولت دستیاب نہیں۔',
     reviewCount:'جائزے', ratingNone:'ابھی کوئی گاہک کی درجہ بندی نہیں', reviewPending:'جائزہ زیر التوا',
     demo:'مثالی پروفائل', sampleDisclosure:'مثالی پروفائل · حقیقی رجسٹرڈ فراہم کنندہ نہیں',
-    demoNoContact:'مثالی پروفائل — رابطے کی تفصیلات فراہم نہیں کی گئیں۔',
+    demoContactNotice:'صرف ڈیمو نمونے—حقیقی نہیں۔ کال یا ای میل نہ کریں۔',
     clearFilters:'فلٹر صاف کریں', myFavourites:'پسندیدہ',
     businessEyebrow:'ذمہ داری کے ساتھ ترقی', featuredListings:'نمایاں فہرستیں',
     optionalVisibility:'اختیاری نمایاں جگہ', localAds:'مقامی اشتہارات',
@@ -465,7 +466,7 @@ const localizedHomeCopy = {
     speechUnavailable:'આ બ્રાઉઝરમાં લખાણ વાંચવાની સુવિધા ઉપલબ્ધ નથી.',
     reviewCount:'સમીક્ષાઓ', ratingNone:'હજુ સુધી કોઈ ગ્રાહક રેટિંગ નથી', reviewPending:'સમીક્ષા બાકી',
     demo:'નમૂના પ્રોફાઇલ', sampleDisclosure:'ઉદાહરણ પ્રોફાઇલ · વાસ્તવિક નોંધાયેલ સેવા પ્રદાતા નથી',
-    demoNoContact:'ઉદાહરણ પ્રોફાઇલ — સંપર્કની વિગતો આપવામાં આવી નથી.',
+    demoContactNotice:'માત્ર ડેમો નમૂનાઓ—વાસ્તવિક નથી. કૉલ કે ઈમેઇલ ન કરો.',
     clearFilters:'ફિલ્ટર સાફ કરો', myFavourites:'મનપસંદ',
     businessEyebrow:'જવાબદારીપૂર્વક વિકાસ', featuredListings:'વિશેષ સૂચિઓ',
     optionalVisibility:'વૈકલ્પિક દૃશ્યતા', localAds:'સ્થાનિક જાહેરાતો',
@@ -485,7 +486,7 @@ const localizedHomeCopy = {
     speechUnavailable:'এই ব্রাউজারে লেখা পড়ে শোনানোর সুবিধা নেই।',
     reviewCount:'পর্যালোচনা', ratingNone:'এখনও কোনো গ্রাহক রেটিং নেই', reviewPending:'পর্যালোচনা বাকি',
     demo:'নমুনা প্রোফাইল', sampleDisclosure:'উদাহরণ প্রোফাইল · প্রকৃত নিবন্ধিত পরিষেবা প্রদানকারী নন',
-    demoNoContact:'উদাহরণ প্রোফাইল — যোগাযোগের তথ্য দেওয়া হয়নি।',
+    demoContactNotice:'শুধু ডেমো নমুনা—আসল নয়। কল বা ইমেল করবেন না।',
     clearFilters:'ফিল্টার মুছুন', myFavourites:'আমার পছন্দ',
     businessEyebrow:'দায়িত্বশীলভাবে এগিয়ে চলা', featuredListings:'বিশেষ তালিকা',
     optionalVisibility:'ঐচ্ছিক দৃশ্যমানতা', localAds:'স্থানীয় বিজ্ঞাপন',
@@ -505,7 +506,7 @@ const localizedHomeCopy = {
     speechUnavailable:'या ब्राउझरमध्ये मजकूर ऐकण्याची सुविधा उपलब्ध नाही.',
     reviewCount:'अभिप्राय', ratingNone:'अजून ग्राहकांचे रेटिंग नाही', reviewPending:'अभिप्राय प्रलंबित',
     demo:'नमुना प्रोफाइल', sampleDisclosure:'उदाहरण प्रोफाइल · वास्तविक नोंदणीकृत सेवा प्रदाता नाही',
-    demoNoContact:'उदाहरण प्रोफाइल — संपर्क तपशील दिलेले नाहीत.',
+    demoContactNotice:'फक्त डेमो नमुने—खरे नाहीत. कॉल किंवा ईमेल करू नका.',
     clearFilters:'फिल्टर साफ करा', myFavourites:'माझे आवडते',
     businessEyebrow:'जबाबदारीने वाढण्याची दिशा', featuredListings:'ठळक नोंदी',
     optionalVisibility:'पर्यायी दृश्यता', localAds:'स्थानिक जाहिराती',
@@ -525,7 +526,7 @@ const localizedHomeCopy = {
     speechUnavailable:'இந்த உலாவியில் உரையைப் படித்துக் கேட்கும் வசதி இல்லை.',
     reviewCount:'மதிப்புரைகள்', ratingNone:'வாடிக்கையாளர் மதிப்பீடுகள் இன்னும் இல்லை', reviewPending:'மதிப்புரை நிலுவையில்',
     demo:'மாதிரி சுயவிவரம்', sampleDisclosure:'எடுத்துக்காட்டு சுயவிவரம் · உண்மையான பதிவு செய்த வழங்குநர் அல்ல',
-    demoNoContact:'எடுத்துக்காட்டு சுயவிவரம் — தொடர்பு விவரங்கள் வழங்கப்படவில்லை.',
+    demoContactNotice:'டெமோ மாதிரிகள் மட்டும்—உண்மையானவை அல்ல. அழைக்கவோ மின்னஞ்சல் செய்யவோ வேண்டாம்.',
     clearFilters:'வடிகட்டிகளை அழிக்கவும்', myFavourites:'விருப்பமானவை',
     businessEyebrow:'பொறுப்புடன் வளர்வோம்', featuredListings:'சிறப்புப் பட்டியல்கள்',
     optionalVisibility:'விருப்பத் தெரிவுநிலை', localAds:'உள்ளூர் விளம்பரங்கள்',
@@ -545,7 +546,7 @@ const localizedHomeCopy = {
     speechUnavailable:'ఈ బ్రౌజర్‌లో వచనాన్ని చదివి వినిపించే సదుపాయం లేదు.',
     reviewCount:'సమీక్షలు', ratingNone:'ఇంకా వినియోగదారుల రేటింగ్‌లు లేవు', reviewPending:'సమీక్ష పెండింగ్‌లో ఉంది',
     demo:'ఉదాహరణ ప్రొఫైల్', sampleDisclosure:'ఉదాహరణ ప్రొఫైల్ · నిజమైన నమోదిత సేవా ప్రదాత కాదు',
-    demoNoContact:'ఉదాహరణ ప్రొఫైల్ — సంప్రదింపు వివరాలు అందించలేదు.',
+    demoContactNotice:'డెమో నమూనాలు మాత్రమే—నిజమైనవి కావు. కాల్ లేదా ఇమెయిల్ చేయవద్దు.',
     clearFilters:'ఫిల్టర్‌లను తొలగించండి', myFavourites:'నాకు ఇష్టమైనవి',
     businessEyebrow:'బాధ్యతాయుతంగా అభివృద్ధి', featuredListings:'ప్రత్యేక జాబితాలు',
     optionalVisibility:'ఐచ్ఛిక ప్రాధాన్యత', localAds:'స్థానిక ప్రకటనలు',
@@ -559,7 +560,7 @@ const localizedSections = {
     reviewsText:'ਰੇਟਿੰਗ ਸਿਰਫ਼ ਗਾਹਕ ਵੱਲੋਂ ਸਮੀਖਿਆ ਭੇਜਣ ਤੋਂ ਬਾਅਦ ਦਿਖਦੀ ਹੈ। ਪਹਿਲਾਂ ਤੋਂ ਕੋਈ ਸਮੀਖਿਆ ਨਹੀਂ ਜੋੜੀ ਗਈ।',
     freeText:'ਆਪਣੀ ਸਥਾਨਕ ਸੇਵਾ ਮੁਫ਼ਤ ਦਰਜ ਕਰੋ। ਭਵਿੱਖ ਵਿੱਚ ਸਥਾਨਕ ਇਸ਼ਤਿਹਾਰ ਅਤੇ ਕਾਰੋਬਾਰੀ ਸਹਿਯੋਗ ਪਲੇਟਫਾਰਮ ਦੀ ਮਦਦ ਕਰ ਸਕਦੇ ਹਨ।',
     faqTitle:'ਆਮ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ',faq1:'ਕੀ ਇੱਥੇ ਦਿੱਤੇ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਅਸਲੀ ਹਨ?',faq1a:'ਕੁਝ ਸ਼ੁਰੂਆਤੀ ਪ੍ਰੋਫ਼ਾਈਲ ਸਿਰਫ਼ ਉਦਾਹਰਨ ਹਨ, ਅਸਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨਹੀਂ। ਟੀਮ ਦੀ ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਹੀ ਕਿਸੇ ਲਿਸਟਿੰਗ ਨੂੰ ਸਮੀਖਿਆ ਕੀਤੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ।',
-    faq2:'ਕੀ ਮੈਨੂੰ ਫ਼ੋਨ ਨੰਬਰ ਦਿਖੇਗਾ?',faq2a:'ਸਿਰਫ਼ ਜਦੋਂ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਸੰਪਰਕ ਜਾਣਕਾਰੀ ਦਿਖਾਉਣ ਦੀ ਸਪਸ਼ਟ ਇਜਾਜ਼ਤ ਦੇਵੇ।',
+    faq2:'ਕੀ ਮੈਨੂੰ ਫ਼ੋਨ ਨੰਬਰ ਦਿਖੇਗਾ?',faq2a:'ਸਿਰਫ਼ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਦੀ ਸਪਸ਼ਟ ਇਜਾਜ਼ਤ ਨਾਲ। ਡੈਮੋ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਵਿੱਚ ਅਸਲੀ ਸੰਪਰਕ ਦੀ ਥਾਂ ਸਾਫ਼ ਦਰਸਾਏ ਗਏ ਨਾ-ਚੱਲਣ ਵਾਲੇ ਨਮੂਨੇ ਹਨ।',
     faq3:'ਆਪਣੇ ਇਲਾਕੇ ਵਿੱਚ ਸੇਵਾ ਕਿਵੇਂ ਲੱਭਾਂ?',faq3a:'ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਗੁਰੂਗ੍ਰਾਮ ਦਾ ਇਲਾਕਾ ਚੁਣੋ ਜਾਂ ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਦਿੱਤਾ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ।',
     faq4:'ਕੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ?',faq4a:'ਹਾਂ, ਮੁੱਢਲੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਮੁਫ਼ਤ ਹੈ। ਭਵਿੱਖ ਦੀ ਵਿਸ਼ੇਸ਼ ਦਿੱਖ ਵਿਕਲਪਿਕ ਰਹੇਗੀ।',
     faq5:'ਸਮੀਖਿਆ ਅਤੇ ਜਾਂਚ ਕਿਵੇਂ ਹੁੰਦੀ ਹੈ?',faq5a:'ਸਮੀਖਿਆਵਾਂ ਗਾਹਕ ਭੇਜਦੇ ਹਨ, ਪਹਿਲਾਂ ਤੋਂ ਨਹੀਂ ਜੋੜੀਆਂ ਜਾਂਦੀਆਂ। ਜਾਂਚ ਤੋਂ ਬਿਨਾਂ ਪ੍ਰੋਫ਼ਾਈਲ ਨੂੰ ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਕਿਹਾ ਜਾਂਦਾ।',
@@ -576,7 +577,7 @@ const localizedSections = {
     reviewsText:'درجہ بندی صرف گاہک کی رائے جمع ہونے کے بعد دکھائی جاتی ہے۔ پہلے سے کوئی جائزہ شامل نہیں کیا گیا۔',
     freeText:'اپنی مقامی خدمت مفت درج کریں۔ مستقبل میں مقامی اشتہارات اور کاروباری تعاون پلیٹ فارم کی معاونت کر سکتے ہیں۔',
     faqTitle:'سوالات کے جوابات',faq1:'کیا یہاں کے فراہم کنندگان حقیقی ہیں؟',faq1a:'ابتدائی چند پروفائل صرف مثالیں ہیں، حقیقی رجسٹریشن نہیں۔ ٹیم کی جانچ کے بعد ہی کسی فہرست کو جائزہ شدہ کہا جاتا ہے۔',
-    faq2:'کیا فون نمبر دکھائی دے گا؟',faq2a:'صرف اس صورت میں جب فراہم کنندہ رابطے کی معلومات دکھانے کی واضح اجازت دے۔',
+    faq2:'کیا فون نمبر دکھائی دے گا؟',faq2a:'صرف فراہم کنندہ کی واضح اجازت سے۔ ڈیمو پروفائلز میں اصل رابطے کے بجائے واضح طور پر نشان زد غیر فعال نمونے دکھائے جاتے ہیں۔',
     faq3:'اپنے علاقے میں خدمت کیسے تلاش کروں؟',faq3a:'ڈائریکٹری میں گڑگاؤں کا علاقہ منتخب کریں یا پروفائل میں درج خدمت کا علاقہ دیکھیں۔',
     faq4:'کیا رجسٹریشن مفت ہے؟',faq4a:'جی ہاں، بنیادی رجسٹریشن مفت ہے۔ مستقبل کی نمایاں جگہ اختیاری ہوگی۔',
     faq5:'جائزے اور تصدیق کیسے ہوتی ہے؟',faq5a:'جائزے صارفین جمع کرتے ہیں؛ پہلے سے شامل نہیں ہوتے۔ جانچ کے بغیر کسی فہرست کو تصدیق شدہ نہیں کہا جاتا۔',
@@ -593,7 +594,7 @@ const localizedSections = {
     reviewsText:'ગ્રાહક સમીક્ષા મોકલે પછી જ રેટિંગ દેખાય છે. કોઈ સમીક્ષા અગાઉથી ઉમેરાતી નથી.',
     freeText:'તમારી સ્થાનિક સેવા મફતમાં નોંધાવો. ભવિષ્યમાં સ્થાનિક જાહેરાતો અને વ્યવસાયિક સહયોગ પ્લેટફોર્મને સહાય આપી શકે છે.',
     faqTitle:'તમારા પ્રશ્નોના જવાબ',faq1:'શું અહીંના પ્રદાતાઓ વાસ્તવિક છે?',faq1a:'કેટલીક શરૂઆતની પ્રોફાઇલ ઉદાહરણ છે, વાસ્તવિક નોંધણી નથી. ટીમ તપાસે પછી જ યાદીને સમીક્ષિત કહેવાય છે.',
-    faq2:'શું ફોન નંબર દેખાશે?',faq2a:'માત્ર પ્રદાતા સંપર્કની વિગતો દર્શાવવાની સ્પષ્ટ મંજૂરી આપે ત્યારે.',
+    faq2:'શું ફોન નંબર દેખાશે?',faq2a:'માત્ર સેવા પ્રદાતાની સ્પષ્ટ મંજૂરીથી. ડેમો પ્રોફાઇલમાં વાસ્તવિક સંપર્કને બદલે સ્પષ્ટ રીતે દર્શાવેલા બિનકાર્યકારી નમૂનાઓ છે.',
     faq3:'મારા વિસ્તારમાં સેવા કેવી રીતે શોધું?',faq3a:'ડિરેક્ટરીમાં ગુરુગ્રામનો વિસ્તાર પસંદ કરો અથવા પ્રોફાઇલમાં સેવા વિસ્તાર જુઓ.',
     faq4:'નોંધણી મફત છે?',faq4a:'હા, મૂળભૂત નોંધણી મફત છે. ભવિષ્યમાં વિશેષ સ્થાન વૈકલ્પિક રહેશે.',
     faq5:'સમીક્ષા અને ચકાસણી કેવી રીતે થાય છે?',faq5a:'સમીક્ષાઓ વપરાશકર્તાઓ મોકલે છે; અગાઉથી ઉમેરાતી નથી. તપાસ વિના યાદીને ચકાસેલી કહેવાતી નથી.',
@@ -610,7 +611,7 @@ const localizedSections = {
     reviewsText:'গ্রাহক মতামত জমা দেওয়ার পরেই রেটিং দেখা যায়। আগে থেকে কোনো পর্যালোচনা যোগ করা হয় না।',
     freeText:'আপনার স্থানীয় পরিষেবা বিনামূল্যে তালিকাভুক্ত করুন। ভবিষ্যতে স্থানীয় বিজ্ঞাপন ও ব্যবসায়িক সহযোগিতা প্ল্যাটফর্মকে সহায়তা করতে পারে।',
     faqTitle:'আপনার প্রশ্নের উত্তর',faq1:'এখানে দেখানো পরিষেবা প্রদানকারীরা কি আসল?',faq1a:'প্রাথমিক কিছু প্রোফাইল উদাহরণ, প্রকৃত নিবন্ধন নয়। দল যাচাই করার পরেই তালিকাকে পর্যালোচিত বলা হয়।',
-    faq2:'ফোন নম্বর কি দেখা যাবে?',faq2a:'শুধুমাত্র পরিষেবা প্রদানকারী স্পষ্ট অনুমতি দিলে যোগাযোগের তথ্য দেখা যাবে।',
+    faq2:'ফোন নম্বর কি দেখা যাবে?',faq2a:'শুধু পরিষেবা প্রদানকারীর স্পষ্ট অনুমতিতে। ডেমো প্রোফাইলে আসল যোগাযোগের বদলে চিহ্নিত অকার্যকর নমুনা দেখানো হয়।',
     faq3:'নিজের এলাকায় পরিষেবা কীভাবে খুঁজব?',faq3a:'ডিরেক্টরিতে গুরগাঁওয়ের এলাকা বেছে নিন অথবা প্রোফাইলে পরিষেবা এলাকা দেখুন।',
     faq4:'নিবন্ধন কি বিনামূল্যে?',faq4a:'হ্যাঁ, মৌলিক নিবন্ধন বিনামূল্যে। ভবিষ্যতের বিশেষ দৃশ্যমানতা ঐচ্ছিক।',
     faq5:'পর্যালোচনা ও যাচাই কীভাবে হয়?',faq5a:'ব্যবহারকারীরা পর্যালোচনা জমা দেন; আগে থেকে কিছু যোগ করা হয় না। যাচাই ছাড়া কোনো তালিকাকে যাচাইকৃত বলা হয় না।',
@@ -627,7 +628,7 @@ const localizedSections = {
     reviewsText:'ग्राहक अभिप्राय दिल्यानंतरच रेटिंग दिसते. आधीपासून कोणताही अभिप्राय जोडलेला नाही.',
     freeText:'तुमची स्थानिक सेवा विनामूल्य नोंदवा. भविष्यातील स्थानिक जाहिराती आणि व्यावसायिक सहकार्य प्लॅटफॉर्मला आधार देऊ शकतात.',
     faqTitle:'तुमच्या प्रश्नांची उत्तरे',faq1:'येथील सेवा प्रदाते खरे आहेत का?',faq1a:'काही सुरुवातीची प्रोफाइल उदाहरणे आहेत, वास्तविक नोंदणी नाहीत. पथकाने तपासल्यानंतरच नोंदीला तपासलेले म्हणतात.',
-    faq2:'फोन नंबर दिसेल का?',faq2a:'सेवा प्रदात्याने संपर्क माहिती दाखवण्याची स्पष्ट परवानगी दिली असल्यासच.',
+    faq2:'फोन नंबर दिसेल का?',faq2a:'फक्त सेवा प्रदात्याच्या स्पष्ट संमतीने. डेमो प्रोफाइलमध्ये खऱ्या संपर्काऐवजी स्पष्टपणे नमूद केलेले न चालणारे नमुने दिसतात.',
     faq3:'माझ्या परिसरात सेवा कशी शोधू?',faq3a:'डिरेक्टरीमध्ये गुरुग्रामचा परिसर निवडा किंवा प्रोफाइलमधील सेवा क्षेत्र पाहा.',
     faq4:'नोंदणी विनामूल्य आहे का?',faq4a:'होय, मूलभूत नोंदणी विनामूल्य आहे. भविष्यातील ठळक स्थान ऐच्छिक असेल.',
     faq5:'अभिप्राय आणि पडताळणी कशी होते?',faq5a:'अभिप्राय वापरकर्ते देतात; आधीपासून जोडलेला नसतो. तपासणीशिवाय नोंद पडताळलेली म्हणत नाही.',
@@ -644,7 +645,7 @@ const localizedSections = {
     reviewsText:'வாடிக்கையாளர் கருத்து சமர்ப்பித்த பிறகே மதிப்பீடு தோன்றும். முன்கூட்டியே கருத்துகள் சேர்க்கப்படுவதில்லை.',
     freeText:'உங்கள் உள்ளூர் சேவையை இலவசமாகப் பதிவு செய்யுங்கள். எதிர்கால உள்ளூர் விளம்பரங்களும் வணிக ஒத்துழைப்புகளும் தளத்திற்கு ஆதரவளிக்கலாம்.',
     faqTitle:'உங்கள் கேள்விகளுக்கான பதில்கள்',faq1:'இங்கு காட்டப்படும் வழங்குநர்கள் உண்மையானவர்களா?',faq1a:'சில தொடக்க சுயவிவரங்கள் எடுத்துக்காட்டுகள்; உண்மையான பதிவுகள் அல்ல. குழு சரிபார்த்த பிறகே பட்டியல் மதிப்பாய்வு செய்யப்பட்டதாகக் குறிக்கப்படும்.',
-    faq2:'தொலைபேசி எண் தெரியுமா?',faq2a:'வழங்குநர் தொடர்பு விவரங்களைக் காட்ட வெளிப்படையாக அனுமதித்தால் மட்டுமே.',
+    faq2:'தொலைபேசி எண் தெரியுமா?',faq2a:'வழங்குநரின் வெளிப்படையான அனுமதியுடன் மட்டுமே. டெமோ சுயவிவரங்களில் உண்மையான விவரங்களுக்கு பதிலாக தெளிவாகக் குறிக்கப்பட்ட செயல்படாத மாதிரிகள் காட்டப்படும்.',
     faq3:'என் பகுதியில் சேவையை எப்படிக் கண்டுபிடிப்பது?',faq3a:'பட்டியலில் குருகிராம் பகுதியைத் தேர்ந்தெடுக்கவும் அல்லது சுயவிவரத்தில் சேவைப் பகுதியைப் பார்க்கவும்.',
     faq4:'பதிவு இலவசமா?',faq4a:'ஆம், அடிப்படைப் பதிவு இலவசம். எதிர்காலச் சிறப்புத் தெரிவு விருப்பமானதாக இருக்கும்.',
     faq5:'கருத்துகளும் சரிபார்ப்பும் எப்படிச் செயல்படும்?',faq5a:'பயனர்கள் கருத்துகளைச் சமர்ப்பிக்கிறார்கள்; முன்கூட்டியே சேர்க்கப்படுவதில்லை. சரிபார்க்காமல் பட்டியல் உறுதிப்படுத்தப்பட்டதாகக் காட்டப்படாது.',
@@ -661,7 +662,7 @@ const localizedSections = {
     reviewsText:'వినియోగదారు అభిప్రాయం సమర్పించిన తర్వాతే రేటింగ్ కనిపిస్తుంది. ముందుగా సమీక్షలు జోడించబడవు.',
     freeText:'మీ స్థానిక సేవను ఉచితంగా నమోదు చేయండి. భవిష్యత్తులో స్థానిక ప్రకటనలు మరియు వ్యాపార సహకారాలు వేదికకు మద్దతు ఇవ్వవచ్చు.',
     faqTitle:'మీ ప్రశ్నలకు సమాధానాలు',faq1:'ఇక్కడి సేవా ప్రదాతలు నిజమైనవారా?',faq1a:'ప్రారంభంలో ఉన్న కొన్ని ప్రొఫైళ్లు ఉదాహరణలు మాత్రమే, నిజమైన నమోదు కాదు. బృందం సమీక్షించిన తర్వాతే జాబితాను సమీక్షించబడిందని సూచిస్తాం.',
-    faq2:'ఫోన్ నంబర్ కనిపిస్తుందా?',faq2a:'సేవా ప్రదాత సంప్రదింపు వివరాలను చూపేందుకు స్పష్టమైన అనుమతి ఇచ్చినప్పుడు మాత్రమే.',
+    faq2:'ఫోన్ నంబర్ కనిపిస్తుందా?',faq2a:'సేవా ప్రదాత స్పష్టంగా అనుమతించినప్పుడు మాత్రమే. డెమో ప్రొఫైళ్లలో నిజమైన వివరాలకు బదులుగా గుర్తించబడిన పనిచేయని నమూనాలు ఉంటాయి.',
     faq3:'నా ప్రాంతంలో సేవను ఎలా కనుగొనాలి?',faq3a:'డైరెక్టరీలో గురుగ్రామ్ ప్రాంతాన్ని ఎంచుకోండి లేదా ప్రొఫైల్‌లో సేవా ప్రాంతాన్ని చూడండి.',
     faq4:'నమోదు ఉచితమా?',faq4a:'అవును, ప్రాథమిక నమోదు ఉచితం. భవిష్యత్ ప్రత్యేక ప్రాధాన్యత ఐచ్ఛికం.',
     faq5:'సమీక్షలు మరియు ధృవీకరణ ఎలా పనిచేస్తాయి?',faq5a:'వినియోగదారులు సమీక్షలు సమర్పిస్తారు; ముందుగా ఏవీ జోడించబడవు. తనిఖీ లేకుండా జాబితాను ధృవీకరించినట్లు చూపించము.',
@@ -1134,7 +1135,9 @@ function App() {
     vendor.distance ? `${t('approx')}: ${vendor.distance}` : '',
     `${t('hours')}: ${vendor.hours}`,
     vendor.available ? t('available') : t('unavailable'),
-    vendor.contactConsent && vendor.contact ? `${t('contact')}: ${vendor.contact}` : t('hidden'),
+    vendor.demo
+      ? `${t('demoContactNotice')}: ${demoContactDetails.phone}, ${demoContactDetails.email}`
+      : vendor.contactConsent && vendor.contact ? `${t('contact')}: ${vendor.contact}` : t('hidden'),
   ].filter(Boolean).join('. ')
   const announce = message => { setNotice(message); window.setTimeout(() => setNotice(''), 3200) }
   const scrollToListings = () => document.getElementById('listings')?.scrollIntoView({behavior:'smooth'})
@@ -1474,7 +1477,7 @@ function App() {
       <button onClick={()=>openVendorForm()}><Store size={19}/><small>{t('listService')}</small></button>
     </nav>}
 
-    {selected&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><section className="vendor-modal" role="dialog" aria-modal="true" aria-label={t('profile')}><button className="modal-close" onClick={()=>setSelected(null)} aria-label={t('close')}><X size={19}/></button><div className="modal-title"><span className="vendor-emoji large">{selected.photo?<img src={selected.photo} alt=""/>:allCategories.find(c=>c[0]===selected.categoryId)?.[2]}</span><div><span className="vendor-category">{categoryName(selected.categoryId)}</span><h2>{selected.name}</h2></div><ListenButton label={t('listen')} onClick={()=>speakText(vendorSpeech(selected))}/></div><p>{vendorDescription(selected)}</p><div className="modal-info"><span><MapPin/>{selected.address || selected.locality}</span>{selected.distance&&<span title={t('approx')}><MapPin/>~{selected.distance}</span>}<span><Clock3/>{selected.hours}</span><span><span className={`availability-dot ${selected.available?'':'off'}`}/>{selected.available?t('available'):t('unavailable')}</span></div><div className="modal-actions">{selected.contactConsent&&selected.contact?<a className="button button-primary" href={`tel:${selected.contact}`}><Phone size={16}/>{t('call')}</a>:<span className="contact-hidden"><EyeOff size={15}/>{selected.demo?t('demoNoContact'):t('hidden')}</span>}<button className="report-link" onClick={()=>reportListing(selected)}>{t('report')}</button></div><div className="modal-disclosure"><span className="demo-badge">{selected.demo?t('sampleDisclosure'):selected.verified?t('reviewed'):t('reviewPending')}</span></div></section></div>}
+    {selected&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><section className="vendor-modal" role="dialog" aria-modal="true" aria-label={t('profile')}><button className="modal-close" onClick={()=>setSelected(null)} aria-label={t('close')}><X size={19}/></button><div className="modal-title"><span className="vendor-emoji large">{selected.photo?<img src={selected.photo} alt=""/>:allCategories.find(c=>c[0]===selected.categoryId)?.[2]}</span><div><span className="vendor-category">{categoryName(selected.categoryId)}</span><h2>{selected.name}</h2></div><ListenButton label={t('listen')} onClick={()=>speakText(vendorSpeech(selected))}/></div><p>{vendorDescription(selected)}</p><div className="modal-info"><span><MapPin/>{selected.address || selected.locality}</span>{selected.distance&&<span title={t('approx')}><MapPin/>~{selected.distance}</span>}<span><Clock3/>{selected.hours}</span><span><span className={`availability-dot ${selected.available?'':'off'}`}/>{selected.available?t('available'):t('unavailable')}</span></div><div className="modal-actions">{selected.demo?<div className="demo-contact"><span><Phone size={14} aria-hidden="true"/>{demoContactDetails.phone}</span><span><Mail size={14} aria-hidden="true"/>{demoContactDetails.email}</span><small>{t('demoContactNotice')}</small></div>:selected.contactConsent&&selected.contact?<a className="button button-primary" href={`tel:${selected.contact}`}><Phone size={16}/>{t('call')}</a>:<span className="contact-hidden"><EyeOff size={15}/>{t('hidden')}</span>}<button className="report-link" onClick={()=>reportListing(selected)}>{t('report')}</button></div><div className="modal-disclosure"><span className="demo-badge">{selected.demo?t('sampleDisclosure'):selected.verified?t('reviewed'):t('reviewPending')}</span></div></section></div>}
     {notice&&<div className="toast" role="status"><Check size={17}/>{notice}</div>}
   </div>
 }
