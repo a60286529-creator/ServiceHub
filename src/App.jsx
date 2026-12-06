@@ -6,7 +6,7 @@ import {
   MessageCircle, EyeOff
 } from 'lucide-react'
 import {
-  categoryFromRow, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
+  categoryFromRow, initialPasswordRecoveryRedirect, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
 } from './lib/supabase'
 import { distanceBetween, sortByDistance } from './lib/distance'
 
@@ -1387,7 +1387,7 @@ function App() {
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
-  const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [passwordRecovery, setPasswordRecovery] = useState(initialPasswordRecoveryRedirect)
   const [recoveryPassword, setRecoveryPassword] = useState('')
   const [recoveryPasswordConfirm, setRecoveryPasswordConfirm] = useState('')
   const [recoveryError, setRecoveryError] = useState('')

@@ -4,6 +4,15 @@ const environment = import.meta.env || {}
 const supabaseUrl = environment.VITE_SUPABASE_URL?.trim()
 const supabaseAnonKey = environment.VITE_SUPABASE_ANON_KEY?.trim()
 
+export const isPasswordRecoveryRedirect = location => {
+  if (!location) return false
+  const query = new URLSearchParams(location.search || '')
+  const hash = new URLSearchParams((location.hash || '').replace(/^#/, ''))
+  return query.get('type') === 'recovery' || hash.get('type') === 'recovery'
+}
+export const initialPasswordRecoveryRedirect = typeof window !== 'undefined'
+  && isPasswordRecoveryRedirect(window.location)
+
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {

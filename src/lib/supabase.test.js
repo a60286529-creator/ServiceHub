@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { categoryFromRow, vendorFromRow, vendorToRow } from './supabase.js'
+import {
+  categoryFromRow, isPasswordRecoveryRedirect, vendorFromRow, vendorToRow,
+} from './supabase.js'
+
+test('password recovery redirects are detected in the query or auth hash', () => {
+  assert.equal(isPasswordRecoveryRedirect({search:'?type=recovery', hash:''}), true)
+  assert.equal(isPasswordRecoveryRedirect({search:'', hash:'#access_token=hidden&type=recovery'}), true)
+  assert.equal(isPasswordRecoveryRedirect({search:'', hash:'#reviews'}), false)
+})
 
 test('vendor submissions omit contact information without explicit contact consent', () => {
   const row = vendorToRow({
