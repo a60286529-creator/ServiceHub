@@ -8,7 +8,7 @@ import {
 import {
   categoryFromRow, isSupabaseConfigured, supabase, vendorFromRow, vendorToRow,
 } from './lib/supabase'
-import { matchesLocality } from './lib/locality'
+import { prioritizeLocality } from './lib/locality'
 
 const categories = [
   ['shoe-restoration', 'Shoe restoration', '👞', 'Sole repair, polishing & care'],
@@ -1121,13 +1121,15 @@ function App() {
     return () => { active = false }
   }, [isAdmin, dataRevision])
 
-  const results = useMemo(() => vendors.filter(v => {
-    const text = `${v.name} ${v.description} ${categoryName(v.categoryId)} ${v.locality}`.toLowerCase()
-    return (category === 'all' || v.categoryId === category)
-      && matchesLocality(v, area)
-      && (!showFavourites || favourites.includes(v.id))
-      && (!query.trim() || text.includes(query.trim().toLowerCase()))
-  }), [vendors, category, area, query, language, showFavourites, favourites])
+  const results = useMemo(() => {
+    const filtered = vendors.filter(v => {
+      const text = `${v.name} ${v.description} ${categoryName(v.categoryId)} ${v.locality}`.toLowerCase()
+      return (category === 'all' || v.categoryId === category)
+        && (!showFavourites || favourites.includes(v.id))
+        && (!query.trim() || text.includes(query.trim().toLowerCase()))
+    })
+    return prioritizeLocality(filtered, area)
+  }, [vendors, category, area, query, language, showFavourites, favourites])
   const vendorSpeech = vendor => [
     vendor.name,
     categoryName(vendor.categoryId),
