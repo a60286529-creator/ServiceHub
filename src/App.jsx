@@ -159,6 +159,7 @@ const words = {
     passwordResetTitle:'Set a new password', passwordResetInstructions:'Choose a new password for your ServiceHub admin account.',
     newPassword:'New password', confirmNewPassword:'Confirm new password', passwordMismatch:'The passwords do not match.',
     passwordResetSubmit:'Save new password', passwordResetFailed:'Could not update the password. Please try again.',
+    passwordResetSessionMissing:'This recovery link is not active in this browser. Request a fresh link and open it in the same browser.',
     passwordResetSuccess:'Password updated. You can now use it to sign in.',
     authLoading:'Checking your admin session…', adminOnly:'Admin access is required for this dashboard.',
     pendingApplications:'Pending review', pendingLabel:'Pending review', refresh:'Refresh listings',
@@ -1940,6 +1941,12 @@ function App() {
     setRecoveryBusy(true)
     setRecoveryError('')
     try {
+      const {data: {session}, error: sessionError} = await supabase.auth.getSession()
+      if (sessionError) throw sessionError
+      if (!session) {
+        setRecoveryError(t('passwordResetSessionMissing'))
+        return
+      }
       const {data, error} = await supabase.auth.updateUser({password:recoveryPassword})
       if (error) throw error
       setRecoveryPassword('')
@@ -1950,7 +1957,7 @@ function App() {
       announce(t('passwordResetSuccess'))
     } catch (error) {
       console.error('Unable to update recovered admin password', error)
-      setRecoveryError(t('passwordResetFailed'))
+      setRecoveryError(error instanceof Error ? error.message : t('passwordResetFailed'))
     } finally {
       setRecoveryBusy(false)
     }
