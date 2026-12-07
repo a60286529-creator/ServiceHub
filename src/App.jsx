@@ -161,6 +161,10 @@ const words = {
     passwordResetSubmit:'Save new password', passwordResetFailed:'Could not update the password. Please try again.',
     passwordResetSessionMissing:'This recovery link is not active in this browser. Request a fresh link and open it in the same browser.',
     passwordResetSuccess:'Password updated. You can now use it to sign in.',
+    forgotPassword:'Forgot password? Send recovery email',
+    recoveryEmailSent:'Recovery email sent. Open the newest message in this same browser.',
+    recoveryEmailFailed:'Could not send the recovery email. Please try again later.',
+    recoveryEmailRequired:'Enter your admin email address first.',
     authLoading:'Checking your admin session…', adminOnly:'Admin access is required for this dashboard.',
     pendingApplications:'Pending review', pendingLabel:'Pending review', refresh:'Refresh listings',
     setupRequired:'Connect the shared database before submitting a vendor application.',
@@ -229,6 +233,10 @@ const words = {
     newPassword:'नया पासवर्ड', confirmNewPassword:'नया पासवर्ड फिर से लिखें', passwordMismatch:'दोनों पासवर्ड मेल नहीं खाते।',
     passwordResetSubmit:'नया पासवर्ड सेव करें', passwordResetFailed:'पासवर्ड अपडेट नहीं हुआ। फिर कोशिश करें।',
     passwordResetSuccess:'पासवर्ड अपडेट हो गया। अब इससे साइन इन कर सकते हैं।',
+    forgotPassword:'पासवर्ड भूल गए? रिकवरी ईमेल भेजें',
+    recoveryEmailSent:'रिकवरी ईमेल भेज दी गई। नया संदेश इसी ब्राउज़र में खोलें।',
+    recoveryEmailFailed:'रिकवरी ईमेल नहीं भेजी जा सकी। बाद में फिर कोशिश करें।',
+    recoveryEmailRequired:'पहले अपना एडमिन ईमेल दर्ज करें।',
     addVendor:'सेवा जोड़ें', edit:'बदलें', delete:'हटाएं', verify:'समीक्षित करें', reviewed:'समीक्षित',     featured:'विशेष',
     vendorCount:'लिस्टिंग', noneAdded:'इस डिवाइस पर अभी कोई वास्तविक पंजीकरण नहीं है।',
     profile:'सेवा प्रदाता प्रोफ़ाइल', close:'बंद करें', report:'गलत जानकारी रिपोर्ट करें', reportSent:'रिपोर्ट समीक्षा के लिए दर्ज हुई।',
@@ -1397,6 +1405,9 @@ function App() {
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
+  const [recoveryRequestBusy, setRecoveryRequestBusy] = useState(false)
+  const [recoveryRequestMessage, setRecoveryRequestMessage] = useState('')
+  const [recoveryRequestError, setRecoveryRequestError] = useState(false)
   const [passwordRecovery, setPasswordRecovery] = useState(initialPasswordRecoveryRedirect)
   const [recoveryPassword, setRecoveryPassword] = useState('')
   const [recoveryPasswordConfirm, setRecoveryPasswordConfirm] = useState('')
@@ -1962,6 +1973,30 @@ function App() {
       setRecoveryBusy(false)
     }
   }
+  const requestAdminPasswordRecovery = async () => {
+    if (!supabase) return
+    const email = adminEmail.trim()
+    if (!email) {
+      setRecoveryRequestMessage(t('recoveryEmailRequired'))
+      setRecoveryRequestError(true)
+      return
+    }
+
+    setRecoveryRequestBusy(true)
+    setRecoveryRequestMessage('')
+    setRecoveryRequestError(false)
+    try {
+      const {error} = await supabase.auth.resetPasswordForEmail(email)
+      if (error) throw error
+      setRecoveryRequestMessage(t('recoveryEmailSent'))
+    } catch (error) {
+      console.error('Unable to request admin password recovery', error)
+      setRecoveryRequestMessage(error instanceof Error ? error.message : t('recoveryEmailFailed'))
+      setRecoveryRequestError(true)
+    } finally {
+      setRecoveryRequestBusy(false)
+    }
+  }
   const signInAdmin = async event => {
     event.preventDefault()
     if (!supabase) { announce('Shared admin access is not configured yet.'); return }
@@ -2163,6 +2198,8 @@ function App() {
                   <label>{t('email')}<input type="email" autoComplete="username" required value={adminEmail} onChange={event => setAdminEmail(event.target.value)}/></label>
                   <label>{t('password')}<input type="password" autoComplete="current-password" required value={adminPassword} onChange={event => setAdminPassword(event.target.value)}/></label>
                   <button className="button button-primary" type="submit" disabled={adminBusy}>{t('signIn')}</button>
+                  <button className="button button-secondary" type="button" onClick={requestAdminPasswordRecovery} disabled={recoveryRequestBusy}>{t('forgotPassword')}</button>
+                  {recoveryRequestMessage&&<p className={recoveryRequestError?'feedback-error':'backend-setup-note'} role={recoveryRequestError?'alert':'status'}>{recoveryRequestMessage}</p>}
                 </form>
                 : <p className="backend-setup-note">{community.adminUnavailable}</p>}
             </div>
